@@ -1,0 +1,153 @@
+{
+  "categorias": [
+    {
+      "codigo": "LIM",
+      "nombre": "Basura, escombros y malos olores",
+      "responsable": "Limpieza"
+    },
+    {
+      "codigo": "SER",
+      "nombre": "Servicios cerrados o insuficientes",
+      "responsable": "Playas y servicios"
+    },
+    {
+      "codigo": "INF",
+      "nombre": "Infraestructura en mal estado",
+      "responsable": "Obras y mantenimiento"
+    },
+    {
+      "codigo": "SEN",
+      "nombre": "Señalización ausente, rota o confusa",
+      "responsable": "Playas"
+    },
+    {
+      "codigo": "PAT",
+      "nombre": "Daños al patrimonio",
+      "responsable": "Patrimonio"
+    },
+    {
+      "codigo": "AMB",
+      "nombre": "Degradación ambiental y senderos informales",
+      "responsable": "Medio ambiente"
+    },
+    {
+      "codigo": "USO",
+      "nombre": "Conflictos entre usos y masificación",
+      "responsable": "Ordenación de usos"
+    },
+    {
+      "codigo": "ANI",
+      "nombre": "Animales sueltos",
+      "responsable": "Policía local",
+      "sensible": true
+    },
+    {
+      "codigo": "SEG",
+      "nombre": "Sensación de inseguridad",
+      "responsable": "Policía local",
+      "sensible": true
+    },
+    {
+      "codigo": "BAN",
+      "nombre": "Baño desaconsejado o peligroso",
+      "responsable": "Salvamento"
+    },
+    {
+      "codigo": "VUL",
+      "nombre": "Personas en situación de vulnerabilidad",
+      "responsable": "Servicios sociales",
+      "sensible": true
+    },
+    {
+      "codigo": "OTR",
+      "nombre": "Otro",
+      "responsable": "Moderación"
+    }
+  ],
+  "conflictosEstudio": [
+    {
+      "id": "p5",
+      "categoria": "VUL",
+      "corto": "Personas en situación de vulnerabilidad",
+      "color": "#f5e03a",
+      "fotos": 4
+    },
+    {
+      "id": "p1",
+      "categoria": "INF",
+      "corto": "Control de accesos fuera de uso",
+      "color": "#e02020",
+      "fotos": 2
+    },
+    {
+      "id": "p2",
+      "categoria": "INF",
+      "corto": "Pasarela en mal estado",
+      "color": "#111827",
+      "fotos": 1
+    },
+    {
+      "id": "p4",
+      "categoria": "SEN",
+      "corto": "Carteles rotos y desactualizados",
+      "color": "#22c7f0",
+      "fotos": 2
+    },
+    {
+      "id": "p3",
+      "categoria": "SER",
+      "corto": "Aseos cerrados y poco socorrismo",
+      "color": "#3be36b",
+      "fotos": 1
+    },
+    {
+      "id": "p7",
+      "categoria": "PAT",
+      "corto": "Patrimonio con grafitis",
+      "color": "#d63aa8",
+      "fotos": 1
+    },
+    {
+      "id": "p6",
+      "categoria": "LIM",
+      "corto": "Basura y malos olores bajo la pasarela",
+      "color": "#7a3b16",
+      "fotos": 2
+    },
+    {
+      "id": "z4",
+      "categoria": "LIM",
+      "corto": "Vertido de escombros",
+      "color": "#111827",
+      "fotos": 1
+    },
+    {
+      "id": "z3",
+      "categoria": "ANI",
+      "corto": "Perros sueltos",
+      "color": "#e02020",
+      "fotos": 3
+    },
+    {
+      "id": "z2",
+      "categoria": "USO",
+      "corto": "Masificación en días de buen tiempo",
+      "color": "#f5a623",
+      "fotos": 4
+    },
+    {
+      "id": "z1",
+      "categoria": "BAN",
+      "corto": "Baño no recomendado",
+      "color": "#1f5fbf",
+      "fotos": 2
+    },
+    {
+      "id": "l1",
+      "categoria": "AMB",
+      "corto": "Caminos informales",
+      "color": "#c9a227",
+      "fotos": 4
+    }
+  ]
+}

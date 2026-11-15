@@ -1,0 +1,14 @@
+{
+  "categorias": [
+    {
+      "codigo": "LIM",
+      "nombre": "Basura",
+      "responsable": "Limpieza"
+    },
+    {
+      "codigo": "OTR",
+      "nombre": "Otro",
+      "responsable": "Moderación"
+    }
+  ]
+}

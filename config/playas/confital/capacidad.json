@@ -1,0 +1,160 @@
+{
+  "metodo": "Capacidad de carga por unidades ambientales y usos: física (CCF = superficie / espacio por persona), real (CCR = CCF × Π factores que se conservan, redondeando tras cada factor) y efectiva (CCE = CCR × capacidad de manejo). Fuente: TFG (ULPGC, 2025) y JORT 55 (2026) 101079.",
+  "unidades": [
+    {
+      "codigo": "A1",
+      "nombre": "Zona de surf intermareal",
+      "color": "#8fc3e3",
+      "usos": [
+        {
+          "id": "A1",
+          "nombre": "Surf",
+          "ccf": 304,
+          "ccr": 201,
+          "cce": 34,
+          "capacidadManejo": 0.17
+        }
+      ]
+    },
+    {
+      "codigo": "A2",
+      "nombre": "Zona de surf submareal",
+      "color": "#4f86c6",
+      "usos": [
+        {
+          "id": "A2",
+          "nombre": "Surf",
+          "ccf": 176,
+          "ccr": 116,
+          "cce": 20,
+          "capacidadManejo": 0.17
+        }
+      ]
+    },
+    {
+      "codigo": "B",
+      "nombre": "Área supramareal",
+      "color": "#7a5524",
+      "usos": [],
+      "nota": "Sin cálculo: no tiene uso por parte de los usuarios"
+    },
+    {
+      "codigo": "C",
+      "nombre": "Área de reposo",
+      "color": "#d8c59e",
+      "usos": [
+        {
+          "id": "C.1",
+          "nombre": "Plataforma de madera (estancia y reposo)",
+          "ccf": 119,
+          "ccr": 45,
+          "cce": 11,
+          "capacidadManejo": 0.25
+        },
+        {
+          "id": "C.2",
+          "nombre": "Depósitos hialoclastíticos erosionados",
+          "ccf": 641,
+          "ccr": 288,
+          "cce": 72,
+          "capacidadManejo": 0.25
+        }
+      ]
+    },
+    {
+      "codigo": "D",
+      "nombre": "Pasarela de madera",
+      "color": "#a6a6a6",
+      "usos": [
+        {
+          "id": "D",
+          "nombre": "Tránsito",
+          "ccf": 283,
+          "ccr": 94,
+          "cce": 24,
+          "capacidadManejo": 0.25,
+          "calculo": {
+            "superficie": 565,
+            "unidadSuperficie": "m",
+            "espacioPorPersona": 2,
+            "factores": [
+              {
+                "nombre": "Precipitación",
+                "icono": "🌧️",
+                "conserva": 0.81
+              },
+              {
+                "nombre": "Viento fuerte",
+                "icono": "💨",
+                "conserva": 0.61
+              },
+              {
+                "nombre": "Recolonización vegetal",
+                "icono": "🌱",
+                "conserva": 0.71
+              },
+              {
+                "nombre": "Estrés térmico",
+                "icono": "🌡️",
+                "conserva": 0.95
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "codigo": "E",
+      "nombre": "Depósitos eólicos degradados",
+      "color": "#f6e2c8",
+      "usos": [
+        {
+          "id": "E.solarium",
+          "nombre": "Solárium",
+          "ccf": 1407,
+          "ccr": 403,
+          "cce": 100,
+          "capacidadManejo": 0.25
+        },
+        {
+          "id": "E.reposo",
+          "nombre": "Reposo",
+          "ccf": 1407,
+          "ccr": 383,
+          "cce": 96,
+          "capacidadManejo": 0.25
+        }
+      ]
+    },
+    {
+      "codigo": "F",
+      "nombre": "Pista de tierra",
+      "color": "#f2c879",
+      "usos": [
+        {
+          "id": "F.bicicleta",
+          "nombre": "Bicicleta",
+          "ccf": 227,
+          "ccr": 128,
+          "cce": 32,
+          "capacidadManejo": 0.25
+        },
+        {
+          "id": "F.andar",
+          "nombre": "Andar o correr",
+          "ccf": 980,
+          "ccr": 455,
+          "cce": 114,
+          "capacidadManejo": 0.25
+        }
+      ]
+    },
+    {
+      "codigo": "G",
+      "nombre": "Talud coluvial",
+      "color": "#f5a623",
+      "usos": [],
+      "nota": "Sin cálculo: no tiene uso por parte de los usuarios"
+    }
+  ]
+}

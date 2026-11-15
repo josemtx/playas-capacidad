@@ -1,0 +1,50 @@
+{
+  "metodo": "Playa ficticia para probar el alta sin programar.",
+  "unidades": [
+    {
+      "codigo": "A",
+      "nombre": "Arena",
+      "color": "#f6e2c8",
+      "usos": [
+        {
+          "id": "A.solarium",
+          "nombre": "Solárium",
+          "ccf": 500,
+          "ccr": 405,
+          "cce": 203,
+          "capacidadManejo": 0.5,
+          "calculo": {
+            "superficie": 2000,
+            "unidadSuperficie": "m²",
+            "espacioPorPersona": 4,
+            "factores": [
+              {
+                "nombre": "Precipitación",
+                "conserva": 0.9
+              },
+              {
+                "nombre": "Viento fuerte",
+                "conserva": 0.9
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "codigo": "B",
+      "nombre": "Paseo",
+      "color": "#a6a6a6",
+      "usos": [
+        {
+          "id": "B",
+          "nombre": "Tránsito",
+          "ccf": 300,
+          "ccr": 270,
+          "cce": 135,
+          "capacidadManejo": 0.5
+        }
+      ]
+    }
+  ]
+}

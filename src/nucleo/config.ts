@@ -1,0 +1,106 @@
+// Configuración de una playa (config/playas/<id>/): todo lo propio de cada playa vive en datos,
+// no en el código (auditoría H-11, ADR-006). Este módulo define su forma y la valida.
+import { capacidadEfectiva, capacidadFisica, capacidadReal, type Factor } from "./capacidad.ts";
+
+export type Playa = {
+  id: string;
+  nombre: string;
+  municipio: string;
+  isla: string;
+  centro: [number, number]; // lon, lat (WGS84)
+  tipo: string[];
+  espacioProtegido?: string;
+  idiomas: string[];
+  modulos: string[];
+  estudio?: { descripcion: string; cierreEncuesta?: string; articulo?: string };
+  zonasCompuestas?: { id: string; nombre: string; usos: string[] }[];
+  conteos?: { periodos: string[]; franjas: string; picos: Record<string, string[]> };
+};
+
+export type Uso = {
+  id: string;
+  nombre: string;
+  ccf: number;
+  ccr: number;
+  cce: number;
+  capacidadManejo: number;
+  calculo?: { superficie: number; unidadSuperficie: string; espacioPorPersona: number; factores: Factor[] };
+};
+export type Unidad = { codigo: string; nombre: string; color: string; usos: Uso[]; nota?: string };
+export type Capacidad = { metodo: string; unidades: Unidad[] };
+
+export type Categoria = { codigo: string; nombre: string; responsable: string; sensible?: boolean };
+export type Taxonomia = { categorias: Categoria[]; conflictosEstudio?: { id: string; categoria: string; corto: string; color: string; fotos: number }[] };
+
+export type Unidades = { type: "FeatureCollection"; features: { properties: { codigo: string; nombre: string }; geometry: { type: string } }[] };
+
+export type ConfigPlaya = { playa: Playa; capacidad: Capacidad; taxonomia: Taxonomia; unidades: Unidades };
+export type Resultado = { errores: string[]; avisos: string[] };
+
+const HEX = /^#[0-9a-f]{6}$/i;
+const ID = /^[a-z0-9_-]+$/;
+
+export function validarPlaya(c: ConfigPlaya): Resultado {
+  const errores: string[] = [];
+  const avisos: string[] = [];
+  const error = (cond: unknown, texto: string) => void (cond || errores.push(texto));
+  const { playa, capacidad, taxonomia, unidades } = c;
+
+  // Playa
+  error(ID.test(playa.id ?? ""), `playa.id «${playa.id}»: solo minúsculas, números, - y _`);
+  for (const campo of ["nombre", "municipio", "isla"] as const) error(typeof playa[campo] === "string" && playa[campo].trim(), `playa.${campo} vacío`);
+  const [lon, lat] = playa.centro ?? [];
+  error(Math.abs(lon) <= 180 && Math.abs(lat) <= 90, "playa.centro debe ser [lon, lat] en WGS84");
+  error(Array.isArray(playa.idiomas) && playa.idiomas.includes("es"), "playa.idiomas debe incluir «es»");
+
+  // Unidades: la geometría y la capacidad hablan de las mismas unidades
+  const enMapa = new Set(unidades.features.map((f) => f.properties.codigo));
+  const enCapacidad = new Set(capacidad.unidades.map((u) => u.codigo));
+  for (const cod of enMapa) error(enCapacidad.has(cod), `Unidad ${cod}: está en unidades.geojson pero no en capacidad.json`);
+  for (const cod of enCapacidad) error(enMapa.has(cod), `Unidad ${cod}: está en capacidad.json pero no en unidades.geojson`);
+  for (const f of unidades.features) error(/Polygon$/.test(f.geometry?.type ?? ""), `Unidad ${f.properties.codigo}: la geometría debe ser un polígono`);
+
+  // Capacidades: coherentes entre sí y con su cálculo, si lo hay
+  const usos = new Set<string>();
+  for (const u of capacidad.unidades) {
+    error(HEX.test(u.color), `Unidad ${u.codigo}: color «${u.color}» no es #rrggbb`);
+    if (!u.usos.length) error(u.nota, `Unidad ${u.codigo}: sin usos ni nota que lo explique`);
+    for (const x of u.usos) {
+      const q = `${u.codigo}/${x.nombre}`;
+      error(!usos.has(x.id), `Uso ${x.id} repetido`);
+      usos.add(x.id);
+      error(x.ccf >= x.ccr && x.ccr >= x.cce && x.cce >= 0, `${q}: debe cumplirse CCF ≥ CCR ≥ CCE ≥ 0 (${x.ccf}, ${x.ccr}, ${x.cce})`);
+      error(x.capacidadManejo > 0 && x.capacidadManejo <= 1, `${q}: capacidadManejo debe estar entre 0 y 1`);
+      if (x.capacidadManejo > 0 && x.capacidadManejo <= 1) {
+        const esperada = capacidadEfectiva(x.ccr, x.capacidadManejo);
+        if (esperada !== x.cce) avisos.push(`${q}: CCE publicada ${x.cce}, pero CCR × capacidad de manejo = ${x.ccr} × ${x.capacidadManejo} = ${esperada}. Revisar con la fuente.`);
+      }
+      if (x.calculo) {
+        const ccf = capacidadFisica(x.calculo.superficie, x.calculo.espacioPorPersona);
+        error(ccf === x.ccf, `${q}: CCF ${x.ccf} no coincide con superficie / espacio = ${ccf}`);
+        const ccr = capacidadReal(x.ccf, x.calculo.factores);
+        error(ccr === x.ccr, `${q}: CCR ${x.ccr} no coincide con el cálculo con sus factores = ${ccr}`);
+      }
+    }
+  }
+  for (const z of playa.zonasCompuestas ?? []) for (const id of z.usos) error(usos.has(id), `Zona ${z.id}: el uso ${id} no existe en capacidad.json`);
+
+  // Taxonomía de conflictos
+  const cats = new Set(taxonomia.categorias.map((x) => x.codigo));
+  error(cats.has("OTR"), "La taxonomía debe tener la categoría «OTR» (otro)");
+  for (const k of taxonomia.conflictosEstudio ?? []) {
+    error(cats.has(k.categoria), `Conflicto ${k.id}: la categoría ${k.categoria} no existe`);
+    error(HEX.test(k.color), `Conflicto ${k.id}: color «${k.color}» no es #rrggbb`);
+    const cat = taxonomia.categorias.find((x) => x.codigo === k.categoria);
+    if (cat?.sensible && k.fotos > 0) avisos.push(`Conflicto ${k.id} (${cat.nombre}): categoría sensible con ${k.fotos} fotos. No publicarlas sin revisión ni difuminado.`);
+  }
+  return { errores, avisos };
+}
+
+// Capacidad efectiva de una zona compuesta (p. ej. el área de reposo: C.1 + C.2).
+export const capacidadZona = (c: ConfigPlaya, zonaId: string) => {
+  const zona = c.playa.zonasCompuestas?.find((z) => z.id === zonaId);
+  if (!zona) throw new Error(`Zona desconocida: ${zonaId}`);
+  const usos = c.capacidad.unidades.flatMap((u) => u.usos);
+  return zona.usos.reduce((suma, id) => suma + (usos.find((x) => x.id === id)?.cce ?? 0), 0);
+};

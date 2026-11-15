@@ -1,0 +1,27 @@
+{
+  "id": "ejemplo",
+  "nombre": "Playa de ejemplo (ficticia)",
+  "municipio": "Municipio de ejemplo",
+  "isla": "Isla de ejemplo",
+  "centro": [
+    -15.5,
+    28.0
+  ],
+  "tipo": [
+    "urbana"
+  ],
+  "idiomas": [
+    "es",
+    "en"
+  ],
+  "modulos": [],
+  "zonasCompuestas": [
+    {
+      "id": "arena",
+      "nombre": "Arena",
+      "usos": [
+        "A.solarium"
+      ]
+    }
+  ]
+}

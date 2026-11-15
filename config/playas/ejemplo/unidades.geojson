@@ -1,0 +1,73 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "codigo": "A",
+        "nombre": "Arena"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -15.5,
+              28.0
+            ],
+            [
+              -15.499,
+              28.0
+            ],
+            [
+              -15.499,
+              28.001
+            ],
+            [
+              -15.5,
+              28.001
+            ],
+            [
+              -15.5,
+              28.0
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "codigo": "B",
+        "nombre": "Paseo"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -15.499,
+              28.0
+            ],
+            [
+              -15.498000000000001,
+              28.0
+            ],
+            [
+              -15.498000000000001,
+              28.001
+            ],
+            [
+              -15.499,
+              28.001
+            ],
+            [
+              -15.499,
+              28.0
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

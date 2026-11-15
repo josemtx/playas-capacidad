@@ -1,0 +1,13 @@
+node_modules
+dist
+.DS_Store
+*.local
+.env*
+# Nunca se versionan datos personales ni originales: respuestas, exportaciones, Excel, fuentes.
+*.csv
+*.xlsx
+*.xls
+fuentes/
+datos_privados/
+public/prueba/
+__pycache__/

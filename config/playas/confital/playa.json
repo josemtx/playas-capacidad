@@ -1,0 +1,62 @@
+{
+  "id": "confital",
+  "nombre": "El Confital",
+  "municipio": "Las Palmas de Gran Canaria",
+  "isla": "Gran Canaria",
+  "centro": [
+    -15.4366,
+    28.1622
+  ],
+  "tipo": [
+    "periurbana",
+    "natural"
+  ],
+  "espacioProtegido": "Paisaje Protegido de La Isleta",
+  "idiomas": [
+    "es",
+    "en"
+  ],
+  "modulos": [
+    "surf",
+    "bano_no_recomendado",
+    "espacio_protegido"
+  ],
+  "estudio": {
+    "descripcion": "Línea de base: TFG (ULPGC, 2025), TFM (Universidad de Zaragoza, 2026) y conteos de diciembre de 2024 a octubre de 2025",
+    "cierreEncuesta": "2026-04-21",
+    "articulo": "https://doi.org/10.1016/j.jort.2026.101079"
+  },
+  "zonasCompuestas": [
+    {
+      "id": "area_reposo",
+      "nombre": "Área de reposo",
+      "usos": [
+        "C.1",
+        "C.2"
+      ]
+    }
+  ],
+  "conteos": {
+    "periodos": [
+      "Diciembre/Enero",
+      "Marzo",
+      "Abril",
+      "Mayo",
+      "Julio",
+      "Agosto",
+      "Septiembre",
+      "Octubre"
+    ],
+    "franjas": "8:30–18:30, tramos de una hora",
+    "picos": {
+      "entradas": [
+        "10:30–11:30",
+        "15:30–16:30"
+      ],
+      "salidas": [
+        "11:30–12:30",
+        "17:30–18:30"
+      ]
+    }
+  }
+}
