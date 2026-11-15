@@ -85,6 +85,18 @@ describe.skipIf(!hayDatos)("migración del estudio del Confital", () => {
     expect(r.rows[0].con_atribucion).toBe(0);
   });
 
+  test("cruces: procedencia × medio de llegada, solo filas con al menos 10 respuestas", async () => {
+    const r = await como(db, "anon", () =>
+      db.query<{ opcion_a: string; opcion_b: string; n: number; n_fila: number }>("select * from app.cruce($1, 'perfil.procedencia', 'uso.medio')", [CAMPANA]),
+    );
+    expect(r.rows.every((x) => x.n_fila >= 10)).toBe(true);
+    const mismo = r.rows.filter((x) => x.opcion_a === "Mismo municipio");
+    expect(mismo.reduce((s, x) => s + x.n, 0)).toBe(101);
+    expect(mismo.find((x) => x.opcion_b === "Caminando")!.n).toBeGreaterThan(mismo.find((x) => x.opcion_b === "Coche")?.n ?? 0);
+    // «Otra isla canaria» (6) y «Turismo nacional» (8) no llegan a 10: no se publican
+    expect(r.rows.some((x) => x.opcion_a === "Otra isla canaria" || x.opcion_a === "Turismo nacional")).toBe(false);
+  });
+
   test("zonas sin equivalencia en la zonificación nueva: 3 respuestas sin zona (pendiente de Adrián)", async () => {
     const r = await db.query<{ n: number }>("select count(*)::int as n from respuesta where campana_id = $1 and unidad_codigo is null", [CAMPANA]);
     expect(r.rows[0].n).toBe(3);
