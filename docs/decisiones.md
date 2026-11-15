@@ -46,3 +46,4 @@ Resumen de las decisiones de la auditoría de noviembre de 2026. Las tres primer
 **Consecuencias.**
 - El texto de la historia del Confital se edita en `config/playas/confital/historia.html`; con `npm run dev` abierto, las páginas se regeneran al guardar.
 - La página generada del Confital es idéntica a la que estaba escrita a mano, salvo las rutas (un nivel más) y la imagen de Confi de la cartelería, que antes apuntaba a un archivo inexistente.
+- Las playas sin historia propia tienen una **ficha genérica** (#7) con las mismas piezas que la historia (mapa de zonas, conteos, cifras clave y destacados, conflictos). El generador solo incluye las secciones de las que la playa tiene datos públicos, así que el menú nunca lleva a una sección vacía. No hay textos interpretativos fijos: solo cifras con su número de respuestas.

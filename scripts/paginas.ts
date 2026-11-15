@@ -4,10 +4,10 @@
 // configuración: no se toca src/ ni vite.config.ts.
 //   playas/<id>/index.html         su historia (si tiene historia.html) o, si no, su ficha
 //   playas/<id>/datos/index.html   su panel de datos
-// ponytail: la ficha es provisional (nombre y enlace al panel); el paso 3 (#7) la convierte en la
-// ficha genérica con la zonificación y las capacidades.
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+// La ficha (src/paginas/ficha/) solo lleva las secciones de las que la playa tiene datos públicos.
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
+import type { Agregados, DatosPlaya } from "../src/datos/agregados.ts";
 import type { Historia } from "../src/datos/historia.ts";
 import { enFrase, type Playa } from "../src/nucleo/config.ts";
 import { idsPlayas, RAIZ_PLAYAS } from "./playas.ts";
@@ -28,6 +28,21 @@ export function rellenar(plantilla: string, texto: Record<string, string>, html:
   });
 }
 
+// <!-- si:clave --> … <!-- /si:clave -->: el bloque se queda solo si `si[clave]`.
+export function conBloques(plantilla: string, si: Record<string, boolean>) {
+  return plantilla.replace(/<!-- si:(\w+) -->\r?\n([\s\S]*?)<!-- \/si:\1 -->\r?\n/g, (_, clave: string, bloque: string) => {
+    if (si[clave] === undefined) throw new Error(`La plantilla usa el bloque «${clave}», que no existe`);
+    return si[clave] ? bloque : "";
+  });
+}
+
+// Secciones de la ficha de una playa según sus datos públicos (datos/agregados y datos/playas).
+export function seccionesFicha(id: string, playa: Playa) {
+  const encuesta = readdirSync("datos/agregados").some((f) => f.endsWith(".json") && (JSON.parse(leer(join("datos/agregados", f))) as Agregados).playa === id);
+  const publicos: DatosPlaya | undefined = existsSync(`datos/playas/${id}.json`) ? JSON.parse(leer(`datos/playas/${id}.json`)) : undefined;
+  return { conteos: !!(playa.conteos && playa.zonasCompuestas?.length && publicos?.conteos.length), percepcion: encuesta, conflictos: !!publicos?.conflictos.length };
+}
+
 // Enlaces del menú, con la sangría de las plantillas.
 const menu = (enlaces: { texto: string; href: string; actual?: boolean }[]) =>
   enlaces.map((e) => `        <a href="${esc(e.href)}"${e.actual ? ' aria-current="page"' : ""}>${esc(e.texto)}</a>`).join("\n");
@@ -42,8 +57,14 @@ export function paginas(): Record<string, string> {
     const historia: Historia | undefined = existsSync(join(dir, "historia.html")) ? JSON.parse(leer(join(dir, "historia.json"))) : undefined;
     const corto = playa.nombre.replace(/^(El|La|Los|Las) /, "");
     const { el, del } = enFrase(playa.nombre);
-    const datos = { id, nombre: playa.nombre, municipio: playa.municipio, isla: playa.isla, corto, marca: `GeoLab ${corto}`, el, del };
-    const anclas = historia?.pagina.menu ?? [];
+    const datos = { id, nombre: playa.nombre, municipio: playa.municipio, isla: playa.isla, corto, marca: `GeoLab ${corto}`, el, del, zona: playa.zonasCompuestas?.[0]?.nombre ?? "" };
+    const si = historia ? null : seccionesFicha(id, playa);
+    const anclas = historia?.pagina.menu ?? [
+      { texto: "Zonas y capacidad", ancla: "zonas" },
+      ...(si?.conteos ? [{ texto: "Conteos", ancla: "conteos" }] : []),
+      ...(si?.percepcion ? [{ texto: "Lo que dice la gente", ancla: "percepcion" }] : []),
+      ...(si?.conflictos ? [{ texto: "Conflictos", ancla: "conflictos" }] : []),
+    ];
     const pie = (raiz: string, ortofoto: boolean) =>
       rellenar(sinComentarioInicial(plantilla("pie.html")).trimEnd(), { ...datos, raiz }, {
         equipo: (playa.pie?.equipo ?? playa.informe?.participantes ?? ["GeoLab"]).map(esc).join("<br />"),
@@ -63,7 +84,10 @@ export function paginas(): Record<string, string> {
           contenido: rellenar(sinComentarioInicial(leer(join(dir, "historia.html"))), { raiz, config: `../../${RAIZ_PLAYAS}/${id}/` }),
           pie: pie(raiz, true),
         })
-      : rellenar(plantilla("ficha/pagina.html"), { ...datos, raiz }, { menu: menu([{ texto: "Panel de datos", href: "datos/" }]), pie: pie(raiz, false) });
+      : rellenar(conBloques(plantilla("ficha/pagina.html"), si!), { ...datos, raiz }, {
+          menu: menu([...anclas.map((a) => ({ texto: a.texto, href: `#${a.ancla}` })), { texto: "Panel de datos", href: "datos/" }]),
+          pie: pie(raiz, true),
+        });
 
     // Su panel de datos (playas/<id>/datos/).
     salida[`${SALIDA}/${id}/datos/index.html`] = rellenar(plantilla("panel/pagina.html"), { ...datos, raiz: "../../../" }, {

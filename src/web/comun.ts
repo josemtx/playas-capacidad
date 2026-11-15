@@ -72,6 +72,21 @@ export function pasos(contenedor: Element, alCambiar: (indice: number) => void) 
 }
 
 // Ejecuta `crear` cuando el elemento se acerca a la pantalla (los mapas pesan: se cargan al llegar).
+// El trabajo pesado (datos, gráficos y mapas), después del primer pintado y cuando el navegador
+// esté libre: así no compite con lo primero que se ve (Lighthouse: tiempo de bloqueo).
+export function trasPrimerPintado(hacer: () => void) {
+  const libre = () => ("requestIdleCallback" in window ? requestIdleCallback(hacer, { timeout: 1500 }) : setTimeout(hacer, 300));
+  try {
+    new PerformanceObserver((lista, o) => {
+      if (!lista.getEntriesByName("first-contentful-paint").length) return;
+      o.disconnect();
+      libre();
+    }).observe({ type: "paint", buffered: true });
+  } catch {
+    addEventListener("load", libre, { once: true });
+  }
+}
+
 export function alAcercarse(el: Element, crear: () => void) {
   const io = new IntersectionObserver(
     (e) => {

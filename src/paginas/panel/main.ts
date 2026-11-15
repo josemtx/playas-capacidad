@@ -10,7 +10,11 @@ function iniciar() {
   const id = document.body.dataset.playa!;
   const config = configPlaya(id), ag = agregadosPlaya(id);
   const vista = document.querySelector<HTMLElement>("[data-vista]")!, pestanas = document.querySelector<HTMLElement>("[data-pestanas]")!;
-  if (!ag) return void vista.append(h("p", "contenedor", "Todavía no hay datos publicados de esta playa."));
+  // Sin datos no hay apartados que elegir; el aviso es un encabezado (el pie usa h3: orden de encabezados).
+  if (!ag) {
+    pestanas.hidden = true;
+    return void vista.append(h("h2", "contenedor titular titular--bloque", "Todavía no hay datos publicados de esta playa."));
+  }
   const panel = definir(ag, config, cuestionario(ag.campana.cuestionario));
   dibujarKpis(document.querySelector("[data-kpis]")!, panel.kpis);
   document.querySelector("[data-fuente]")!.append(h("p", "fuente-vivo", `${ag.campana.nombre} · ${mesAnio(ag.campana.inicio)} – ${ag.campana.fin ? mesAnio(ag.campana.fin) : "en curso"}`));

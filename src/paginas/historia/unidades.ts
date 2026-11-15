@@ -1,7 +1,7 @@
 // Las unidades ambientales «como capas de la tierra»: al hacer scroll, cada unidad se eleva en 3D
 // sobre la ortofoto, del mar a la ladera, y su ficha muestra cuánta gente cabe.
-// Unidades, colores y capacidades: configuración (unidades.geojson y capacidad.json);
-// el orden y los textos de cada paso: historia.json.
+// Unidades, colores y capacidades: configuración (unidades.geojson y capacidad.json); el orden y
+// los textos de cada paso: historia.json o, en la ficha genérica, una unidad por paso con su nota.
 import type { Unidad } from "../../nucleo/config.ts";
 import { alAcercarse, animar, esMovil, html, numeroES, pasos, poner, type Html } from "../../web/comun.ts";
 import { cajaDe, cargarMapa, coordenadas, type Caja } from "../../web/mapa.ts";
@@ -33,7 +33,8 @@ export function unidades({ config, historia }: Contexto) {
   const pasosEl = document.querySelector('[data-pasos="unidades"]');
   if (!cont || !pasosEl) return;
   const porCodigo = new Map(config.capacidad.unidades.map((u) => [u.codigo, u]));
-  const PASOS = historia.unidades;
+  const PASOS =
+    historia?.unidades ?? config.capacidad.unidades.map((u) => ({ codigos: [u.codigo], titulo: u.nombre, texto: u.nota ?? `Usos: ${u.usos.map((x) => x.nombre.toLowerCase()).join(", ")}.` }));
   const de = (cods: string[]) => cods.map((c) => porCodigo.get(c)).filter((u): u is Unidad => !!u);
   // Altura en el mapa (m): escalonada en el orden del recorrido, del mar a la ladera, como estratos.
   const ALTURA: Record<string, number> = Object.fromEntries(PASOS.flatMap((p) => p.codigos).map((c, i) => [c, 4 + 5 * i]));
@@ -41,7 +42,7 @@ export function unidades({ config, historia }: Contexto) {
 
   poner(
     pasosEl,
-    html`<article class="paso"><p class="paso__fase">Zonificación</p><h3>${config.unidades.features.length} unidades ambientales</h3><p>Cada unidad agrupa una porción de ${config.playa.nombre} con características y usos parecidos. Vamos a recorrerlas del mar a la ladera.</p></article>${PASOS.map(
+    html`<article class="paso"><p class="paso__fase">Zonificación</p><h3>${config.unidades.features.length} unidades ambientales</h3><p>Cada unidad agrupa una porción de ${config.playa.nombre} con características y usos parecidos. ${historia ? "Vamos a recorrerlas del mar a la ladera." : "Vamos a recorrerlas una a una."}</p></article>${PASOS.map(
       (p) => html`<article class="paso"><p class="paso__fase">Unidad ${p.codigos.join(" y ")}</p><h3>${p.titulo}</h3><p>${p.texto}</p>${ficha(de(p.codigos), p.codigos.length > 1)}</article>`,
     )}<article class="paso"><p class="paso__fase">Todas juntas</p><h3>${config.playa.nombre}, pieza a pieza</h3><p>Ahora puedes tocar cualquier unidad del mapa para ver su ficha.</p><div data-ficha-libre><p class="nota">Toca una unidad del mapa.</p></div></article>`,
   );

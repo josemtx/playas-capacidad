@@ -3,7 +3,7 @@
 // Aquí solo va lo necesario para pintar la portada y la navegación; el resto (secciones.ts, con los
 // datos) se descarga después, y MapLibre, cuando un mapa se acerca a la pantalla.
 import "../../estilos.css";
-import { partirPalabras, revelar } from "../../web/comun.ts";
+import { partirPalabras, revelar, trasPrimerPintado } from "../../web/comun.ts";
 
 function navegacion() {
   // La barra de navegación se vuelve sólida al salir de la portada.
@@ -43,17 +43,7 @@ if (id) {
   partirPalabras();
   revelar();
   navegacion();
-  // El resto, después del primer pintado y cuando el navegador esté libre: así no compite con la
-  // portada por la red (MapLibre y los datos pesan más que toda la portada).
-  const resto = () => import("./secciones.ts").then((m) => m.iniciar(id));
-  const libre = () => ("requestIdleCallback" in window ? requestIdleCallback(resto, { timeout: 1500 }) : setTimeout(resto, 300));
-  try {
-    new PerformanceObserver((lista, o) => {
-      if (!lista.getEntriesByName("first-contentful-paint").length) return;
-      o.disconnect();
-      libre();
-    }).observe({ type: "paint", buffered: true });
-  } catch {
-    addEventListener("load", libre, { once: true });
-  }
+  // El resto, después del primer pintado: así no compite con la portada por la red (MapLibre y
+  // los datos pesan más que toda la portada).
+  trasPrimerPintado(() => import("./secciones.ts").then((m) => m.iniciar(id)));
 }

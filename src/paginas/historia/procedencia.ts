@@ -33,7 +33,7 @@ export function procedencia({ id, config, historia, ag }: Contexto) {
   const cont = document.getElementById("mapa-flujos");
   const pasosEl = document.querySelector<HTMLElement>('[data-pasos="procedencia"]');
   const filas = ag?.cruces[claveCruce({ a: "perfil.procedencia", b: "perfil.lugar" })];
-  if (!cont || !pasosEl || !ag || !filas) return;
+  if (!cont || !pasosEl || !ag || !filas || !historia) return;
   const destino = config.playa.centro;
   const { municipio, isla, nombre: playa } = config.playa;
   const zona = historia.procedencia.zona;

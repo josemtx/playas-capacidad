@@ -3,8 +3,8 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { describe, expect, test } from "vitest";
-import { paginas, rellenar } from "../scripts/paginas.ts";
-import { idsPlayas } from "../scripts/playas.ts";
+import { conBloques, paginas, rellenar, seccionesFicha } from "../scripts/paginas.ts";
+import { idsPlayas, leerPlaya } from "../scripts/playas.ts";
 
 const generadas = paginas();
 
@@ -27,10 +27,24 @@ describe("páginas de cada playa", () => {
     expect(panel).toContain("<title>Panel de datos · El Confital</title>");
   });
 
-  test("una playa sin historia propia tiene su ficha", () => {
+  test("una playa sin historia propia tiene su ficha, solo con las secciones de las que hay datos", () => {
     const ficha = generadas["playas/ejemplo/index.html"];
     expect(ficha).toContain('<h1 class="titular titular--capitulo">Playa de ejemplo (ficticia)</h1>');
-    expect(ficha).not.toContain("/src/paginas/historia/main.ts");
+    expect(ficha).toContain("/src/paginas/ficha/main.ts");
+    expect(ficha).toContain('data-pasos="unidades"');
+    // La playa de ejemplo aún no tiene encuesta, conteos ni conflictos publicados.
+    expect(seccionesFicha("ejemplo", leerPlaya("ejemplo").playa)).toEqual({ conteos: false, percepcion: false, conflictos: false });
+    expect(ficha).not.toMatch(/id="(conteos|percepcion|conflictos)"|<!-- \/?si:/);
+    expect(ficha).toContain('<a href="#zonas">Zonas y capacidad</a>');
+    expect(generadas["playas/ejemplo/datos/index.html"]).toContain('<a href="../#zonas">Zonas y capacidad</a>');
+    // Con los datos del Confital, la ficha llevaría todas sus secciones.
+    expect(seccionesFicha("confital", leerPlaya("confital").playa)).toEqual({ conteos: true, percepcion: true, conflictos: true });
+  });
+
+  test("los bloques opcionales se quitan o se quedan; uno desconocido es un error", () => {
+    const p = "<main>\n<!-- si:a -->\n<p>A</p>\n<!-- /si:a -->\n<!-- si:b -->\n<p>B</p>\n<!-- /si:b -->\n</main>";
+    expect(conBloques(p, { a: true, b: false })).toBe("<main>\n<p>A</p>\n</main>");
+    expect(() => conBloques(p, { a: true })).toThrow(/«b»/);
   });
 
   test("las imágenes de la carpeta de cada playa existen", () => {

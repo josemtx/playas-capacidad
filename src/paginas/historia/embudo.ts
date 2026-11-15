@@ -11,7 +11,7 @@ const COLS = 23;
 export function embudo({ config, historia }: Contexto) {
   const cont = document.getElementById("embudo");
   const pasosEl = document.querySelector('[data-pasos="embudo"]');
-  const uso = config.capacidad.unidades.flatMap((u) => u.usos).find((u) => u.id === historia.embudo.uso);
+  const uso = config.capacidad.unidades.flatMap((u) => u.usos).find((u) => u.id === historia?.embudo.uso);
   if (!cont || !pasosEl || !uso?.calculo) return;
   const { superficie, espacioPorPersona, factores } = uso.calculo;
   const TOTAL = capacidadFisica(superficie, espacioPorPersona);

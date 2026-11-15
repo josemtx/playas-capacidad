@@ -8,7 +8,7 @@ export async function portada({ config, historia }: Contexto) {
   const cont = document.getElementById("mapa-portada");
   // En el móvil, la portada es una imagen fija (la página de cada playa la pone con CSS): así no se
   // descargan MapLibre ni las teselas para un fondo que va detrás de un velo.
-  if (!cont || esMovil()) return;
+  if (!cont || !historia || esMovil()) return;
   const { MapaGL, estiloOrto } = await cargarMapa();
   const { desde, hasta } = historia.portada;
   const destino = { center: config.playa.centro, ...hasta };

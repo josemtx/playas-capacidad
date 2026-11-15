@@ -1,14 +1,17 @@
 <!doctype html>
-<!-- Ficha de {{nombre}} (playa sin historia propia): generada por scripts/paginas.ts con src/paginas/ficha/pagina.html. No editar a mano. --><html lang="es">
+<!-- Ficha de {{nombre}} (playa sin historia propia): generada por scripts/paginas.ts con src/paginas/ficha/pagina.html. No editar a mano. -->
+<html lang="es">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; object-src 'none'; base-uri 'self'" />
+    <!-- La ortofoto se pide en directo al WMS de GRAFCAN (pendiente B-25: teselas propias) -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://idecan1.grafcan.es; worker-src 'self' blob:; object-src 'none'; base-uri 'self'" />
     <title>{{marca}} · {{nombre}}</title>
-    <meta name="description" content="Capacidad de carga y percepción de las personas usuarias {{del}} ({{municipio}}, {{isla}})." />
+    <meta name="description" content="Capacidad de carga de cada zona {{del}} ({{municipio}}, {{isla}}) y lo que dicen las personas que la visitan." />
+    <meta property="og:title" content="{{marca}}" />
+    <meta property="og:image" content="{{raiz}}img/logo-512.png" />
     <meta name="theme-color" content="#0038FF" />
     <link rel="icon" href="{{raiz}}img/favicon.png" />
-    <link rel="stylesheet" href="/src/estilos.css" />
   </head>
   <body data-playa="{{id}}">
     <a class="saltar" href="#contenido">Saltar al contenido</a>
@@ -24,18 +27,111 @@
     </header>
 
     <main id="contenido">
-      <section class="cabecera-datos">
+      <section class="cabecera-datos" id="inicio">
         <div class="contenedor">
           <p class="sobretitulo sobretitulo--claro">{{municipio}} · {{isla}}</p>
           <h1 class="titular titular--capitulo">{{nombre}}</h1>
-          <p class="entradilla entradilla--clara">La ficha de esta playa está en preparación. Mientras tanto, los resultados de la encuesta están en el panel de datos.</p>
-          <div class="botones">
-            <a class="boton boton--claro" href="datos/">Ver el panel de datos</a>
+          <p class="entradilla entradilla--clara">Cuánta gente cabe en cada zona de la playa y, cuando hay datos, cuánta viene y qué dicen quienes la visitan. Cada cifra lleva su número de respuestas; los grupos con menos de 10 respuestas no se publican.</p>
+        </div>
+      </section>
+
+      <section class="seccion" id="zonas" aria-labelledby="titulo-zonas">
+        <div class="contenedor contenedor--estrecho">
+          <p class="sobretitulo">Capacidad de carga</p>
+          <h2 class="titular" id="titulo-zonas" data-revelar>¿Cuánta gente cabe en cada zona?</h2>
+          <p class="entradilla" data-revelar>La playa se divide en <strong>unidades ambientales</strong> según sus características y su uso. Para cada una se calcula cuántas personas pueden estar <strong>a la vez</strong> con tres filtros: el espacio que hay (capacidad física), lo que lo limita, como el clima (capacidad real), y los servicios que hay hoy (capacidad efectiva).</p>
+        </div>
+      </section>
+      <section class="scrolly scrolly--mapa" aria-label="Unidades ambientales {{del}}">
+        <div class="scrolly__grafico">
+          <div class="mapa-unidades" id="mapa-unidades" role="img" aria-label="Mapa en 3D {{del}} con sus unidades ambientales"></div>
+          <p class="atribucion">Ortofoto: GRAFCAN – Gobierno de Canarias (CC BY 4.0)</p>
+        </div>
+        <div class="scrolly__pasos" data-pasos="unidades"></div>
+      </section>
+
+<!-- si:conteos -->
+      <section class="seccion seccion--gris" id="conteos" aria-labelledby="titulo-conteos">
+        <div class="contenedor">
+          <div class="contenedor--estrecho sin-margen">
+            <p class="sobretitulo">Conteos de campo</p>
+            <h2 class="titular" id="titulo-conteos" data-revelar>¿Cuánta gente viene?</h2>
+            <p class="entradilla" data-revelar>Se contaron a mano las personas que entraban a la playa en días de baja afluencia (laborables) y de alta afluencia (fines de semana y festivos).</p>
+          </div>
+          <figure class="grafico" data-revelar>
+            <figcaption>
+              <h3>Personas que entran cada hora</h3>
+              <p>Cada línea es un día de conteo. Toca un mes para destacarlo.</p>
+            </figcaption>
+            <div class="selector" role="group" aria-label="Tipo de día" data-selector-entradas>
+              <button type="button" data-tipo="Pico" aria-pressed="true">Días de alta afluencia</button>
+              <button type="button" data-tipo="Valle" aria-pressed="false">Días de baja afluencia</button>
+              <button type="button" data-tipo="Todos" aria-pressed="false">Todos</button>
+            </div>
+            <div class="grafico__lienzo" id="grafico-entradas"></div>
+            <ul class="leyenda" id="leyenda-entradas"></ul>
+            <p class="fuente">Fuente: conteos manuales en el acceso a la playa. Total de entradas de cada día junto a su mes.</p>
+          </figure>
+          <figure class="grafico" data-revelar>
+            <figcaption>
+              <h3>Máximo de personas a la vez: {{zona}}</h3>
+              <p>El momento de mayor afluencia de cada día de conteo, frente a su capacidad efectiva.</p>
+            </figcaption>
+            <div class="grafico__lienzo" id="grafico-reposo"></div>
+            <ul class="leyenda leyenda--fija">
+              <li><span class="muestra" style="--c: var(--valle)"></span>Día de baja afluencia</li>
+              <li><span class="muestra" style="--c: var(--pico)"></span>Día de alta afluencia</li>
+              <li><span class="muestra muestra--linea"></span>Capacidad: <span data-capacidad-zona></span> personas a la vez</li>
+            </ul>
+          </figure>
+        </div>
+      </section>
+<!-- /si:conteos -->
+
+<!-- si:percepcion -->
+      <section class="seccion seccion--puente" id="percepcion" aria-labelledby="titulo-percepcion">
+        <div class="contenedor contenedor--estrecho centrado">
+          <p class="sobretitulo sobretitulo--claro">Encuesta de percepción</p>
+          <h2 class="titular titular--capitulo" id="titulo-percepcion" data-revelar>¿Qué dicen quienes la visitan?</h2>
+          <div class="fuente-datos" data-fuente></div>
+          <div class="kpis" data-kpis></div>
+          <nav class="indice-panel" aria-label="Apartados de los resultados">
+            <a href="datos/#quien">Quién viene</a><a href="datos/#motivos">Por qué viene</a><a href="datos/#habitos">Cómo usa el espacio</a><a href="datos/#sensacion">Cómo se siente</a><a href="datos/#gestion">Qué mejorar</a><a href="datos/#cruces">Cruces de datos</a>
+          </nav>
+        </div>
+      </section>
+      <section class="seccion" aria-labelledby="titulo-destacados">
+        <div class="contenedor">
+          <p class="sobretitulo">Lo más destacado</p>
+          <h2 class="titular" id="titulo-destacados" data-revelar>Algunos resultados de la última encuesta.</h2>
+          <div class="tarjetas" data-destacados></div>
+          <div class="centrado mas-datos">
+            <a class="boton boton--primario" href="datos/">Ver el panel de datos completo</a>
           </div>
         </div>
       </section>
+<!-- /si:percepcion -->
+
+<!-- si:conflictos -->
+      <section class="seccion" id="conflictos" aria-labelledby="titulo-conflictos">
+        <div class="contenedor">
+          <p class="sobretitulo">Mapa de conflictos</p>
+          <h2 class="titular" id="titulo-conflictos" data-revelar>¿Dónde están los problemas?</h2>
+          <p class="entradilla" data-revelar>Lo que molesta o preocupa a quienes la visitan, una vez revisado. Cada número es un conflicto: púlsalo para ver en qué consiste.</p>
+          <div class="conflictos">
+            <div class="conflictos__mapa">
+              <div class="mapa-conflictos" id="mapa-conflictos" role="region" aria-label="Mapa de conflictos {{del}}"></div>
+              <p class="atribucion">Ortofoto: GRAFCAN – Gobierno de Canarias (CC BY 4.0)</p>
+            </div>
+            <aside class="conflictos__panel" data-conflictos aria-live="polite"></aside>
+          </div>
+        </div>
+      </section>
+<!-- /si:conflictos -->
     </main>
 
 {{{pie}}}
+
+    <script type="module" src="/src/paginas/ficha/main.ts"></script>
   </body>
 </html>

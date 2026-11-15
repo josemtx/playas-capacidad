@@ -2,7 +2,7 @@
   "ci": {
     "collect": {
       "staticDistDir": "./dist",
-      "url": ["http://localhost/playas/confital/", "http://localhost/playas/confital/datos/"],
+      "url": ["http://localhost/playas/confital/", "http://localhost/playas/confital/datos/", "http://localhost/playas/ejemplo/"],
       "numberOfRuns": 3,
       "settings": { "onlyCategories": ["performance", "accessibility", "best-practices"] }
     },
