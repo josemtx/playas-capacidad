@@ -1,7 +1,7 @@
 {
   "id": "troncal-1.0",
   "nombre": "Cuestionario troncal 1.0",
-  "nota": "BORRADOR para revisar con Adrián. Cuestionario común a todas las playas para las campañas nuevas. Mismas preguntas, códigos e indicadores que el del estudio (estudio-tfm-2025): las campañas nuevas son comparables con la línea de base. Lo propio de cada playa va con plantillas: {playa}, {isla} y {municipio}. Pendiente: los enunciados de las preguntas (con el formulario), la escala de frecuencia (mezcla dos escalas), «concurrido/concurrida» y revisar el inglés. En la base de datos se guarda el código de cada opción.",
+  "nota": "BORRADOR. Cuestionario común a todas las playas para las campañas nuevas. Mismas preguntas, códigos e indicadores que el del estudio (estudio-tfm-2025): las campañas nuevas son comparables con la línea de base. Lo propio de cada playa va con plantillas: {playa}, {isla} y {municipio}. Revisado por Jose (15/11/2026): textos de lugares, «concurrida» en todas las respuestas de la situación, inglés, y todas las preguntas en los dos modos salvo lo que apunta quien encuesta (personas contadas y estimadas a su alrededor); la valoración de cada servicio es opcional para no alargar la encuesta en el móvil. Pendiente de Adrián: la escala de frecuencia (mezcla dos escalas) y los enunciados de las preguntas (con el formulario). En la base de datos se guarda el código de cada opción.",
   "preguntas": [
     {
       "id": "perfil.edad", "tipo": "unica", "modos": ["presencial", "en_linea"], "obligatoria": true, "color": "tono",
@@ -157,10 +157,10 @@
       ]
     },
     {
-      "id": "situacion", "tipo": "escala", "modos": ["presencial"], "obligatoria": true,
+      "id": "situacion", "tipo": "escala", "modos": ["presencial", "en_linea"], "obligatoria": true,
       "opciones": [
-        { "codigo": "mucho_menos", "es": "Mucho menos concurrido de lo que desearía", "en": "Much less crowded than I would like", "corto": "Mucha menos gente", "color": "#3b82f6" },
-        { "codigo": "algo_menos", "es": "Algo menos concurrido de lo que desearía", "en": "Somewhat less crowded than I would like", "corto": "Algo menos gente", "color": "#93c5fd" },
+        { "codigo": "mucho_menos", "es": "Mucho menos concurrida de lo que desearía", "en": "Much less crowded than I would like", "corto": "Mucha menos gente", "color": "#3b82f6" },
+        { "codigo": "algo_menos", "es": "Algo menos concurrida de lo que desearía", "en": "Somewhat less crowded than I would like", "corto": "Algo menos gente", "color": "#93c5fd" },
         { "codigo": "ideal", "es": "En un nivel ideal", "en": "At an ideal level", "corto": "Nivel ideal", "color": "#16a34a" },
         { "codigo": "algo_mas", "es": "Algo más concurrida de lo que desearía", "en": "Somewhat more crowded than I would like", "corto": "Algo más gente", "color": "#f97316" },
         { "codigo": "mucho_mas", "es": "Mucho más concurrida de lo que desearía", "en": "Much more crowded than I would like", "corto": "Mucha más gente", "color": "#dc2626" }
@@ -194,14 +194,14 @@
       ]
     },
     {
-      "id": "servicios.suficientes", "tipo": "unica", "modos": ["presencial"], "obligatoria": true, "porFrecuencia": true,
+      "id": "servicios.suficientes", "tipo": "unica", "modos": ["presencial", "en_linea"], "obligatoria": true, "porFrecuencia": true,
       "opciones": [
         { "codigo": "si", "es": "Sí", "en": "Yes", "color": "#16a34a" },
         { "codigo": "no", "es": "No", "en": "No", "color": "#dc2626" }
       ]
     },
     {
-      "id": "servicio.socorrismo", "tipo": "escala", "modos": ["en_linea"], "obligatoria": true, "color": "semaforo",
+      "id": "servicio.socorrismo", "tipo": "escala", "modos": ["presencial", "en_linea"], "obligatoria": false, "color": "semaforo",
       "opciones": [
         { "codigo": "muy_bueno", "es": "Muy bueno", "en": "Very good" },
         { "codigo": "bueno", "es": "Bueno", "en": "Good" },
@@ -211,7 +211,7 @@
       ]
     },
     {
-      "id": "servicio.limpieza", "tipo": "escala", "modos": ["en_linea"], "obligatoria": true, "color": "semaforo",
+      "id": "servicio.limpieza", "tipo": "escala", "modos": ["presencial", "en_linea"], "obligatoria": false, "color": "semaforo",
       "opciones": [
         { "codigo": "muy_bueno", "es": "Muy bueno", "en": "Very good" },
         { "codigo": "bueno", "es": "Bueno", "en": "Good" },
@@ -221,7 +221,7 @@
       ]
     },
     {
-      "id": "servicio.accesibilidad", "tipo": "escala", "modos": ["en_linea"], "obligatoria": true, "color": "semaforo",
+      "id": "servicio.accesibilidad", "tipo": "escala", "modos": ["presencial", "en_linea"], "obligatoria": false, "color": "semaforo",
       "opciones": [
         { "codigo": "muy_bueno", "es": "Muy bueno", "en": "Very good" },
         { "codigo": "bueno", "es": "Bueno", "en": "Good" },
@@ -231,7 +231,7 @@
       ]
     },
     {
-      "id": "servicio.iluminacion", "tipo": "escala", "modos": ["en_linea"], "obligatoria": true, "color": "semaforo",
+      "id": "servicio.iluminacion", "tipo": "escala", "modos": ["presencial", "en_linea"], "obligatoria": false, "color": "semaforo",
       "opciones": [
         { "codigo": "muy_bueno", "es": "Muy bueno", "en": "Very good" },
         { "codigo": "bueno", "es": "Bueno", "en": "Good" },
@@ -241,7 +241,7 @@
       ]
     },
     {
-      "id": "servicio.seguridad", "tipo": "escala", "modos": ["en_linea"], "obligatoria": true, "color": "semaforo",
+      "id": "servicio.seguridad", "tipo": "escala", "modos": ["presencial", "en_linea"], "obligatoria": false, "color": "semaforo",
       "opciones": [
         { "codigo": "muy_bueno", "es": "Muy bueno", "en": "Very good" },
         { "codigo": "bueno", "es": "Bueno", "en": "Good" },
@@ -251,7 +251,7 @@
       ]
     },
     {
-      "id": "servicio.senalizacion", "tipo": "escala", "modos": ["en_linea"], "obligatoria": true, "color": "semaforo",
+      "id": "servicio.senalizacion", "tipo": "escala", "modos": ["presencial", "en_linea"], "obligatoria": false, "color": "semaforo",
       "opciones": [
         { "codigo": "muy_bueno", "es": "Muy bueno", "en": "Very good" },
         { "codigo": "bueno", "es": "Bueno", "en": "Good" },
