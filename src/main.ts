@@ -1,10 +1,18 @@
-// Página provisional: lista las playas configuradas (prueba de que la web lee config/playas/ sin código propio de cada playa).
+// Página provisional: lista las playas configuradas y enlaza su panel de datos si ya tiene datos publicados.
+import "./estilos.css";
 import type { Playa } from "./nucleo/config.ts";
+import { agregadosPlaya } from "./datos/playas.ts";
 
 const playas = import.meta.glob<Playa>("../config/playas/*/playa.json", { eager: true, import: "default" });
 const lista = document.querySelector("[data-playas]");
 for (const p of Object.values(playas)) {
   const li = document.createElement("li");
   li.textContent = `${p.nombre} · ${p.municipio} (${p.isla})`; // textContent: nunca HTML con datos
+  if (agregadosPlaya(p.id)) {
+    const a = document.createElement("a");
+    a.href = `./${p.id}/datos/`;
+    a.textContent = "Panel de datos";
+    li.append(" · ", a);
+  }
   lista?.append(li);
 }

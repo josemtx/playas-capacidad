@@ -1,0 +1,142 @@
+// Percepción por zona (SATURACION_WEB y COMODIDAD_WEB de Adrián), con los agregados públicos:
+// se elige una zona en el mapa de la zonificación y se ve cuánta gente sentían y cómo de cómodos
+// estaban quienes respondieron allí, en total y por franja del día. Solo aparecen las zonas y las
+// franjas con al menos 10 respuestas; el detalle por día del piloto no llega a ese mínimo.
+import { claveCruce, type Agregados, type Recuento } from "../../datos/agregados.ts";
+import { s, tablaAccesible } from "../../graficos/graficos.ts";
+import type { ConfigPlaya } from "../../nucleo/config.ts";
+
+const SEMAFORO = ["#15803d", "#84cc16", "#facc15", "#f97316", "#dc2626"];
+const TEXTO = ["#fff", "#111827", "#111827", "#111827", "#fff"]; // el de más contraste con cada color (≥ 4,5:1)
+const SAT = ["Muy bajo", "Bajo", "Adecuado", "Alto", "Muy alto"];
+const COM = ["Muy cómodo", "Cómodo", "Adecuado", "Incómodo", "Muy incómodo"];
+const FRANJAS: [string, string][] = [["manana", "Mañana"], ["mediodia", "Mediodía"], ["tarde", "Tarde"]];
+
+const h = <K extends keyof HTMLElementTagNameMap>(etiqueta: K, clase?: string, texto?: string) => {
+  const el = document.createElement(etiqueta);
+  if (clase) el.className = clase;
+  if (texto !== undefined) el.textContent = texto;
+  return el;
+};
+
+// Barra de una escala (semáforo) con el recuento de cada respuesta.
+const barra = (r: Recuento, escala: string[]) => {
+  const div = h("div", "escala");
+  escala.forEach((e, i) => {
+    const k = r.op[e];
+    if (!k) return;
+    const tramo = h("span", undefined, String(k));
+    tramo.style.flex = String(k);
+    tramo.style.background = SEMAFORO[i];
+    tramo.style.color = TEXTO[i];
+    tramo.title = `${e}: ${k}`;
+    div.append(tramo);
+  });
+  return div;
+};
+
+// Proyección plana (equirrectangular con el coseno de la latitud): a la escala de una playa no se
+// distingue de Mercator y evita una dependencia.
+type Geometria = { type: string; coordinates: number[][][] | number[][][][] };
+const anillos = (g: Geometria) => (g.type === "Polygon" ? (g.coordinates as number[][][]) : g.type === "MultiPolygon" ? (g.coordinates as number[][][][]).flat() : []);
+function proyeccion(encuadre: Geometria[], ancho: number, alto: number, margen = 10) {
+  const puntos = encuadre.flatMap((g) => anillos(g).flat());
+  const k = Math.cos((puntos.reduce((a, p) => a + p[1], 0) / puntos.length) * (Math.PI / 180));
+  let [x0, x1, y0, y1] = [Infinity, -Infinity, Infinity, -Infinity];
+  for (const [lon, lat] of puntos) [x0, x1, y0, y1] = [Math.min(x0, lon * k), Math.max(x1, lon * k), Math.min(y0, -lat), Math.max(y1, -lat)];
+  const e = Math.min((ancho - 2 * margen) / (x1 - x0), (alto - 2 * margen) / (y1 - y0));
+  const [ox, oy] = [(ancho - e * (x1 - x0)) / 2, (alto - e * (y1 - y0)) / 2];
+  return (g: Geometria) =>
+    anillos(g).map((a) => `M${a.map(([lon, lat]) => `${(ox + (lon * k - x0) * e).toFixed(1)},${(oy + (-lat - y0) * e).toFixed(1)}`).join("L")}Z`).join("");
+}
+
+export function percepcionPorZona(rejilla: Element, ag: Agregados, config: ConfigPlaya) {
+  const features = config.unidades.features as unknown as { properties: { codigo: string; nombre: string }; geometry: Geometria }[];
+  const zonas = features.filter((f) => ag.zonas[f.properties.codigo]?.saturacion).map((f) => f.properties);
+  if (!zonas.length) return;
+  const nZonas = zonas.reduce((a, z) => a + ag.zonas[z.codigo].saturacion.n, 0);
+
+  const art = h("article", "tarjeta tarjeta--ancha percepcion");
+  art.dataset.tarjeta = "percepcion-zonas";
+  const svg = s("svg", { viewBox: "0 0 400 440", role: "img", "aria-label": "Mapa de las zonas de la playa; las zonas con datos se pueden elegir con los botones" });
+  const chips = h("div", "chips");
+  chips.setAttribute("role", "group");
+  chips.setAttribute("aria-label", "Zona");
+  const mapa = h("div", "percepcion__mapa");
+  mapa.append(svg, chips);
+  const datos = h("div", "percepcion__datos");
+  const cuerpo = h("div", "percepcion__cuerpo");
+  cuerpo.append(mapa, datos);
+  const leyenda = h("ul", "leyenda leyenda--fija");
+  SAT.forEach((e, i) => {
+    const li = h("li");
+    const muestra = h("span", "muestra");
+    muestra.style.setProperty("--c", SEMAFORO[i]);
+    li.append(muestra, `${e} / ${COM[i].toLowerCase()}`);
+    leyenda.append(li);
+  });
+  art.append(
+    h("h3", undefined, "Saturación y comodidad, zona por zona"),
+    h("p", "tarjeta__n", `${nZonas} respuestas en ${zonas.length} zonas · solo se muestran zonas y franjas con al menos 10 respuestas`),
+    h("p", "tarjeta__destacado", "Elige una zona. Verás cuánta gente sentían a su alrededor y cómo de cómodos estaban quienes respondieron allí, en todo el día y en cada franja."),
+    cuerpo,
+    leyenda,
+  );
+  rejilla.append(art);
+  requestAnimationFrame(() => art.classList.add("visible"));
+
+  const fuera = new Set(config.playa.encuadreSin ?? []);
+  const camino = proyeccion(features.filter((f) => !fuera.has(f.properties.codigo)).map((f) => f.geometry), 400, 440);
+  const botones = zonas.map((z, i) => {
+    const b = h("button", undefined, z.nombre);
+    b.type = "button";
+    b.dataset.z = String(i);
+    chips.append(b);
+    return b;
+  });
+
+  // Una escala (saturación o comodidad) de una zona: el día entero y cada franja que se publica.
+  const escala = (zona: string, pregunta: "saturacion" | "comodidad", opciones: string[], titulo: string) => {
+    const total = ag.zonas[zona][pregunta];
+    if (!total) return [];
+    const porFranja = ag.cruces[claveCruce({ a: "contexto.franja", b: pregunta, zona })] ?? {};
+    const filas: [string, Recuento][] = [["Todo el día", total], ...FRANJAS.filter(([f]) => porFranja[f]).map(([f, t]): [string, Recuento] => [t, porFranja[f]])];
+    const celdas = h("div", "dia__celdas");
+    for (const [momento, r] of filas) {
+      const celda = h("div", "celda");
+      celda.append(h("p", "celda__franja", momento), h("p", "celda__gente", `${r.n} respuestas`), barra(r, opciones));
+      celdas.append(celda);
+    }
+    const nombre = zonas.find((z) => z.codigo === zona)!.nombre;
+    return [
+      h("h4", undefined, `${titulo} · ${nombre}`),
+      celdas,
+      ...(filas.length - 1 < FRANJAS.length ? [h("p", "nota", "Las franjas con menos de 10 respuestas no se muestran.")] : []),
+      tablaAccesible(`${titulo} · ${nombre}`, ["Momento", ...opciones, "Respuestas"], filas.map(([m, r]) => [m, ...opciones.map((o) => r.op[o] ?? 0), r.n])),
+    ];
+  };
+
+  const pintar = (i: number) => {
+    const z = zonas[i].codigo;
+    svg.replaceChildren(
+      ...features
+        .filter((f) => !fuera.has(f.properties.codigo))
+        .map((f) => {
+          const elegible = zonas.findIndex((x) => x.codigo === f.properties.codigo);
+          const p = s("path", { d: camino(f.geometry), fill: f.properties.codigo === z ? "#0038ff" : elegible >= 0 ? "#a5b4fc" : "#d1d5db", stroke: "#fff", "stroke-width": 1.5 }, s("title", {}, f.properties.nombre));
+          if (elegible >= 0) {
+            p.dataset.z = String(elegible);
+            p.style.cursor = "pointer";
+          }
+          return p;
+        }),
+    );
+    botones.forEach((b, j) => b.setAttribute("aria-pressed", String(j === i)));
+    datos.replaceChildren(...escala(z, "saturacion", SAT, "Cuánta gente sentían a su alrededor"), ...escala(z, "comodidad", COM, "Cómo de cómodos estaban"));
+  };
+  art.addEventListener("click", (e) => {
+    const t = (e.target as Element).closest<HTMLElement | SVGElement>("[data-z]");
+    if (t) pintar(Number(t.dataset.z));
+  });
+  pintar(0);
+}

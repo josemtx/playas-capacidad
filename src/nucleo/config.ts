@@ -14,6 +14,7 @@ export type Playa = {
   modulos: string[];
   estudio?: { descripcion: string; cierreEncuesta?: string; articulo?: string };
   zonasCompuestas?: { id: string; nombre: string; usos: string[] }[];
+  encuadreSin?: string[]; // unidades que se salen del encuadre de los mapas pequeños (p. ej. una pista muy larga)
   conteos?: { periodos: string[]; franjas: string; picos: Record<string, string[]> };
 };
 
@@ -84,6 +85,7 @@ export function validarPlaya(c: ConfigPlaya): Resultado {
     }
   }
   for (const z of playa.zonasCompuestas ?? []) for (const id of z.usos) error(usos.has(id), `Zona ${z.id}: el uso ${id} no existe en capacidad.json`);
+  for (const cod of playa.encuadreSin ?? []) error(enMapa.has(cod), `encuadreSin: la unidad ${cod} no está en unidades.geojson`);
 
   // Taxonomía de conflictos
   const cats = new Set(taxonomia.categorias.map((x) => x.codigo));

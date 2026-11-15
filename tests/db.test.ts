@@ -3,7 +3,7 @@ import type { PGlite } from "@electric-sql/pglite";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { leerPlaya } from "../scripts/playas.ts";
 import { insertar, sqlPlaya } from "../scripts/sql.ts";
-import { como, crearBase } from "./db/base.ts";
+import { como, crearBase } from "../scripts/base.ts";
 
 let db: PGlite;
 const TECNICO_A = "11111111-1111-1111-1111-111111111111";

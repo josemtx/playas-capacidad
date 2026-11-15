@@ -2,13 +2,14 @@
 // Necesita los datos del piloto (../web/public/data), que están fuera del repositorio: si no están
 // (por ejemplo, en la CI), los tests se saltan.
 import type { PGlite } from "@electric-sql/pglite";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
+import { exportar } from "../scripts/exportar-agregados.ts";
 import { CAMPANA, DATOS_PILOTO, sqlEstudio } from "../scripts/migracion/estudio-tfm.ts";
 import { leerPlaya } from "../scripts/playas.ts";
 import { sqlPlaya } from "../scripts/sql.ts";
-import { como, crearBase } from "./db/base.ts";
+import { como, crearBase } from "../scripts/base.ts";
 
 const hayDatos = existsSync(join(DATOS_PILOTO, "encuestas.json"));
 let db: PGlite;
@@ -95,6 +96,11 @@ describe.skipIf(!hayDatos)("migración del estudio del Confital", () => {
     expect(mismo.find((x) => x.opcion_b === "Caminando")!.n).toBeGreaterThan(mismo.find((x) => x.opcion_b === "Coche")?.n ?? 0);
     // «Otra isla canaria» (6) y «Turismo nacional» (8) no llegan a 10: no se publican
     expect(r.rows.some((x) => x.opcion_a === "Otra isla canaria" || x.opcion_a === "Turismo nacional")).toBe(false);
+  });
+
+  test("los agregados versionados (datos/agregados) están al día con la base", async () => {
+    const versionado = JSON.parse(readFileSync(`datos/agregados/${CAMPANA}.json`, "utf-8"));
+    expect(await exportar(db, CAMPANA)).toEqual(versionado); // si falla: npm run datos:exportar
   });
 
   test("zonas sin equivalencia en la zonificación nueva: 3 respuestas sin zona (pendiente de Adrián)", async () => {

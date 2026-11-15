@@ -1,14 +1,13 @@
-// Base de datos de prueba: PostgreSQL en memoria (PGlite + PostGIS) con las migraciones aplicadas.
+// Base de datos local (pruebas y exportación de agregados): PostgreSQL en memoria (PGlite + PostGIS) con las migraciones aplicadas.
 import { PGlite } from "@electric-sql/pglite";
 import { postgis } from "@electric-sql/pglite-postgis";
 import { readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
 
-const MIGRACIONES = "supabase/migrations";
+const MIGRACIONES = new URL("../supabase/migrations/", import.meta.url);
 
 export async function crearBase() {
   const db = new PGlite({ extensions: { postgis } });
-  for (const f of readdirSync(MIGRACIONES).filter((x) => x.endsWith(".sql")).sort()) await db.exec(readFileSync(join(MIGRACIONES, f), "utf-8"));
+  for (const f of readdirSync(MIGRACIONES).filter((x) => x.endsWith(".sql")).sort()) await db.exec(readFileSync(new URL(f, MIGRACIONES), "utf-8"));
   return db;
 }
 

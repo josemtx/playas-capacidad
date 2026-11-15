@@ -8,7 +8,6 @@
 import { hierarchy, treemap, treemapSquarify } from "d3-hierarchy";
 import { scaleBand, scaleLinear } from "d3-scale";
 import { arc, pie } from "d3-shape";
-import "./graficos.css";
 
 export type Cat = { etiqueta: string; n: number; color: string; icono?: string };
 export type Grupo = { grupo: string; cats: Cat[] };
@@ -36,10 +35,13 @@ const h = <K extends keyof HTMLElementTagNameMap>(etiqueta: K, clase?: string, t
   return el;
 };
 
-// Texto blanco u oscuro según el fondo.
+// ¿Fondo claro? Es decir, ¿contrasta más el texto oscuro (--tinta, #111827) que el blanco? (WCAG 1.4.3)
+// Con el naranja #f97316, por ejemplo, el blanco solo llega a 2,8:1 y el oscuro, a 5,9:1.
+const luminancia = (n: number) =>
+  [n >> 16, (n >> 8) & 255, n & 255].map((c) => ((c /= 255) <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)).reduce((a, c, i) => a + c * [0.2126, 0.7152, 0.0722][i], 0);
 const claro = (hex: string) => {
-  const n = parseInt(hex.slice(1), 16);
-  return 0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255) > 160;
+  const l = luminancia(parseInt(hex.slice(1), 16));
+  return (l + 0.05) / (luminancia(0x111827) + 0.05) > 1.05 / (l + 0.05);
 };
 // Solo colores #rrggbb o variables CSS: un color raro no puede inyectar nada en fill="…".
 const color = (c: string) => (/^#[0-9a-f]{6}$/i.test(c) || /^var\(--[a-z0-9-]+\)$/i.test(c) ? c : "#9ca3af");
@@ -126,9 +128,12 @@ export function leyenda(cats: Cat[]) {
   return ul;
 }
 
-// Tabla con los mismos datos, para lectores de pantalla.
+// Tabla con los mismos datos, para lectores de pantalla. Va dentro de un bloque oculto (y no se oculta
+// la tabla misma) porque una tabla no se deja encoger a 1 px y ensancharía la página.
 export function tablaAccesible(titulo: string, cabeceras: string[], filas: (string | number)[][]) {
-  const tabla = h("table", "visualmente-oculto");
+  const oculta = h("div", "visualmente-oculto");
+  const tabla = h("table");
+  oculta.append(tabla);
   tabla.append(h("caption", undefined, titulo));
   const cab = h("tr");
   for (const c of cabeceras) {
@@ -146,7 +151,7 @@ export function tablaAccesible(titulo: string, cabeceras: string[], filas: (stri
     });
     tabla.append(tr);
   }
-  return tabla;
+  return oculta;
 }
 
 const filasCats = (cats: Cat[]) => {

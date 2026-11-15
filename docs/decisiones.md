@@ -13,3 +13,15 @@ Resumen de las decisiones de la auditoría de noviembre de 2026. Las tres primer
 | 007 | **Informes desde agregados versionados**, con n, intervalo, comparativa y anexo metodológico; PDF accesible y fuera del repositorio | Comparables, trazables y válidos para una auditoría de calidad |
 
 **Coste de infraestructura en el piloto: 0 €.** Sin servicios de pago hasta que haya financiación o cliente.
+
+## ADR-008 · La web pública incluye los agregados al compilar (B-15, 15/11/2026)
+
+**Decisión.** La web no consulta la base de datos desde el navegador: al compilar, `npm run datos:exportar` lee las vistas públicas **como el público** (rol `anon`) y escribe un JSON por campaña en `datos/agregados/`, que se versiona y la web incluye en su paquete. Aprobado por Jose («Agregados al compilar»).
+
+**Por qué.** Cero peticiones de datos en el navegador (ni claves ni base expuesta), la web funciona sin conexión a la base, cada cifra publicada queda en el historial de git (trazable, como pide ADR-007) y GitHub Pages basta (ADR-005). Como la exportación usa el rol `anon`, el archivo no puede contener nada que no sea público.
+
+**Consecuencias.**
+- Las cifras cambian cuando se vuelve a exportar y publicar, no en directo. Con la encuesta en marcha, una exportación diaria o semanal programada basta.
+- Las preguntas de contexto (zona, franja y modo) son columnas de `respuesta`; la migración 0005 las expone como `contexto.zona`, `contexto.franja` y `contexto.modo` en `v_indicador` y `app.cruce` (que además admite limitarse a una zona).
+- Hoy la base es local (PGlite con la migración del estudio, que necesita los datos del piloto fuera del repositorio); cuando exista la base en la nube, el mismo script leerá sus vistas.
+- Detalle de percepción publicado: por zona y por zona × franja cuando hay al menos 10 respuestas (Jose: «Zona, y franja si llega»). El detalle por día del piloto no llega a ese mínimo y no se publica.

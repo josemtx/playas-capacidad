@@ -19,7 +19,7 @@ Mide la **capacidad de carga turística y perceptual de las playas** y la convie
 
 ```bash
 npm ci
-npm test                   # tests (Vitest): cálculos, estadística y configuración
+npm test                   # tests (Vitest): cálculos, estadística, configuración, base de datos y panel
 npm run playa:validar      # valida config/playas/* (o: npm run playa:validar confital)
 npm run dev                # desarrollo
 npm run build              # tipos + build
@@ -32,12 +32,14 @@ PostgreSQL con PostGIS (ADR-002), en SQL estándar: `supabase/migrations/`. Los 
 ```bash
 npm run playa:sql confital > alta-confital.sql                 # alta de una playa (sin datos personales)
 npm run estudio:sql > datos_privados/estudio-tfm.sql           # estudio del Confital (CON microdatos: nunca se versiona)
+npm run datos:exportar                                         # agregados públicos → datos/agregados/*.json (ADR-008)
 ```
 
 - El público (rol `anon`) solo **inserta** respuestas y reportes en campañas activas y solo **lee vistas** (`v_indicador`, `v_conflictos_publicos`, `v_conflictos_por_zona`, `v_conteos`).
 - `v_indicador` no publica grupos con menos de 10 respuestas y junta en «Otro» los lugares de procedencia con menos de 5 personas.
 - Los conflictos sensibles solo salen como recuento por zona.
 - El personal técnico (rol `authenticated`) ve lo de su municipio (`usuario_rol`).
+- La web no consulta la base: incluye al compilar los agregados de `datos/agregados/`, exportados como el público (ADR-008). Si cambian las vistas o los datos, hay que volver a exportar (un test lo comprueba cuando están los datos del piloto).
 
 ## Estructura
 
@@ -45,6 +47,9 @@ npm run estudio:sql > datos_privados/estudio-tfm.sql           # estudio del Con
 |---|---|
 | `src/nucleo/` | Cálculos sin DOM: capacidad de carga, estadística y validación de la configuración |
 | `src/graficos/` | Gráficos SVG (D3) que crean los nodos con la API del DOM |
+| `src/paginas/` | Páginas de la web (de momento, el panel de datos: `confital/datos/`) |
+| `src/datos/` | Forma de los agregados y carga de la configuración y los agregados en la web |
+| `datos/agregados/` | Agregados públicos por campaña (solo recuentos con n ≥ 10; se versionan) |
 | `config/playas/<id>/` | `playa.json`, `capacidad.json`, `taxonomia.json` y `unidades.geojson` de cada playa |
 | `scripts/` | Utilidades de Node: validar la configuración, SQL de alta de una playa y migración del estudio |
 | `supabase/migrations/` | Esquema, seguridad (RLS) y vistas públicas, en SQL estándar |

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; object-src 'none'; base-uri 'self'" />
+    <title>Panel de datos · El Confital</title>
+    <meta name="description" content="Resultados de la encuesta de percepción del Confital: quién viene, por qué, cómo usa el espacio, cómo se siente y qué mejoraría." />
+    <meta name="theme-color" content="#0038FF" />
+    <link rel="icon" href="../../img/favicon.png" />
+  </head>
+  <body class="pagina-datos" data-playa="confital">
+    <a class="saltar" href="#contenido">Saltar al contenido</a>
+
+    <header class="nav nav--solida">
+      <a class="nav__marca" href="../../" aria-label="GeoLab Confital, inicio">
+        <img src="../../img/logo-128.webp" alt="" width="40" height="36" />
+        <span>GeoLab <strong>Confital</strong></span>
+      </a>
+      <nav class="nav__enlaces" aria-label="Secciones">
+        <a href="./" aria-current="page">Panel de datos</a>
+      </nav>
+    </header>
+
+    <main id="contenido">
+      <section class="cabecera-datos">
+        <div class="contenedor">
+          <p class="sobretitulo sobretitulo--claro">Análisis de la capacidad de carga perceptual</p>
+          <h1 class="titular titular--capitulo">Panel de datos</h1>
+          <p class="entradilla entradilla--clara">Lo que cuentan quienes visitan el Confital. Cada cifra lleva su número de respuestas y su margen de error; los grupos con menos de 10 respuestas no se publican.</p>
+          <div class="fuente-datos" data-fuente></div>
+          <div class="kpis" data-kpis></div>
+        </div>
+      </section>
+
+      <div class="pestanas" data-pestanas>
+        <div class="pestanas__fila" role="tablist" aria-label="Apartados del panel">
+          <button type="button" role="tab" id="pestana-quien" aria-controls="vista-datos" data-pestana="quien" aria-selected="true" tabindex="0">Quién viene</button>
+          <button type="button" role="tab" id="pestana-motivos" aria-controls="vista-datos" data-pestana="motivos" aria-selected="false" tabindex="-1">Por qué viene</button>
+          <button type="button" role="tab" id="pestana-habitos" aria-controls="vista-datos" data-pestana="habitos" aria-selected="false" tabindex="-1">Cómo usa el espacio</button>
+          <button type="button" role="tab" id="pestana-sensacion" aria-controls="vista-datos" data-pestana="sensacion" aria-selected="false" tabindex="-1">Cómo se siente</button>
+          <button type="button" role="tab" id="pestana-gestion" aria-controls="vista-datos" data-pestana="gestion" aria-selected="false" tabindex="-1">Qué mejorar</button>
+          <button type="button" role="tab" id="pestana-cruces" aria-controls="vista-datos" data-pestana="cruces" aria-selected="false" tabindex="-1">Cruces de datos</button>
+        </div>
+      </div>
+
+      <section class="vista-datos" id="vista-datos" data-vista role="tabpanel" aria-labelledby="pestana-quien" tabindex="0"></section>
+      <p class="visualmente-oculto" aria-live="polite" data-anuncio></p>
+    </main>
+
+    <footer class="pie">
+      <div class="contenedor pie__rejilla">
+        <div>
+          <img src="../../img/logo-128.webp" alt="Logotipo de GeoLab Confital" width="64" height="58" />
+          <p><strong>GeoLab Confital</strong><br />Plataforma de divulgación científica y participación ciudadana.</p>
+        </div>
+        <div>
+          <h3>Equipo</h3>
+          <p>Adrián Cabrera Sánchez (investigación)<br />José Mataix Pérez<br />Eric Joel Castaño Santana</p>
+        </div>
+        <div>
+          <h3>Datos y licencias</h3>
+          <p>Encuestas y conteos de campo, 2024–2026. Solo se publican recuentos agregados.<br />Tipografía Inter (SIL OFL).</p>
+        </div>
+      </div>
+    </footer>
+
+    <script type="module" src="/src/paginas/panel/main.ts"></script>
+  </body>
+</html>
