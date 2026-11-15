@@ -5,12 +5,14 @@
 import { claveCruce, type Agregados, type Recuento } from "../../datos/agregados.ts";
 import { s, tablaAccesible } from "../../graficos/graficos.ts";
 import type { ConfigPlaya } from "../../nucleo/config.ts";
+import { pregunta, rellenar, type Cuestionario } from "../../nucleo/cuestionario.ts";
 
 const SEMAFORO = ["#15803d", "#84cc16", "#facc15", "#f97316", "#dc2626"];
 const TEXTO = ["#fff", "#111827", "#111827", "#111827", "#fff"]; // el de más contraste con cada color (≥ 4,5:1)
-const SAT = ["Muy bajo", "Bajo", "Adecuado", "Alto", "Muy alto"];
-const COM = ["Muy cómodo", "Cómodo", "Adecuado", "Incómodo", "Muy incómodo"];
-const FRANJAS: [string, string][] = [["manana", "Mañana"], ["mediodia", "Mediodía"], ["tarde", "Tarde"]];
+// Color de la respuesta i de una escala de n (de lo mejor a lo peor), como en el resto del panel.
+const tono = (i: number, n: number) => Math.round((i * 4) / Math.max(1, n - 1));
+// Opciones de una pregunta (código y nombre), en su orden: las escalas y las franjas salen del cuestionario.
+type Escala = { codigo: string; texto: string }[];
 
 const h = <K extends keyof HTMLElementTagNameMap>(etiqueta: K, clase?: string, texto?: string) => {
   const el = document.createElement(etiqueta);
@@ -20,16 +22,16 @@ const h = <K extends keyof HTMLElementTagNameMap>(etiqueta: K, clase?: string, t
 };
 
 // Barra de una escala (semáforo) con el recuento de cada respuesta.
-const barra = (r: Recuento, escala: string[]) => {
+const barra = (r: Recuento, escala: Escala) => {
   const div = h("div", "escala");
   escala.forEach((e, i) => {
-    const k = r.op[e];
+    const k = r.op[e.codigo];
     if (!k) return;
     const tramo = h("span", undefined, String(k));
     tramo.style.flex = String(k);
-    tramo.style.background = SEMAFORO[i];
-    tramo.style.color = TEXTO[i];
-    tramo.title = `${e}: ${k}`;
+    tramo.style.background = SEMAFORO[tono(i, escala.length)];
+    tramo.style.color = TEXTO[tono(i, escala.length)];
+    tramo.title = `${e.texto}: ${k}`;
     div.append(tramo);
   });
   return div;
@@ -50,7 +52,9 @@ function proyeccion(encuadre: Geometria[], ancho: number, alto: number, margen =
     anillos(g).map((a) => `M${a.map(([lon, lat]) => `${(ox + (lon * k - x0) * e).toFixed(1)},${(oy + (-lat - y0) * e).toFixed(1)}`).join("L")}Z`).join("");
 }
 
-export function percepcionPorZona(rejilla: Element, ag: Agregados, config: ConfigPlaya) {
+export function percepcionPorZona(rejilla: Element, ag: Agregados, config: ConfigPlaya, cuestionario: Cuestionario) {
+  const escalaDe = (id: string): Escala => (pregunta(cuestionario, id)?.opciones ?? []).map((o) => ({ codigo: o.codigo, texto: rellenar(o.corto ?? o.es, config.playa) }));
+  const SAT = escalaDe("saturacion"), COM = escalaDe("comodidad"), FRANJAS = escalaDe("contexto.franja");
   const features = config.unidades.features as unknown as { properties: { codigo: string; nombre: string }; geometry: Geometria }[];
   const zonas = features.filter((f) => ag.zonas[f.properties.codigo]?.saturacion).map((f) => f.properties);
   if (!zonas.length) return;
@@ -71,8 +75,8 @@ export function percepcionPorZona(rejilla: Element, ag: Agregados, config: Confi
   SAT.forEach((e, i) => {
     const li = h("li");
     const muestra = h("span", "muestra");
-    muestra.style.setProperty("--c", SEMAFORO[i]);
-    li.append(muestra, `${e} / ${COM[i].toLowerCase()}`);
+    muestra.style.setProperty("--c", SEMAFORO[tono(i, SAT.length)]);
+    li.append(muestra, `${e.texto} / ${COM[i].texto.toLowerCase()}`);
     leyenda.append(li);
   });
   art.append(
@@ -96,11 +100,11 @@ export function percepcionPorZona(rejilla: Element, ag: Agregados, config: Confi
   });
 
   // Una escala (saturación o comodidad) de una zona: el día entero y cada franja que se publica.
-  const escala = (zona: string, pregunta: "saturacion" | "comodidad", opciones: string[], titulo: string) => {
-    const total = ag.zonas[zona][pregunta];
+  const escala = (zona: string, p: "saturacion" | "comodidad", opciones: Escala, titulo: string) => {
+    const total = ag.zonas[zona][p];
     if (!total) return [];
-    const porFranja = ag.cruces[claveCruce({ a: "contexto.franja", b: pregunta, zona })] ?? {};
-    const filas: [string, Recuento][] = [["Todo el día", total], ...FRANJAS.filter(([f]) => porFranja[f]).map(([f, t]): [string, Recuento] => [t, porFranja[f]])];
+    const porFranja = ag.cruces[claveCruce({ a: "contexto.franja", b: p, zona })] ?? {};
+    const filas: [string, Recuento][] = [["Todo el día", total], ...FRANJAS.filter((f) => porFranja[f.codigo]).map((f): [string, Recuento] => [f.texto, porFranja[f.codigo]])];
     const celdas = h("div", "dia__celdas");
     for (const [momento, r] of filas) {
       const celda = h("div", "celda");
@@ -112,7 +116,7 @@ export function percepcionPorZona(rejilla: Element, ag: Agregados, config: Confi
       h("h4", undefined, `${titulo} · ${nombre}`),
       celdas,
       ...(filas.length - 1 < FRANJAS.length ? [h("p", "nota", "Las franjas con menos de 10 respuestas no se muestran.")] : []),
-      tablaAccesible(`${titulo} · ${nombre}`, ["Momento", ...opciones, "Respuestas"], filas.map(([m, r]) => [m, ...opciones.map((o) => r.op[o] ?? 0), r.n])),
+      tablaAccesible(`${titulo} · ${nombre}`, ["Momento", ...opciones.map((o) => o.texto), "Respuestas"], filas.map(([m, r]) => [m, ...opciones.map((o) => r.op[o.codigo] ?? 0), r.n])),
     ];
   };
 

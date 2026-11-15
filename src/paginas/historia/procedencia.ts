@@ -13,7 +13,7 @@ import type { Contexto } from "./contexto.ts";
 type Lugar = { nombre: string; n: number };
 const normalizar = (s: unknown) => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
 const personas = (n: number) => `${n} ${n === 1 ? "persona" : "personas"}`;
-const MISMO = "Mismo municipio", OTRO = "Otro municipio de Gran Canaria";
+const MISMO = "mismo_municipio", OTRO = "otro_municipio"; // códigos de la pregunta perfil.procedencia
 // Líneas naranjas; barrios y municipios en violeta, más intenso cuantas más personas aportan;
 // la zona destacada (la Ciudad Baja), en turquesa. Colores que contrastan entre sí y con la ortofoto.
 const FLUJO = "#ff7a1a", ZONA_POCA = "#d8b4fe", ZONA_MUCHA = "#7c3aed", BAJA = "#2dd4bf";

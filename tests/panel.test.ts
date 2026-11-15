@@ -6,11 +6,11 @@ import { describe, expect, test } from "vitest";
 import { CRUCES, type Agregados, type Recuento } from "../src/datos/agregados.ts";
 import { definir } from "../src/paginas/panel/definicion.ts";
 import { percepcionPorZona } from "../src/paginas/panel/percepcion.ts";
-import { PREGUNTAS } from "../scripts/migracion/estudio-tfm.ts";
-import { leerPlaya } from "../scripts/playas.ts";
+import { leerCuestionario, leerPlaya } from "../scripts/playas.ts";
 
 const ag: Agregados = JSON.parse(readFileSync("datos/agregados/confital-estudio-tfm.json", "utf-8"));
 const config = leerPlaya("confital");
+const cuestionario = leerCuestionario(ag.campana.cuestionario);
 
 describe("agregados versionados (lo único que llega a la web)", () => {
   const recuentos = (): [string, Recuento][] => [
@@ -22,7 +22,7 @@ describe("agregados versionados (lo único que llega a la web)", () => {
     expect(recuentos().filter(([, r]) => r.n < 10)).toEqual([]);
   });
   test("solo hay preguntas conocidas (nada de texto libre)", () => {
-    const conocidas = new Set([...Object.values(PREGUNTAS), "contexto.zona", "contexto.franja", "contexto.modo"]);
+    const conocidas = new Set(cuestionario.preguntas.map((p) => p.id));
     const preguntas = [...Object.keys(ag.total), ...Object.values(ag.zonas).flatMap((z) => Object.keys(z)), ...CRUCES.flatMap((c) => [c.a, c.b])];
     expect(preguntas.filter((p) => !conocidas.has(p))).toEqual([]);
   });
@@ -33,7 +33,7 @@ describe("agregados versionados (lo único que llega a la web)", () => {
 });
 
 describe("panel", () => {
-  const panel = definir(ag, config);
+  const panel = definir(ag, config, cuestionario);
   test("cifras clave como en la web del piloto, con su intervalo de confianza", () => {
     expect(panel.kpis.map((k) => [k.valor, k.texto])).toEqual([
       ["174", "voces escuchadas"],
@@ -62,7 +62,7 @@ describe("panel", () => {
   });
   test("percepción por zona: solo zonas y franjas con al menos 10 respuestas", () => {
     const rejilla = document.createElement("div");
-    percepcionPorZona(rejilla, ag, config);
+    percepcionPorZona(rejilla, ag, config, cuestionario);
     expect([...rejilla.querySelectorAll(".chips button")].map((b) => b.textContent)).toEqual(["Pasarela de madera", "Área de reposo", "Pista de tierra"]);
     // Pasarela: todo el día, mañana y tarde (el mediodía no llega a 10)
     expect([...rejilla.querySelectorAll(".percepcion__datos .dia__celdas")[0].querySelectorAll(".celda__franja")].map((p) => p.textContent)).toEqual(["Todo el día", "Mañana", "Tarde"]);

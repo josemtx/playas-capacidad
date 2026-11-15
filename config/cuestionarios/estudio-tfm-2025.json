@@ -1,0 +1,323 @@
+{
+  "id": "estudio-tfm-2025",
+  "nombre": "Estudio del TFM (línea de base)",
+  "nota": "Cuestionario del estudio del TFM (2025-2026) tal como se codificó en el estudio. Los textos en español son las categorías literales del estudio: no se cambian, para no romper la comparabilidad. Los textos en inglés son un borrador pendiente de revisar. «columna» es la columna de la hoja del estudio de la que sale cada pregunta. En la base de datos se guarda el código de cada opción.",
+  "preguntas": [
+    {
+      "id": "perfil.edad", "tipo": "unica", "columna": "Franja_edad", "modos": ["presencial", "en_linea"], "obligatoria": true, "color": "tono",
+      "opciones": [
+        { "codigo": "18_30", "es": "Entre 18 y 30", "en": "18 to 30" },
+        { "codigo": "31_45", "es": "Entre 31 y 45", "en": "31 to 45" },
+        { "codigo": "46_65", "es": "Entre 46 y 65", "en": "46 to 65" },
+        { "codigo": "mas_65", "es": "Mayores de 65", "en": "Over 65" }
+      ]
+    },
+    {
+      "id": "perfil.sexo", "tipo": "unica", "columna": "Sexo", "modos": ["presencial", "en_linea"], "obligatoria": true,
+      "opciones": [
+        { "codigo": "hombre", "es": "Hombre", "en": "Man", "color": "#2563eb" },
+        { "codigo": "mujer", "es": "Mujer", "en": "Woman", "color": "#ec4899" },
+        { "codigo": "otro", "es": "Otro", "en": "Other", "color": "#9ca3af" }
+      ]
+    },
+    {
+      "id": "perfil.estudios", "tipo": "unica", "columna": "Estudios", "modos": ["presencial", "en_linea"], "obligatoria": true, "color": "tono",
+      "opciones": [
+        { "codigo": "primarios", "es": "Primarios", "en": "Primary" },
+        { "codigo": "secundarios", "es": "Secundarios", "en": "Secondary" },
+        { "codigo": "universitarios", "es": "Universitarios", "en": "University" }
+      ]
+    },
+    {
+      "id": "perfil.procedencia", "tipo": "unica", "columna": "Procedencia", "modos": ["presencial", "en_linea"], "obligatoria": true, "color": "tono",
+      "opciones": [
+        { "codigo": "mismo_municipio", "es": "Mismo municipio", "en": "Same municipality" },
+        { "codigo": "otro_municipio", "es": "Otro municipio de Gran Canaria", "en": "Another municipality in Gran Canaria", "corto": "Otro municipio de G. C." },
+        { "codigo": "otra_isla", "es": "Otra isla canaria", "en": "Another Canary Island", "corto": "Otra isla" },
+        { "codigo": "turismo_nacional", "es": "Turismo nacional", "en": "Visitor from elsewhere in Spain" },
+        { "codigo": "turismo_internacional", "es": "Turismo internacional", "en": "Visitor from abroad" }
+      ]
+    },
+    { "id": "perfil.lugar", "tipo": "lugar", "columna": "Lugar_concreto", "modos": ["presencial", "en_linea"], "obligatoria": true, "color": "azul" },
+    {
+      "id": "uso.frecuencia", "tipo": "unica", "columna": "Frecuencia_visita", "modos": ["presencial", "en_linea"], "obligatoria": true, "color": "azul",
+      "opciones": [
+        { "codigo": "diaria", "es": "Diaria", "en": "Daily" },
+        { "codigo": "semanal", "es": "Semanal", "en": "Weekly" },
+        { "codigo": "mensual", "es": "Mensual", "en": "Monthly" },
+        { "codigo": "ocasional", "es": "Ocasional", "en": "Occasionally" },
+        { "codigo": "varias_al_ano", "es": "Varias veces al año", "en": "Several times a year" },
+        { "codigo": "una_vez_al_ano", "es": "Una vez al año o menos", "en": "Once a year or less" },
+        { "codigo": "anual", "es": "Anual", "en": "Yearly" },
+        { "codigo": "primera_vez", "es": "Primera vez", "en": "First time" }
+      ]
+    },
+    {
+      "id": "uso.estancia", "tipo": "unica", "columna": "Tiempo_estancia", "modos": ["presencial", "en_linea"], "obligatoria": true,
+      "opciones": [
+        { "codigo": "menos_1h", "es": "Menos de 1 hora", "en": "Less than 1 hour", "color": "#bfdbfe" },
+        { "codigo": "1h_2h", "es": "Entre 1 y 2 horas", "en": "1 to 2 hours", "color": "#60a5fa" },
+        { "codigo": "2h_4h", "es": "Entre 2 y 4 horas", "en": "2 to 4 hours", "color": "#2563eb" },
+        { "codigo": "mas_4h", "es": "Más de 4 horas", "en": "More than 4 hours", "color": "#1e3a8a" }
+      ]
+    },
+    {
+      "id": "uso.actividad", "tipo": "unica", "columna": "Actividad_desarrollar", "modos": ["presencial", "en_linea"], "obligatoria": true, "color": "azul", "porFrecuencia": true,
+      "opciones": [
+        { "codigo": "pasear", "es": "Pasear", "en": "Walking" },
+        { "codigo": "solarium", "es": "Solárium", "en": "Sunbathing" },
+        { "codigo": "reposo", "es": "Reposo", "en": "Resting" },
+        { "codigo": "correr", "es": "Correr", "en": "Running" },
+        { "codigo": "surf", "es": "Surf", "en": "Surfing" },
+        { "codigo": "pesca", "es": "Pesca", "en": "Fishing" },
+        { "codigo": "bano", "es": "Baño", "en": "Swimming" },
+        { "codigo": "bicicleta", "es": "Bicicleta", "en": "Cycling" },
+        { "codigo": "cientificas", "es": "Actividades científicas", "en": "Scientific activities" }
+      ]
+    },
+    {
+      "id": "uso.medio", "tipo": "unica", "columna": "Medio_llegada", "modos": ["presencial", "en_linea"], "obligatoria": true, "color": "semaforo",
+      "opciones": [
+        { "codigo": "caminando", "es": "Caminando", "en": "On foot" },
+        { "codigo": "bicicleta", "es": "Bicicleta", "en": "Bicycle" },
+        { "codigo": "transporte_publico", "es": "Transporte público", "en": "Public transport" },
+        { "codigo": "motocicleta", "es": "Motocicleta", "en": "Motorbike" },
+        { "codigo": "coche", "es": "Coche", "en": "Car" }
+      ]
+    },
+    {
+      "id": "uso.compania", "tipo": "unica", "columna": "Tipo_compania", "modos": ["presencial", "en_linea"], "obligatoria": true, "color": "tono",
+      "opciones": [
+        { "codigo": "solo", "es": "Solo", "en": "Alone", "icono": "🧍" },
+        { "codigo": "dos", "es": "2 personas", "en": "2 people", "icono": "👫" },
+        { "codigo": "tres", "es": "3 personas", "en": "3 people", "icono": "👨‍👩‍👦" },
+        { "codigo": "cuatro_o_mas", "es": "4 o más personas", "en": "4 or more people", "icono": "👨‍👩‍👧‍👦" }
+      ]
+    },
+    {
+      "id": "motivo.conocimiento", "tipo": "unica", "columna": "Conocimiento_existencia", "modos": ["presencial", "en_linea"], "obligatoria": true, "color": "tono", "porFrecuencia": true,
+      "opciones": [
+        { "codigo": "proximidad", "es": "Proximidad a lugar de residencia", "en": "Lives nearby", "icono": "🏠" },
+        { "codigo": "recomendacion", "es": "Recomendación de amigos o familia", "en": "Recommended by friends or family", "icono": "👥" },
+        { "codigo": "internet", "es": "Internet o redes sociales", "en": "Internet or social media", "icono": "📱" },
+        { "codigo": "actividades", "es": "Actividades laborales, deportivas o académicas", "en": "Work, sport or academic activities", "icono": "🎓" },
+        { "codigo": "turismo", "es": "Turismo o actividad guiada", "en": "Tourism or guided activity", "icono": "🧭" },
+        { "codigo": "senalizacion", "es": "Señalización o visita casual", "en": "Signage or chance visit", "icono": "🪧" },
+        { "codigo": "conocido", "es": "Conocimiento generalizado", "en": "Common knowledge", "icono": "🌍" },
+        { "codigo": "socializacion", "es": "Socialización", "en": "Socialising", "icono": "🤝" }
+      ]
+    },
+    {
+      "id": "motivo.valora", "tipo": "unica", "columna": "Valoras_visita", "modos": ["presencial", "en_linea"], "obligatoria": true, "color": "tono", "porFrecuencia": true,
+      "opciones": [
+        { "codigo": "tranquilidad", "es": "Tranquilidad", "en": "Tranquillity", "icono": "🧘" },
+        { "codigo": "naturalidad", "es": "Naturalidad", "en": "Naturalness", "icono": "🌿" },
+        { "codigo": "espacio_personal", "es": "Espacio personal", "en": "Personal space", "icono": "🧍" },
+        { "codigo": "paisaje", "es": "Paisaje", "en": "Landscape", "icono": "🏞️" },
+        { "codigo": "valores", "es": "Valores", "en": "Natural and cultural values", "icono": "⭐" },
+        { "codigo": "entorno", "es": "Entorno", "en": "Surroundings", "icono": "🌄" },
+        { "codigo": "cercania", "es": "Cercanía y accesibilidad", "en": "Proximity and accessibility", "icono": "📍" },
+        { "codigo": "espacio_virgen", "es": "Espacio virgen", "en": "Unspoilt space", "icono": "🏝️" },
+        { "codigo": "deporte", "es": "Actividades deportivas", "en": "Sports", "icono": "🏄" },
+        { "codigo": "aire_limpio", "es": "Aire limpio", "en": "Clean air", "icono": "🌬️" },
+        { "codigo": "ambiente", "es": "Ambiente animado", "en": "Lively atmosphere", "icono": "🎉" },
+        { "codigo": "calidad", "es": "Calidad del espacio", "en": "Quality of the space", "icono": "✨" },
+        { "codigo": "recuerdos", "es": "Recuerdos de la infancia", "en": "Childhood memories", "icono": "🧸" },
+        { "codigo": "contacto_social", "es": "Contacto social", "en": "Social contact", "icono": "💬" }
+      ]
+    },
+    {
+      "id": "espacio", "tipo": "escala", "columna": "Superficie_disponible", "modos": ["presencial", "en_linea"], "obligatoria": true, "color": "semaforo",
+      "opciones": [
+        { "codigo": "muy_amplio", "es": "Muy amplio", "en": "Very spacious" },
+        { "codigo": "amplio", "es": "Amplio", "en": "Spacious" },
+        { "codigo": "adecuado", "es": "Adecuado", "en": "Adequate" },
+        { "codigo": "insuficiente", "es": "Insuficiente", "en": "Insufficient" },
+        { "codigo": "muy_insuficiente", "es": "Muy insuficiente", "en": "Very insufficient" }
+      ]
+    },
+    {
+      "id": "saturacion", "tipo": "escala", "columna": "Numero_usuarios_percibido", "modos": ["presencial", "en_linea"], "obligatoria": true, "color": "semaforo",
+      "opciones": [
+        { "codigo": "muy_bajo", "es": "Muy bajo", "en": "Very low" },
+        { "codigo": "bajo", "es": "Bajo", "en": "Low" },
+        { "codigo": "adecuado", "es": "Adecuado", "en": "Adequate" },
+        { "codigo": "alto", "es": "Alto", "en": "High" },
+        { "codigo": "muy_alto", "es": "Muy alto", "en": "Very high" }
+      ]
+    },
+    {
+      "id": "comodidad", "tipo": "escala", "columna": "Grado_comodidad", "modos": ["presencial", "en_linea"], "obligatoria": true, "color": "semaforo",
+      "opciones": [
+        { "codigo": "muy_comodo", "es": "Muy cómodo", "en": "Very comfortable" },
+        { "codigo": "comodo", "es": "Cómodo", "en": "Comfortable" },
+        { "codigo": "adecuado", "es": "Adecuado", "en": "Adequate" },
+        { "codigo": "incomodo", "es": "Incómodo", "en": "Uncomfortable" },
+        { "codigo": "muy_incomodo", "es": "Muy incómodo", "en": "Very uncomfortable" }
+      ]
+    },
+    {
+      "id": "situacion", "tipo": "escala", "columna": "Situacion_playa", "modos": ["presencial"], "obligatoria": true,
+      "opciones": [
+        { "codigo": "mucho_menos", "es": "Mucho menos concurrido de lo que desearía", "en": "Much less crowded than I would like", "corto": "Mucha menos gente", "color": "#3b82f6" },
+        { "codigo": "algo_menos", "es": "Algo menos concurrido de lo que desearía", "en": "Somewhat less crowded than I would like", "corto": "Algo menos gente", "color": "#93c5fd" },
+        { "codigo": "ideal", "es": "En un nivel ideal", "en": "At an ideal level", "corto": "Nivel ideal", "color": "#16a34a" },
+        { "codigo": "algo_mas", "es": "Algo más concurrida de lo que desearía", "en": "Somewhat more crowded than I would like", "corto": "Algo más gente", "color": "#f97316" },
+        { "codigo": "mucho_mas", "es": "Mucho más concurrida de lo que desearía", "en": "Much more crowded than I would like", "corto": "Mucha más gente", "color": "#dc2626" }
+      ]
+    },
+    {
+      "id": "tolerancia.dejaria", "tipo": "unica", "columna": "Condicionante_mayor_afluencia", "modos": ["presencial", "en_linea"], "obligatoria": true,
+      "opciones": [
+        { "codigo": "si", "es": "Sí", "en": "Yes", "color": "#dc2626" },
+        { "codigo": "no", "es": "No", "en": "No", "color": "#16a34a" },
+        { "codigo": "depende", "es": "Depende", "en": "It depends", "color": "#9ca3af" }
+      ]
+    },
+    {
+      "id": "tolerancia.haria", "tipo": "unica", "columna": "Que_harias_mas_usuarios", "modos": ["presencial", "en_linea"], "obligatoria": true, "color": "semaforo",
+      "opciones": [
+        { "codigo": "quedarse", "es": "Quedarme igualmente", "en": "Stay anyway" },
+        { "codigo": "otra_zona", "es": "Ir a otra zona del Confital", "en": "Go to another area of the beach" },
+        { "codigo": "playa_cercana", "es": "Ir a una playa cercana", "en": "Go to a nearby beach" },
+        { "codigo": "otro_dia", "es": "Volver otro día", "en": "Come back another day" },
+        { "codigo": "no_volver", "es": "No volver más", "en": "Never come back" }
+      ]
+    },
+    {
+      "id": "tolerancia.acoger", "tipo": "unica", "columna": "Capacidad_acoger_mas_gente", "modos": ["presencial", "en_linea"], "obligatoria": true,
+      "opciones": [
+        { "codigo": "muchas_mas", "es": "Sí, muchas más", "en": "Yes, many more", "color": "#15803d" },
+        { "codigo": "algunas_mas", "es": "Sí, algunas más", "en": "Yes, some more", "color": "#84cc16" },
+        { "codigo": "en_su_limite", "es": "No, está en su límite", "en": "No, it is at its limit", "color": "#f97316" },
+        { "codigo": "saturada", "es": "No, ya está saturada", "en": "No, it is already overcrowded", "color": "#dc2626" }
+      ]
+    },
+    {
+      "id": "servicios.suficientes", "tipo": "unica", "columna": "Servicios_suficientes", "modos": ["presencial"], "obligatoria": true, "porFrecuencia": true,
+      "opciones": [
+        { "codigo": "si", "es": "Sí", "en": "Yes", "color": "#16a34a" },
+        { "codigo": "no", "es": "No", "en": "No", "color": "#dc2626" }
+      ]
+    },
+    {
+      "id": "servicio.socorrismo", "tipo": "escala", "columna": "Socorrismo", "modos": ["en_linea"], "obligatoria": true, "color": "semaforo",
+      "opciones": [
+        { "codigo": "muy_bueno", "es": "Muy bueno", "en": "Very good" },
+        { "codigo": "bueno", "es": "Bueno", "en": "Good" },
+        { "codigo": "adecuado", "es": "Adecuado", "en": "Adequate" },
+        { "codigo": "mejorable", "es": "Mejorable", "en": "Could be better" },
+        { "codigo": "muy_mejorable", "es": "Muy mejorable", "en": "Needs much improvement" }
+      ]
+    },
+    {
+      "id": "servicio.limpieza", "tipo": "escala", "columna": "Limpieza", "modos": ["en_linea"], "obligatoria": true, "color": "semaforo",
+      "opciones": [
+        { "codigo": "muy_bueno", "es": "Muy bueno", "en": "Very good" },
+        { "codigo": "bueno", "es": "Bueno", "en": "Good" },
+        { "codigo": "adecuado", "es": "Adecuado", "en": "Adequate" },
+        { "codigo": "mejorable", "es": "Mejorable", "en": "Could be better" },
+        { "codigo": "muy_mejorable", "es": "Muy mejorable", "en": "Needs much improvement" }
+      ]
+    },
+    {
+      "id": "servicio.accesibilidad", "tipo": "escala", "columna": "Accesibilidad", "modos": ["en_linea"], "obligatoria": true, "color": "semaforo",
+      "opciones": [
+        { "codigo": "muy_bueno", "es": "Muy bueno", "en": "Very good" },
+        { "codigo": "bueno", "es": "Bueno", "en": "Good" },
+        { "codigo": "adecuado", "es": "Adecuado", "en": "Adequate" },
+        { "codigo": "mejorable", "es": "Mejorable", "en": "Could be better" },
+        { "codigo": "muy_mejorable", "es": "Muy mejorable", "en": "Needs much improvement" }
+      ]
+    },
+    {
+      "id": "servicio.iluminacion", "tipo": "escala", "columna": "Iluminacion", "modos": ["en_linea"], "obligatoria": true, "color": "semaforo",
+      "opciones": [
+        { "codigo": "muy_bueno", "es": "Muy bueno", "en": "Very good" },
+        { "codigo": "bueno", "es": "Bueno", "en": "Good" },
+        { "codigo": "adecuado", "es": "Adecuado", "en": "Adequate" },
+        { "codigo": "mejorable", "es": "Mejorable", "en": "Could be better" },
+        { "codigo": "muy_mejorable", "es": "Muy mejorable", "en": "Needs much improvement" }
+      ]
+    },
+    {
+      "id": "servicio.seguridad", "tipo": "escala", "columna": "Seguridad", "modos": ["en_linea"], "obligatoria": true, "color": "semaforo",
+      "opciones": [
+        { "codigo": "muy_bueno", "es": "Muy bueno", "en": "Very good" },
+        { "codigo": "bueno", "es": "Bueno", "en": "Good" },
+        { "codigo": "adecuado", "es": "Adecuado", "en": "Adequate" },
+        { "codigo": "mejorable", "es": "Mejorable", "en": "Could be better" },
+        { "codigo": "muy_mejorable", "es": "Muy mejorable", "en": "Needs much improvement" }
+      ]
+    },
+    {
+      "id": "servicio.senalizacion", "tipo": "escala", "columna": "Senalizacion", "modos": ["en_linea"], "obligatoria": true, "color": "semaforo",
+      "opciones": [
+        { "codigo": "muy_bueno", "es": "Muy bueno", "en": "Very good" },
+        { "codigo": "bueno", "es": "Bueno", "en": "Good" },
+        { "codigo": "adecuado", "es": "Adecuado", "en": "Adequate" },
+        { "codigo": "mejorable", "es": "Mejorable", "en": "Could be better" },
+        { "codigo": "muy_mejorable", "es": "Muy mejorable", "en": "Needs much improvement" }
+      ]
+    },
+    {
+      "id": "condicionante.cierre_bano", "tipo": "unica", "columna": "Cierre_bano", "modos": ["presencial", "en_linea"], "obligatoria": true,
+      "opciones": [
+        { "codigo": "si", "es": "Sí", "en": "Yes", "color": "#dc2626" },
+        { "codigo": "no", "es": "No", "en": "No", "color": "#16a34a" }
+      ]
+    },
+    {
+      "id": "condicionante.cierre_trafico", "tipo": "unica", "columna": "Cierre_coches", "modos": ["presencial", "en_linea"], "obligatoria": true,
+      "opciones": [
+        { "codigo": "si", "es": "Sí", "en": "Yes", "color": "#dc2626" },
+        { "codigo": "no", "es": "No", "en": "No", "color": "#16a34a" }
+      ]
+    },
+    {
+      "id": "contexto.tipo_dia", "tipo": "unica", "columna": "Tipo_dia", "modos": ["presencial", "en_linea"], "obligatoria": true,
+      "opciones": [
+        { "codigo": "pico", "es": "Pico", "en": "Peak day", "corto": "Día de alta afluencia", "color": "#ef4444" },
+        { "codigo": "valle", "es": "Valle", "en": "Off-peak day", "corto": "Día de baja afluencia", "color": "#38bdf8" }
+      ]
+    },
+    {
+      "id": "contexto.franja", "tipo": "contexto", "columna": "Franja_horaria", "modos": ["presencial", "en_linea"], "obligatoria": true, "color": "azul",
+      "opciones": [
+        { "codigo": "manana", "es": "Mañana", "en": "Morning" },
+        { "codigo": "mediodia", "es": "Mediodía", "en": "Midday" },
+        { "codigo": "tarde", "es": "Tarde", "en": "Afternoon" }
+      ]
+    },
+    {
+      "id": "contexto.modo", "tipo": "contexto", "columna": "Modalidad", "modos": ["presencial", "en_linea"], "obligatoria": true,
+      "opciones": [
+        { "codigo": "presencial", "es": "Presencial", "en": "In person" },
+        { "codigo": "en_linea", "es": "En línea", "en": "Online" }
+      ]
+    },
+    { "id": "contexto.zona", "tipo": "zona", "modos": ["presencial", "en_linea"], "obligatoria": true, "color": "azul" },
+    {
+      "id": "contexto.personas_estimadas", "tipo": "unica", "columna": "Numero_usuarios_estimado", "modos": ["presencial"], "obligatoria": true,
+      "opciones": [
+        { "codigo": "menos_10", "es": "Menos de 10", "en": "Fewer than 10" },
+        { "codigo": "10_20", "es": "Entre 10 y 20", "en": "10 to 20" },
+        { "codigo": "20_30", "es": "Entre 20 y 30", "en": "20 to 30" },
+        { "codigo": "30_40", "es": "Entre 30 y 40", "en": "30 to 40" },
+        { "codigo": "40_50", "es": "Entre 40 y 50", "en": "40 to 50" },
+        { "codigo": "50_60", "es": "Entre 50 y 60", "en": "50 to 60" }
+      ]
+    },
+    { "id": "contexto.personas_contadas", "tipo": "numero", "columna": "Usuarios_totales", "modos": ["presencial"], "obligatoria": true }
+  ],
+  "indicadores": [
+    { "id": "espacio", "texto": "siente que hay espacio de sobra", "pregunta": "espacio", "opciones": ["muy_amplio", "amplio"] },
+    { "id": "saturacion", "texto": "percibe mucha o demasiada gente", "pregunta": "saturacion", "opciones": ["alto", "muy_alto"] },
+    { "id": "comodidad", "texto": "está cómodo o muy cómodo", "pregunta": "comodidad", "opciones": ["muy_comodo", "comodo"] },
+    { "id": "situacion", "texto": "ve más gente de la que desearía", "pregunta": "situacion", "opciones": ["algo_mas", "mucho_mas"] },
+    { "id": "dejaria", "texto": "dejaría de venir si hubiera más gente", "pregunta": "tolerancia.dejaria", "opciones": ["si"] },
+    { "id": "servicios", "texto": "cree que los servicios no son suficientes", "pregunta": "servicios.suficientes", "opciones": ["no"] },
+    { "id": "caminando", "texto": "llega caminando", "pregunta": "uso.medio", "opciones": ["caminando"] },
+    { "id": "ciudad", "texto": "vive en el propio municipio", "pregunta": "perfil.procedencia", "opciones": ["mismo_municipio"] }
+  ]
+}

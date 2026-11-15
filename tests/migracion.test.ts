@@ -40,18 +40,18 @@ describe.skipIf(!hayDatos)("migración del estudio del Confital", () => {
 
   test("las cifras de cabecera del estudio salen de la vista pública", async () => {
     const espacio = await publicado("espacio");
-    expect([espacio.de("Amplio", "Muy amplio"), espacio.total]).toEqual([129, 174]);
+    expect([espacio.de("amplio", "muy_amplio"), espacio.total]).toEqual([129, 174]);
     const proc = await publicado("perfil.procedencia");
-    expect([proc.de("Mismo municipio"), proc.total]).toEqual([101, 174]);
+    expect([proc.de("mismo_municipio"), proc.total]).toEqual([101, 174]);
     const dejaria = await publicado("tolerancia.dejaria");
-    expect([dejaria.de("No"), dejaria.total]).toEqual([109, 174]);
+    expect([dejaria.de("no"), dejaria.total]).toEqual([109, 174]);
     const servicios = await publicado("servicios.suficientes");
-    expect([servicios.de("No"), servicios.total]).toEqual([90, 120]);
+    expect([servicios.de("no"), servicios.total]).toEqual([90, 120]);
   });
 
   test("«lleno no significa incómodo»: 52 de 54 cómodos en turnos con más de 200 personas", async () => {
     const r = await db.query<{ comodos: number; n: number }>(
-      "select count(*) filter (where respuestas->>'comodidad' in ('Cómodo', 'Muy cómodo'))::int as comodos, count(*)::int as n from respuesta where campana_id = $1 and respuestas ? 'comodidad' and (respuestas->>'contexto.personas_contadas')::numeric > 200",
+      "select count(*) filter (where respuestas->>'comodidad' in ('comodo', 'muy_comodo'))::int as comodos, count(*)::int as n from respuesta where campana_id = $1 and respuestas ? 'comodidad' and (respuestas->>'contexto.personas_contadas')::numeric > 200",
       [CAMPANA],
     );
     expect(r.rows[0]).toEqual({ comodos: 52, n: 54 });
@@ -91,11 +91,11 @@ describe.skipIf(!hayDatos)("migración del estudio del Confital", () => {
       db.query<{ opcion_a: string; opcion_b: string; n: number; n_fila: number }>("select * from app.cruce($1, 'perfil.procedencia', 'uso.medio')", [CAMPANA]),
     );
     expect(r.rows.every((x) => x.n_fila >= 10)).toBe(true);
-    const mismo = r.rows.filter((x) => x.opcion_a === "Mismo municipio");
+    const mismo = r.rows.filter((x) => x.opcion_a === "mismo_municipio");
     expect(mismo.reduce((s, x) => s + x.n, 0)).toBe(101);
-    expect(mismo.find((x) => x.opcion_b === "Caminando")!.n).toBeGreaterThan(mismo.find((x) => x.opcion_b === "Coche")?.n ?? 0);
+    expect(mismo.find((x) => x.opcion_b === "caminando")!.n).toBeGreaterThan(mismo.find((x) => x.opcion_b === "coche")?.n ?? 0);
     // «Otra isla canaria» (6) y «Turismo nacional» (8) no llegan a 10: no se publican
-    expect(r.rows.some((x) => x.opcion_a === "Otra isla canaria" || x.opcion_a === "Turismo nacional")).toBe(false);
+    expect(r.rows.some((x) => x.opcion_a === "otra_isla" || x.opcion_a === "turismo_nacional")).toBe(false);
   });
 
   test("los agregados versionados (datos/agregados) están al día con la base", async () => {

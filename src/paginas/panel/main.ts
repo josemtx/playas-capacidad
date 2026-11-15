@@ -1,6 +1,6 @@
 // Panel de datos de una playa (<body data-playa="…">): cifras clave y un bloque por pestaña.
 import "../../estilos.css";
-import { agregadosPlaya, configPlaya } from "../../datos/playas.ts";
+import { agregadosPlaya, configPlaya, cuestionario } from "../../datos/playas.ts";
 import { definir } from "./definicion.ts";
 import { dibujarBloque, dibujarKpis, h } from "./dibujo.ts";
 
@@ -11,7 +11,7 @@ function iniciar() {
   const config = configPlaya(id), ag = agregadosPlaya(id);
   const vista = document.querySelector<HTMLElement>("[data-vista]")!, pestanas = document.querySelector<HTMLElement>("[data-pestanas]")!;
   if (!ag) return void vista.append(h("p", "contenedor", "Todavía no hay datos publicados de esta playa."));
-  const panel = definir(ag, config);
+  const panel = definir(ag, config, cuestionario(ag.campana.cuestionario));
   dibujarKpis(document.querySelector("[data-kpis]")!, panel.kpis);
   document.querySelector("[data-fuente]")!.append(h("p", "fuente-vivo", `${ag.campana.nombre} · ${mesAnio(ag.campana.inicio)} – ${ag.campana.fin ? mesAnio(ag.campana.fin) : "en curso"}`));
 

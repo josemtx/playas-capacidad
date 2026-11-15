@@ -25,3 +25,14 @@ Resumen de las decisiones de la auditoría de noviembre de 2026. Las tres primer
 - Las preguntas de contexto (zona, franja y modo) son columnas de `respuesta`; la migración 0005 las expone como `contexto.zona`, `contexto.franja` y `contexto.modo` en `v_indicador` y `app.cruce` (que además admite limitarse a una zona).
 - Hoy la base es local (PGlite con la migración del estudio, que necesita los datos del piloto fuera del repositorio); cuando exista la base en la nube, el mismo script leerá sus vistas.
 - Detalle de percepción publicado: por zona y por zona × franja cuando hay al menos 10 respuestas (Jose: «Zona, y franja si llega»). El detalle por día del piloto no llega a ese mínimo y no se publica.
+
+## ADR-009 · Cuestionario versionado en la configuración; en la base, el código de cada opción (15/11/2026)
+
+**Decisión.** Cada versión del cuestionario es un archivo de `config/cuestionarios/` con sus preguntas (id estable, tipo, modos, si es obligatoria, color) y sus opciones (código estable, texto en español y en inglés, nombre corto, icono y color), y los indicadores del informe. En la base se guarda el **código** de la opción (`muy_amplio`), no su texto. El primer cuestionario es el del estudio (`estudio-tfm-2025`, con sus categorías literales); `troncal-1.0` es el borrador para las campañas nuevas, con los mismos ids, códigos e indicadores (un test lo comprueba) y plantillas (`{playa}`, `{isla}`, `{municipio}`) en lugar de lugares concretos. Aprobado por Jose.
+
+**Por qué.** Corregir o traducir un texto no toca ni los datos ni el código; una respuesta en inglés cuenta igual que en español; y el código del panel y del informe ya no lleva textos de opción ni lugares concretos. Descartado: seguir guardando el texto literal, porque el código necesitaría los textos para encontrar las opciones y cada idioma guardaría una cosa distinta.
+
+**Consecuencias.**
+- La migración del estudio convierte cada respuesta en su código (y falla si un texto no es ninguna opción); los agregados se volvieron a exportar con las mismas cifras (305 recuentos comparados uno a uno).
+- Cambiar una escala de forma que no se pueda comparar exige una versión nueva (`troncal-2.0`).
+- Las frases de interpretación del panel siguen en el código (tarea #22), pero se refieren a las opciones por su código.

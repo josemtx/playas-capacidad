@@ -7,48 +7,17 @@
 //      (por defecto, ../web/public/data)
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { leerPlaya } from "../playas.ts";
+import { codigoDe, pregunta } from "../../src/nucleo/cuestionario.ts";
+import { leerCuestionario, leerPlaya } from "../playas.ts";
 import { geom, insertar, lit } from "../sql.ts";
 
 export const DATOS_PILOTO = "../web/public/data";
 export const CAMPANA = "confital-estudio-tfm";
+// Cuestionario del estudio (config/cuestionarios/): dice de qué columna de la hoja sale cada pregunta
+// y el código de cada respuesta, que es lo que se guarda.
+export const VERSION = "estudio-tfm-2025";
 
 type Fila = Record<string, string | number | null>;
-
-// Columna del estudio → pregunta troncal (id estable para comparar con las campañas nuevas).
-export const PREGUNTAS: Record<string, string> = {
-  Superficie_disponible: "espacio",
-  Numero_usuarios_percibido: "saturacion",
-  Grado_comodidad: "comodidad",
-  Condicionante_mayor_afluencia: "tolerancia.dejaria",
-  Que_harias_mas_usuarios: "tolerancia.haria",
-  Capacidad_acoger_mas_gente: "tolerancia.acoger",
-  Situacion_playa: "situacion",
-  Servicios_suficientes: "servicios.suficientes",
-  Socorrismo: "servicio.socorrismo",
-  Limpieza: "servicio.limpieza",
-  Accesibilidad: "servicio.accesibilidad",
-  Iluminacion: "servicio.iluminacion",
-  Seguridad: "servicio.seguridad",
-  Senalizacion: "servicio.senalizacion",
-  Franja_edad: "perfil.edad",
-  Sexo: "perfil.sexo",
-  Estudios: "perfil.estudios",
-  Procedencia: "perfil.procedencia",
-  Lugar_concreto: "perfil.lugar",
-  Frecuencia_visita: "uso.frecuencia",
-  Tiempo_estancia: "uso.estancia",
-  Actividad_desarrollar: "uso.actividad",
-  Medio_llegada: "uso.medio",
-  Tipo_compania: "uso.compania",
-  Conocimiento_existencia: "motivo.conocimiento",
-  Valoras_visita: "motivo.valora",
-  Cierre_bano: "condicionante.cierre_bano",
-  Cierre_coches: "condicionante.cierre_trafico",
-  Tipo_dia: "contexto.tipo_dia",
-  Usuarios_totales: "contexto.personas_contadas",
-  Numero_usuarios_estimado: "contexto.personas_estimadas",
-};
 
 // Zona que eligió quien respondía → unidad de la zonificación nueva.
 // [Pendiente de Adrián] «Zona de surf» no distingue A1 y A2 (se asigna A1); «Depósitos sedimentarios
@@ -61,8 +30,6 @@ const UNIDAD: Record<string, string | null> = {
   "Talud coluvial": "G",
   "Depósitos sedimentarios costeros": null,
 };
-const FRANJA: Record<string, string> = { Mañana: "manana", Mediodía: "mediodia", Tarde: "tarde" };
-const MODO: Record<string, string> = { Presencial: "presencial", Online: "en_linea" };
 
 const leer = <T>(dir: string, archivo: string): T => JSON.parse(readFileSync(join(dir, archivo), "utf-8"));
 
@@ -77,23 +44,29 @@ export function sqlEstudio(dir = DATOS_PILOTO) {
   const encuestas = leer<Fila[]>(dir, "encuestas.json");
   const conteos = leer<{ periodo: string; tipo_dia: string; franjas: Record<string, string | number | null>[] }[]>(dir, "conteos.json");
   const taxonomia = leerPlaya("confital").taxonomia;
+  const cuestionario = leerCuestionario(VERSION);
+  const franja = pregunta(cuestionario, "contexto.franja")!, modo = pregunta(cuestionario, "contexto.modo")!;
+  // Las de contexto (franja y modo) van en sus propias columnas; el resto, en «respuestas».
+  const preguntas = cuestionario.preguntas.filter((p) => p.columna && p.tipo !== "contexto");
+  const vacia = (v: unknown) => v === null || v === undefined || v === "";
   const dias = encuestas.map((r) => String(r.Dia_mes)).sort();
   const sql: string[] = ["begin;"];
 
   sql.push(
     insertar("cuestionario_version", {
-      id: "estudio-tfm-2025",
-      preguntas: Object.entries(PREGUNTAS).map(([columna, id]) => ({ id, columna_estudio: columna })),
+      id: VERSION,
+      preguntas: cuestionario.preguntas,
       publicada: dias[0],
     }),
-    insertar("campana", { id: CAMPANA, playa_id: "confital", version_id: "estudio-tfm-2025", nombre: "Estudio TFM (línea de base)", inicio: dias[0], fin: dias[dias.length - 1], modo: "mixto", activa: false }),
+    insertar("campana", { id: CAMPANA, playa_id: "confital", version_id: VERSION, nombre: "Estudio TFM (línea de base)", inicio: dias[0], fin: dias[dias.length - 1], modo: "mixto", activa: false }),
   );
 
   for (const r of encuestas) {
-    const respuestas = Object.fromEntries(Object.entries(PREGUNTAS).flatMap(([col, id]) => (r[col] === null || r[col] === undefined || r[col] === "" ? [] : [[id, r[col]]])));
+    // Respuestas cerradas → código de su opción (falla si un texto no es ninguna opción); cifras y lugares, tal cual.
+    const respuestas = Object.fromEntries(preguntas.flatMap((p) => (vacia(r[p.columna!]) ? [] : [[p.id, p.opciones ? codigoDe(p, String(r[p.columna!])) : r[p.columna!]]])));
     const unidad = UNIDAD[String(r.Unidad_concreta)];
     if (unidad === undefined) throw new Error(`Zona sin equivalencia: ${r.Unidad_concreta}`);
-    sql.push(insertar("respuesta", { campana_id: CAMPANA, unidad_codigo: unidad, dia: r.Dia_mes, franja: FRANJA[String(r.Franja_horaria)], modo: MODO[String(r.Modalidad)], respuestas }));
+    sql.push(insertar("respuesta", { campana_id: CAMPANA, unidad_codigo: unidad, dia: r.Dia_mes, franja: codigoDe(franja, String(r[franja.columna!])), modo: codigoDe(modo, String(r[modo.columna!])), respuestas }));
   }
 
   // Conteos en formato largo: entradas y salidas por el acceso; presentes en el área de reposo y en el surf.

@@ -2,10 +2,12 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import type { Agregados } from "../src/datos/agregados.ts";
-import { comparar, medir, mesAnterior, resumenMes, textoEstable, INDICADORES } from "../src/nucleo/informe.ts";
+import { comparar, medir, mesAnterior, resumenMes, textoEstable } from "../src/nucleo/informe.ts";
+import { leerCuestionario } from "../scripts/playas.ts";
 
 const ag: Agregados = JSON.parse(readFileSync("datos/agregados/confital-estudio-tfm.json", "utf-8"));
-const ind = (id: string) => INDICADORES.find((i) => i.id === id)!;
+const { indicadores } = leerCuestionario(ag.campana.cuestionario);
+const ind = (id: string) => indicadores.find((i) => i.id === id)!;
 
 describe("informe mensual", () => {
   test("mes anterior natural, también en enero", () => {
@@ -19,7 +21,7 @@ describe("informe mensual", () => {
     expect([resumenMes(ag.meses["2026-01"]).aviso, resumenMes(ag.meses["2026-04"]).aviso, resumenMes(ag.meses["2026-03"]).aviso]).toEqual([true, true, false]);
   });
   test("sin datos del mes anterior no hay comparación (marzo frente a febrero)", () => {
-    const filas = comparar(ag.meses["2026-03"], ag.meses[mesAnterior("2026-03")]);
+    const filas = comparar(indicadores, ag.meses["2026-03"], ag.meses[mesAnterior("2026-03")]);
     expect(filas.length).toBeGreaterThan(0);
     expect(filas.every((f) => f.anterior === null && f.diferencia === null && f.cambio === null)).toBe(true);
   });
@@ -28,7 +30,7 @@ describe("informe mensual", () => {
   });
   test("solo hay «cambio» si el intervalo de la diferencia no incluye el cero", () => {
     for (const mes of Object.keys(ag.meses))
-      for (const f of comparar(ag.meses[mes], ag.meses[mesAnterior(mes)]))
+      for (const f of comparar(indicadores, ag.meses[mes], ag.meses[mesAnterior(mes)]))
         if (f.diferencia) expect(f.cambio === "sin cambio").toBe(f.diferencia.inf <= 0 && f.diferencia.sup >= 0);
   });
   test("la huella de los datos no depende del orden de las claves", () => {

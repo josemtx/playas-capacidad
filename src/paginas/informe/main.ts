@@ -5,12 +5,14 @@
 import "../../estilos.css";
 import "./informe.css";
 import type { Recuento } from "../../datos/agregados.ts";
-import { agregadosPlaya, configPlaya } from "../../datos/playas.ts";
-import { construirBarras, escalaTono, type Cat } from "../../graficos/graficos.ts";
+import { agregadosPlaya, configPlaya, cuestionario } from "../../datos/playas.ts";
+import { construirBarras, type Cat } from "../../graficos/graficos.ts";
+import type { Playa } from "../../nucleo/config.ts";
+import { opcion, orden, rellenar, type Pregunta } from "../../nucleo/cuestionario.ts";
 import { formatoIntervalo, margenMaximo, N_AVISO, N_MINIMO } from "../../nucleo/estadistica.ts";
-import { comparar, medir, mesAnterior, repartoDistinto, resumenMes, textoEstable, INDICADORES, type Fila } from "../../nucleo/informe.ts";
+import { comparar, medir, mesAnterior, repartoDistinto, resumenMes, textoEstable, type Fila } from "../../nucleo/informe.ts";
 import { html, poner } from "../../web/comun.ts";
-import { ORDEN, SEMAFORO } from "../panel/definicion.ts";
+import { colorDe } from "../panel/definicion.ts";
 
 const q = new URLSearchParams(location.search);
 const playa = q.get("playa") ?? "", mes = q.get("mes") ?? "";
@@ -23,24 +25,24 @@ const nombreMes = (m: string) => {
 };
 const puntos = (x: number) => `±${Math.round(100 * x)} puntos`;
 const pp = (x: number) => `${x > 0 ? "+" : x < 0 ? "−" : ""}${Math.abs(Math.round(100 * x))}`;
-const MODOS: Record<string, string> = { presencial: "presencial", en_linea: "en línea" };
 const LECTURA: Record<NonNullable<Fila["cambio"]>, string> = { sube: "Sube", baja: "Baja", "sin cambio": "Sin cambio claro" };
 
-// Gráficos del mes: preguntas troncales, con los colores del panel.
-const GRAFICOS: { pregunta: string; titulo: string; color: (k: string, i: number, n: number) => string }[] = [
-  { pregunta: "perfil.procedencia", titulo: "De dónde vienen", color: (_k, i, n) => escalaTono(i, n) },
-  { pregunta: "uso.medio", titulo: "Cómo llegan", color: (k) => semaforo("uso.medio", k) },
-  { pregunta: "espacio", titulo: "Espacio disponible", color: (k) => semaforo("espacio", k) },
-  { pregunta: "saturacion", titulo: "Cuánta gente sentían a su alrededor", color: (k) => semaforo("saturacion", k) },
-  { pregunta: "comodidad", titulo: "Cómo de cómodos estaban", color: (k) => semaforo("comodidad", k) },
-  { pregunta: "tolerancia.dejaria", titulo: "¿Dejaría de venir si hubiera más gente?", color: (k) => ({ No: "#16a34a", Sí: "#dc2626" })[k] ?? "#9ca3af" },
-  { pregunta: "servicios.suficientes", titulo: "¿Son suficientes los servicios?", color: (k) => ({ Sí: "#16a34a", No: "#dc2626" })[k] ?? "#9ca3af" },
+// Gráficos del mes: preguntas troncales, con los nombres, el orden y los colores del cuestionario.
+const GRAFICOS: { pregunta: string; titulo: string }[] = [
+  { pregunta: "perfil.procedencia", titulo: "De dónde vienen" },
+  { pregunta: "uso.medio", titulo: "Cómo llegan" },
+  { pregunta: "espacio", titulo: "Espacio disponible" },
+  { pregunta: "saturacion", titulo: "Cuánta gente sentían a su alrededor" },
+  { pregunta: "comodidad", titulo: "Cómo de cómodos estaban" },
+  { pregunta: "tolerancia.dejaria", titulo: "¿Dejaría de venir si hubiera más gente?" },
+  { pregunta: "servicios.suficientes", titulo: "¿Son suficientes los servicios?" },
 ];
-const semaforo = (p: string, k: string) => SEMAFORO[Math.round((Math.max(0, ORDEN[p].indexOf(k)) * 4) / Math.max(1, ORDEN[p].length - 1))];
-const categorias = (r: Recuento, g: (typeof GRAFICOS)[number]): Cat[] => {
-  const orden = ORDEN[g.pregunta] ?? Object.keys(r.op).sort((a, b) => r.op[b] - r.op[a]);
-  const claves = [...orden.filter((k) => k in r.op), ...Object.keys(r.op).filter((k) => !orden.includes(k))];
-  return claves.map((k, i) => ({ etiqueta: k, n: r.op[k], color: g.color(k, i, claves.length) }));
+// Texto completo de una respuesta (su código k) y sus barras: en el informe, el tono va por orden.
+const texto = (p: Pregunta | undefined, k: string, playa: Playa) => rellenar(opcion(p, k)?.es ?? k, playa);
+const categorias = (r: Recuento, p: Pregunta | undefined, playa: Playa): Cat[] => {
+  const ord = orden(p) ?? Object.keys(r.op).sort((a, b) => r.op[b] - r.op[a]);
+  const claves = [...ord.filter((k) => k in r.op), ...Object.keys(r.op).filter((k) => !ord.includes(k))];
+  return claves.map((k, i) => ({ clave: k, etiqueta: texto(p, k, playa), n: r.op[k], color: colorDe(p)(k, i, claves.length, i) }));
 };
 
 async function huella(datos: unknown) {
@@ -50,20 +52,23 @@ async function huella(datos: unknown) {
 
 async function informe() {
   const config = configPlaya(playa), ag = agregadosPlaya(playa);
+  const c = ag && cuestionario(ag.campana.cuestionario);
+  const pregunta = (id: string) => c?.preguntas.find((p) => p.id === id);
+  const modo = (m: string) => texto(pregunta("contexto.modo"), m, config.playa).toLowerCase();
   const datos = ag?.meses[mes], previo = ag?.meses[mesAnterior(mes)];
   const r = resumenMes(datos);
   const titulo = `Informe mensual de percepción · ${config.playa.nombre} · ${nombreMes(mes)}`;
   document.title = titulo;
-  if (!ag || !datos || !r.publicable) {
+  if (!ag || !c || !datos || !r.publicable) {
     poner(raiz, html`<h1>${titulo}</h1><p>No hay datos publicables de este mes (hacen falta al menos ${N_MINIMO} respuestas).</p>`);
     document.body.dataset.sinDatos = "1";
     return;
   }
   const sha = await huella({ playa, campana: ag.campana, mes, datos, anterior: previo ?? null });
-  const filas = comparar(datos, previo);
+  const filas = comparar(c.indicadores, datos, previo);
   const reparto = repartoDistinto(datos, previo);
   const autoria = config.playa.informe;
-  const modos = Object.entries(r.modos).map(([m, n]) => `${n} ${MODOS[m] ?? m}`).join(" y ");
+  const modos = Object.entries(r.modos).map(([m, n]) => `${n} ${modo(m)}`).join(" y ");
   const generado = new Date().toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric" });
 
   poner(
@@ -89,7 +94,7 @@ async function informe() {
 
     <section class="informe-seccion" aria-labelledby="resumen">
       <h2 id="resumen">Resumen del mes</h2>
-      <ul class="informe-indicadores">${INDICADORES.map((ind) => {
+      <ul class="informe-indicadores">${c.indicadores.map((ind) => {
         const m = medir(datos, ind);
         return m ? html`<li><b>${Math.round(100 * m.ic.p)} %</b> ${ind.texto} <span>(intervalo del 95 %: ${Math.round(100 * m.ic.inf)}–${Math.round(100 * m.ic.sup)} %; ${m.n} respuestas${m.aviso ? "; orientativo" : ""})</span></li>` : "";
       })}</ul>
@@ -126,7 +131,7 @@ async function informe() {
       <h3>Incertidumbre</h3>
       <p>Cada porcentaje lleva su intervalo de confianza del 95 % (método de Wilson). La diferencia entre dos meses lleva el suyo (método de Newcombe, híbrido de Wilson), y solo se lee como cambio si no incluye el cero. El margen de error máximo es ±1,96 × la raíz cuadrada de 0,25 / n, siendo n el número de respuestas.</p>
       <h3>Límites</h3>
-      <p>La muestra no es probabilística: depende de los días y las franjas de la encuesta presencial y de quién responde en línea. Dos meses son comparables solo con el mismo cuestionario y un reparto parecido entre respuestas presenciales y en línea${previo ? html` (${nombreMes(mesAnterior(mes)).toLowerCase()}: ${Object.entries(resumenMes(previo).modos).map(([m, n]) => `${n} ${MODOS[m] ?? m}`).join(" y ")})` : ""}.</p>
+      <p>La muestra no es probabilística: depende de los días y las franjas de la encuesta presencial y de quién responde en línea. Dos meses son comparables solo con el mismo cuestionario y un reparto parecido entre respuestas presenciales y en línea${previo ? html` (${nombreMes(mesAnterior(mes)).toLowerCase()}: ${Object.entries(resumenMes(previo).modos).map(([m, n]) => `${n} ${modo(m)}`).join(" y ")})` : ""}.</p>
       <h3>Trazabilidad</h3>
       <p>Este informe se genera automáticamente desde los agregados públicos de la campaña «${ag.campana.id}», cuestionario «${ag.campana.cuestionario}». Huella SHA-256 de los datos usados:</p>
       <p class="informe-huella informe-huella--completa">${sha}</p>
@@ -142,7 +147,7 @@ async function informe() {
     const fig = document.createElement("div");
     fig.className = "informe-grafico";
     poner(fig, html`<h3>${g.titulo}</h3><p>${rec.n} respuestas · margen de error ${puntos(margenMaximo(rec.n))}${rec.n < N_AVISO ? " · orientativo" : ""}</p>`);
-    fig.append(construirBarras(categorias(rec, g), { titulo: `${g.titulo}: ${Object.entries(rec.op).map(([k, n]) => `${k}, ${n}`).join("; ")}` }, 640, true));
+    fig.append(construirBarras(categorias(rec, pregunta(g.pregunta), config.playa), { titulo: `${g.titulo}: ${Object.entries(rec.op).map(([k, n]) => `${texto(pregunta(g.pregunta), k, config.playa)}, ${n}`).join("; ")}` }, 640, true));
     cont.append(fig);
   }
   raiz.dataset.huella = sha;

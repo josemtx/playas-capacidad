@@ -9,8 +9,9 @@ import { hierarchy, treemap, treemapSquarify } from "d3-hierarchy";
 import { scaleBand, scaleLinear } from "d3-scale";
 import { arc, pie } from "d3-shape";
 
-export type Cat = { etiqueta: string; n: number; color: string; icono?: string };
-export type Grupo = { grupo: string; cats: Cat[] };
+// `clave`: el código de la respuesta (el texto que se ve es `etiqueta`).
+export type Cat = { clave?: string; etiqueta: string; n: number; color: string; icono?: string };
+export type Grupo = { clave?: string; grupo: string; cats: Cat[] };
 
 export const pct = (n: number, total: number) => (total ? (100 * n) / total : 0);
 export const fmtPct = (n: number, total: number) => `${Math.round(pct(n, total))} %`;

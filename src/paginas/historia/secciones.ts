@@ -2,7 +2,7 @@
 // datos de la playa y el código del panel. Cada sección se monta cuando se acerca a la pantalla.
 import { datosPlaya, historiaPlaya } from "../../datos/historia.ts";
 import { alAcercarse } from "../../web/comun.ts";
-import { agregadosPlaya, configPlaya } from "../../datos/playas.ts";
+import { agregadosPlaya, configPlaya, cuestionario } from "../../datos/playas.ts";
 import { definir } from "../panel/definicion.ts";
 import { dibujarKpis, dibujarTarjetas, h } from "../panel/dibujo.ts";
 import { conflictos } from "./conflictos.ts";
@@ -31,7 +31,7 @@ export function iniciar(id: string) {
   const ag = ctx.ag;
   if (ag) {
     let panel: ReturnType<typeof definir> | null = null;
-    const elPanel = () => (panel ??= definir(ag, ctx.config));
+    const elPanel = () => (panel ??= definir(ag, ctx.config, cuestionario(ag.campana.cuestionario)));
     cuando("[data-kpis]", () => {
       dibujarKpis(document.querySelector("[data-kpis]")!, elPanel().kpis);
       document.querySelector("[data-fuente]")?.append(h("p", "fuente-vivo", `${ag.campana.nombre} · ${mesAnio(ag.campana.inicio)} – ${ag.campana.fin ? mesAnio(ag.campana.fin) : "en curso"}`));

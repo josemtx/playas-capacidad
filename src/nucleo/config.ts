@@ -40,7 +40,7 @@ export type Unidades = { type: "FeatureCollection"; features: { properties: { co
 export type ConfigPlaya = { playa: Playa; capacidad: Capacidad; taxonomia: Taxonomia; unidades: Unidades };
 export type Resultado = { errores: string[]; avisos: string[] };
 
-const HEX = /^#[0-9a-f]{6}$/i;
+export const HEX = /^#[0-9a-f]{6}$/i;
 const ID = /^[a-z0-9_-]+$/;
 
 export function validarPlaya(c: ConfigPlaya): Resultado {

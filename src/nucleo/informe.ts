@@ -2,21 +2,11 @@
 // mes anterior. Funciones puras sobre los agregados públicos (sin DOM): las usan la página del
 // informe y los tests.
 import type { Recuento } from "../datos/agregados.ts";
+import type { Indicador } from "./cuestionario.ts";
 import { conAviso, diferencia, hayCambio, margenMaximo, publicable, wilson, type Intervalo } from "./estadistica.ts";
 
-export type Indicador = { id: string; texto: string; pregunta: string; opciones: string[] };
-
-// Indicadores de las preguntas troncales: la proporción que eligió alguna de `opciones`.
-export const INDICADORES: Indicador[] = [
-  { id: "espacio", texto: "siente que hay espacio de sobra", pregunta: "espacio", opciones: ["Muy amplio", "Amplio"] },
-  { id: "saturacion", texto: "percibe mucha o demasiada gente", pregunta: "saturacion", opciones: ["Alto", "Muy alto"] },
-  { id: "comodidad", texto: "está cómodo o muy cómodo", pregunta: "comodidad", opciones: ["Muy cómodo", "Cómodo"] },
-  { id: "situacion", texto: "ve más gente de la que desearía", pregunta: "situacion", opciones: ["Algo más concurrida de lo que desearía", "Mucho más concurrida de lo que desearía"] },
-  { id: "dejaria", texto: "dejaría de venir si hubiera más gente", pregunta: "tolerancia.dejaria", opciones: ["Sí"] },
-  { id: "servicios", texto: "cree que los servicios no son suficientes", pregunta: "servicios.suficientes", opciones: ["No"] },
-  { id: "caminando", texto: "llega caminando", pregunta: "uso.medio", opciones: ["Caminando"] },
-  { id: "ciudad", texto: "vive en el propio municipio", pregunta: "perfil.procedencia", opciones: ["Mismo municipio"] },
-];
+// Los indicadores (qué opciones cuentan en cada uno) son del cuestionario de la campaña:
+// config/cuestionarios/<versión>.json, «indicadores».
 
 export type Medida = { exitos: number; n: number; ic: Intervalo; aviso: boolean };
 export type Fila = { indicador: Indicador; actual: Medida | null; anterior: Medida | null; diferencia: Intervalo | null; cambio: "sube" | "baja" | "sin cambio" | null };
@@ -37,8 +27,8 @@ export const mesAnterior = (mes: string) => {
 
 // Cada indicador del mes frente al mes anterior. Solo se habla de «cambio» si el intervalo de
 // la diferencia (Newcombe) no incluye el cero.
-export function comparar(mes: Record<string, Recuento> | undefined, anterior: Record<string, Recuento> | undefined): Fila[] {
-  return INDICADORES.map((indicador): Fila => {
+export function comparar(indicadores: Indicador[], mes: Record<string, Recuento> | undefined, anterior: Record<string, Recuento> | undefined): Fila[] {
+  return indicadores.map((indicador): Fila => {
     const actual = medir(mes, indicador), previo = medir(anterior, indicador);
     const d = actual && previo ? diferencia(actual, previo) : null;
     return { indicador, actual, anterior: previo, diferencia: d, cambio: d ? (hayCambio(d) ? (d.p > 0 ? "sube" : "baja") : "sin cambio") : null };
