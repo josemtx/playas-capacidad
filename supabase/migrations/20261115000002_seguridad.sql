@@ -8,6 +8,13 @@ begin
   if not exists (select 1 from pg_roles where rolname = 'authenticated') then create role authenticated nologin; end if;
 end $$;
 
+-- Solo valen los permisos que conceden estas migraciones. Un proyecto de Supabase creado con
+-- «Default privileges for new entities» daría al público todos los permisos sobre lo nuevo de
+-- public: las tablas seguirían protegidas por RLS, pero las vistas no (por v_conteos se podrían
+-- cambiar los conteos).
+revoke all on all tables in schema public from anon, authenticated;
+alter default privileges in schema public revoke all on tables from anon, authenticated;
+
 -- Usuario de la petición, leído del token como lo hace Supabase (claim «sub»). Portátil: otro
 -- backend solo tiene que fijar request.jwt.claims con set_config.
 create schema if not exists app;

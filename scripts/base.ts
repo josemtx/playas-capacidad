@@ -7,6 +7,7 @@ const MIGRACIONES = new URL("../supabase/migrations/", import.meta.url);
 
 export async function crearBase() {
   const db = new PGlite({ extensions: { postgis } });
+  await db.exec("set search_path to public, extensions"); // como en Supabase: PostGIS está en «extensions»
   for (const f of readdirSync(MIGRACIONES).filter((x) => x.endsWith(".sql")).sort()) await db.exec(readFileSync(new URL(f, MIGRACIONES), "utf-8"));
   return db;
 }

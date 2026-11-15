@@ -1,14 +1,16 @@
 // Exporta los agregados públicos de cada campaña a datos/agregados/<campaña>.json, y los conteos y
 // conflictos públicos de cada playa a datos/playas/<playa>.json, que la web incluye al compilar (ADR-008).
-// Consulta la base COMO EL PÚBLICO (rol anon): solo puede leer lo mismo que leería cualquiera en
-// internet, así que los archivos no pueden llevar microdatos.
+// Lee COMO EL PÚBLICO: de la base local con el rol anon, o de la API de Supabase con la clave pública
+// (ADR-011). Solo puede leer lo mismo que leería cualquiera en internet, así que los archivos no
+// pueden llevar microdatos.
 //
-// Uso: node scripts/exportar-agregados.ts
-// Hoy la base es local (configuración + migración del estudio, que necesita ../web/public/data);
-// cuando exista la base en la nube, se leerán las mismas vistas desde allí.
+// Uso:
+//   npm run datos:exportar   base local: configuración + migración del estudio (necesita ../web/public/data)
+//   npm run datos:nube       base en la nube: SUPABASE_URL y SUPABASE_CLAVE_PUBLICA en .env (docs/nube.md).
+//                            Solo escribe lo que hay en la nube: no toca los archivos de las campañas que no están allí.
 import type { PGlite } from "@electric-sql/pglite";
 import { mkdirSync, writeFileSync } from "node:fs";
-import { claveCruce, CRUCES, CRUCES_POR_ZONA, type Agregados, type DatosPlaya, type Recuento } from "../src/datos/agregados.ts";
+import { claveCruce, CRUCES, CRUCES_POR_ZONA, type Agregados, type ConflictoPublico, type Conteo, type DatosPlaya, type Recuento } from "../src/datos/agregados.ts";
 import { como, crearBase } from "./base.ts";
 import { sqlEstudio } from "./migracion/estudio-tfm.ts";
 import { idsPlayas, leerPlaya } from "./playas.ts";
@@ -17,68 +19,144 @@ import { sqlPlaya } from "./sql.ts";
 const SALIDA = new URL("../datos/agregados/", import.meta.url);
 const SALIDA_PLAYAS = new URL("../datos/playas/", import.meta.url);
 
+type FilaCruce = { opcion_a: string; opcion_b: string; n: number; n_fila: number };
+// Lo único que el exportador hace con la base: leer filas de una tabla o vista pública (filtros de
+// igualdad; null = «está vacío») y pedir un cruce. Tablas, columnas y orden son constantes del código.
+export type Lector = {
+  filas<T>(vista: string, columnas: string, filtros: Record<string, string | null>, orden: string): Promise<T[]>;
+  cruce(campana: string, a: string, b: string, zona: string | null): Promise<FilaCruce[]>;
+};
+
+// Como la API: fechas como texto («2026-11-15») y enteros grandes como números.
+const COMO_LA_API = { parsers: { 1082: (x: string) => x, 20: Number } };
+
+export const lectorLocal = (db: PGlite): Lector => ({
+  filas: (vista, columnas, filtros, orden) =>
+    como(db, "anon", async () => {
+      const valores: string[] = [];
+      const donde = Object.entries(filtros).map(([k, v]) => (v === null ? `${k} is null` : `${k} = $${valores.push(v)}`));
+      const sql = `select ${columnas} from ${vista}${donde.length ? ` where ${donde.join(" and ")}` : ""}${orden ? ` order by ${orden}` : ""}`;
+      return (await db.query<never>(sql, valores, COMO_LA_API)).rows;
+    }),
+  cruce: (campana, a, b, zona) => como(db, "anon", async () => (await db.query<FilaCruce>("select * from cruce($1, $2, $3, $4)", [campana, a, b, zona])).rows),
+});
+
+// La API de Supabase con la clave pública (sb_publishable_…), que equivale al rol anon.
+export function lectorNube(url: string, clave: string): Lector {
+  const pedir = async (ruta: string, init?: RequestInit) => {
+    const r = await fetch(`${url.replace(/\/$/, "")}/rest/v1/${ruta}`, { ...init, headers: { apikey: clave, "content-type": "application/json" } });
+    if (!r.ok) throw new Error(`La API respondió ${r.status} a ${ruta.split("?")[0]}: ${await r.text()}`);
+    return r.json();
+  };
+  return {
+    async filas(vista, columnas, filtros, orden) {
+      const q = new URLSearchParams({ select: columnas.replace(/\s/g, "") });
+      if (orden) q.set("order", orden.replace(/\s/g, ""));
+      for (const [k, v] of Object.entries(filtros)) q.set(k, v === null ? "is.null" : `eq.${v}`);
+      // La API devuelve un máximo de filas por petición (1000, ajustable): se piden por tramos hasta que no llega ninguna.
+      const todas = [];
+      for (;;) {
+        q.set("offset", String(todas.length));
+        const tramo = await pedir(`${vista}?${q}`);
+        if (!tramo.length) return todas;
+        todas.push(...tramo);
+      }
+    },
+    cruce: (campana, a, b, zona) => pedir("rpc/cruce", { method: "POST", body: JSON.stringify({ campana, pregunta_a: a, pregunta_b: b, en_zona: zona }) }),
+  };
+}
+
+// Antes de exportar: el público no puede leer respuestas, reportes, conflictos sin publicar ni roles.
+// En la nube, esto comprueba los permisos reales del proyecto.
+export async function comprobarCierre(base: Lector) {
+  for (const tabla of ["respuesta", "reporte", "conflicto", "usuario_rol"]) {
+    const error = await base.filas(tabla, "*", {}, "").then(() => "", (e: Error) => e.message);
+    if (!error.includes("permission denied")) throw new Error(`El público puede leer la tabla ${tabla} (${error || "sin error"}): revisa los permisos antes de exportar nada.`);
+  }
+}
+
 const anadir = (destino: Record<string, Recuento>, clave: string, opcion: string, n: number, total: number) => {
   destino[clave] ??= { n: total, op: {} };
   destino[clave].op[opcion] = n;
 };
 
-export async function exportar(db: PGlite, campana: string): Promise<Agregados> {
-  return como(db, "anon", async () => {
-    const c = (await db.query<{ id: string; playa_id: string; nombre: string; inicio: string; fin: string | null; version_id: string }>(
-      "select id, playa_id, nombre, inicio::text, fin::text, version_id from campana where id = $1", [campana])).rows[0];
-    if (!c) throw new Error(`No existe la campaña ${campana}`);
-    const ag: Agregados = { playa: c.playa_id, campana: { id: c.id, nombre: c.nombre, inicio: c.inicio, fin: c.fin, cuestionario: c.version_id }, total: {}, meses: {}, zonas: {}, cruces: {} };
+type Indicador = { mes: string | null; unidad_codigo: string | null; pregunta: string; opcion: string; n_opcion: number; n_total: number };
+const INDICADOR = "mes, unidad_codigo, pregunta, opcion, n_opcion, n_total";
 
-    const filas = await db.query<{ unidad_codigo: string | null; pregunta: string; opcion: string; n_opcion: number; n_total: number }>(
-      "select unidad_codigo, pregunta, opcion, n_opcion, n_total from v_indicador where campana_id = $1 and mes is null order by unidad_codigo nulls first, pregunta, opcion", [campana]);
-    for (const f of filas.rows)
-      anadir(f.unidad_codigo === null ? ag.total : (ag.zonas[f.unidad_codigo] ??= {}), f.pregunta, f.opcion, f.n_opcion, f.n_total);
-    // Cada mes, en toda la playa (para el informe mensual).
-    const meses = await db.query<{ mes: string; pregunta: string; opcion: string; n_opcion: number; n_total: number }>(
-      "select to_char(mes, 'YYYY-MM') as mes, pregunta, opcion, n_opcion, n_total from v_indicador where campana_id = $1 and mes is not null and unidad_codigo is null order by mes, pregunta, opcion", [campana]);
-    for (const f of meses.rows) anadir((ag.meses[f.mes] ??= {}), f.pregunta, f.opcion, f.n_opcion, f.n_total);
+export async function exportar(base: Lector, campana: string): Promise<Agregados> {
+  const [c] = await base.filas<{ id: string; playa_id: string; nombre: string; inicio: string; fin: string | null; version_id: string }>(
+    "campana", "id, playa_id, nombre, inicio, fin, version_id", { id: campana }, "id");
+  if (!c) throw new Error(`No existe la campaña ${campana}`);
+  const ag: Agregados = { playa: c.playa_id, campana: { id: c.id, nombre: c.nombre, inicio: c.inicio, fin: c.fin, cuestionario: c.version_id }, total: {}, meses: {}, zonas: {}, cruces: {} };
 
-    const zonas = (await db.query<{ codigo: string }>("select codigo from unidad where playa_id = $1 order by codigo", [c.playa_id])).rows.map((z) => z.codigo);
-    for (const cruce of [...CRUCES, ...zonas.flatMap((zona) => CRUCES_POR_ZONA.map((x) => ({ ...x, zona })))]) {
-      const r = await db.query<{ opcion_a: string; opcion_b: string; n: number; n_fila: number }>("select * from app.cruce($1, $2, $3, $4)", [campana, cruce.a, cruce.b, cruce.zona ?? null]);
-      if (!r.rows.length) continue; // ningún grupo llega a 10 respuestas
-      const destino: Record<string, Recuento> = (ag.cruces[claveCruce(cruce)] = {});
-      for (const f of r.rows) anadir(destino, f.opcion_a, f.opcion_b, f.n, f.n_fila);
-    }
-    return ag;
-  });
+  for (const f of await base.filas<Indicador>("v_indicador", INDICADOR, { campana_id: campana, mes: null }, "unidad_codigo, pregunta, opcion"))
+    anadir(f.unidad_codigo === null ? ag.total : (ag.zonas[f.unidad_codigo] ??= {}), f.pregunta, f.opcion, f.n_opcion, f.n_total);
+  // Cada mes, en toda la playa (para el informe mensual).
+  for (const f of await base.filas<Indicador>("v_indicador", INDICADOR, { campana_id: campana, unidad_codigo: null }, "mes, pregunta, opcion"))
+    if (f.mes) anadir((ag.meses[f.mes.slice(0, 7)] ??= {}), f.pregunta, f.opcion, f.n_opcion, f.n_total);
+
+  const zonas = (await base.filas<{ codigo: string }>("unidad", "codigo", { playa_id: c.playa_id }, "codigo")).map((z) => z.codigo);
+  for (const cruce of [...CRUCES, ...zonas.flatMap((zona) => CRUCES_POR_ZONA.map((x) => ({ ...x, zona })))]) {
+    const filas = await base.cruce(campana, cruce.a, cruce.b, cruce.zona ?? null);
+    if (!filas.length) continue; // ningún grupo llega a 10 respuestas
+    const destino: Record<string, Recuento> = (ag.cruces[claveCruce(cruce)] = {});
+    for (const f of filas) anadir(destino, f.opcion_a, f.opcion_b, f.n, f.n_fila);
+  }
+  return ag;
 }
 
-export async function exportarPlaya(db: PGlite, playa: string): Promise<DatosPlaya> {
-  return como(db, "anon", async () => {
-    const conteos = await db.query<DatosPlaya["conteos"][number]>(
-      "select periodo, tipo_dia, franja, zona, medida, valor from v_conteos where playa_id = $1 and valor is not null order by periodo, tipo_dia, franja, zona, medida", [playa]);
-    const conflictos = await db.query<DatosPlaya["conflictos"][number]>(
-      `select k.id::integer as id, k.categoria, k.titulo, k.descripcion, k.unidad_codigo as unidad, k.estado, k.fuente,
-              coalesce((select array_agg(c.texto order by c.texto) from v_citas_publicas c where c.conflicto_id = k.id), '{}') as citas,
-              st_asgeojson(k.geom, 6)::json as geometria
-       from v_conflictos_publicos k where k.playa_id = $1 and k.geom is not null order by k.fuente nulls last, k.id`, [playa]);
-    const porZona = await db.query<DatosPlaya["conflictosPorZona"][number]>(
-      "select categoria, categoria_nombre as nombre, sensible, unidad_codigo as unidad, conflictos, resueltos from v_conflictos_por_zona where playa_id = $1 order by categoria, unidad_codigo", [playa]);
-    return { playa, conteos: conteos.rows, conflictos: conflictos.rows, conflictosPorZona: porZona.rows };
-  });
+export async function exportarPlaya(base: Lector, playa: string): Promise<DatosPlaya> {
+  const conteos = (await base.filas<Omit<Conteo, "valor"> & { valor: number | null }>(
+    "v_conteos", "periodo, tipo_dia, franja, zona, medida, valor", { playa_id: playa }, "periodo, tipo_dia, franja, zona, medida"))
+    .filter((f): f is Conteo => f.valor !== null);
+  type Conflicto = Omit<ConflictoPublico, "unidad" | "citas" | "geometria"> & { unidad_codigo: string | null; geometria: ConflictoPublico["geometria"] | null };
+  const visibles = await base.filas<Conflicto>(
+    "v_conflictos_publicos", "id, categoria, titulo, descripcion, unidad_codigo, estado, fuente, geometria", { playa_id: playa }, "fuente, id");
+  const citas = await base.filas<{ conflicto_id: number; texto: string }>("v_citas_publicas", "conflicto_id, texto", {}, "conflicto_id, texto");
+  const conflictos = visibles.flatMap(({ id, categoria, titulo, descripcion, unidad_codigo, estado, fuente, geometria }) =>
+    geometria ? [{ id, categoria, titulo, descripcion, unidad: unidad_codigo, estado, fuente, citas: citas.filter((x) => x.conflicto_id === id).map((x) => x.texto), geometria }] : []);
+  const porZona = await base.filas<{ categoria: string; categoria_nombre: string; sensible: boolean; unidad_codigo: string; conflictos: number; resueltos: number }>(
+    "v_conflictos_por_zona", "categoria, categoria_nombre, sensible, unidad_codigo, conflictos, resueltos", { playa_id: playa }, "categoria, unidad_codigo");
+  return {
+    playa,
+    conteos,
+    conflictos,
+    conflictosPorZona: porZona.map(({ categoria, categoria_nombre, sensible, unidad_codigo, conflictos, resueltos }) => ({ categoria, nombre: categoria_nombre, sensible, unidad: unidad_codigo, conflictos, resueltos })),
+  };
 }
 
 if (import.meta.main) {
-  const db = await crearBase();
-  for (const id of idsPlayas()) await db.exec(sqlPlaya(leerPlaya(id)));
-  await db.exec(sqlEstudio());
+  let base: Lector, db: PGlite | undefined;
+  if (process.argv.includes("--nube")) {
+    const { SUPABASE_URL: url, SUPABASE_CLAVE_PUBLICA: clave } = process.env;
+    if (!url || !clave) {
+      console.error("Faltan SUPABASE_URL y SUPABASE_CLAVE_PUBLICA en plataforma/.env (docs/nube.md).");
+      process.exit(1);
+    }
+    base = lectorNube(url, clave);
+    console.log(`Leyendo de la nube: ${url}`);
+  } else {
+    db = await crearBase();
+    for (const id of idsPlayas()) await db.exec(sqlPlaya(leerPlaya(id)));
+    await db.exec(sqlEstudio());
+    base = lectorLocal(db);
+  }
+  await comprobarCierre(base);
   mkdirSync(SALIDA, { recursive: true });
   mkdirSync(SALIDA_PLAYAS, { recursive: true });
-  for (const id of idsPlayas()) {
-    const datos = await exportarPlaya(db, id);
+  const playas = await base.filas<{ id: string }>("playa", "id", {}, "id");
+  console.log(`Permisos correctos. Playas: ${playas.map((p) => p.id).join(", ") || "ninguna"}.`);
+  for (const { id } of playas) {
+    const datos = await exportarPlaya(base, id);
     if (!datos.conteos.length && !datos.conflictos.length && !datos.conflictosPorZona.length) continue;
     writeFileSync(new URL(`${id}.json`, SALIDA_PLAYAS), JSON.stringify(datos, null, 1) + "\n");
     console.log(`datos/playas/${id}.json`);
   }
-  for (const { id } of (await db.query<{ id: string }>("select id from campana order by id")).rows) {
-    writeFileSync(new URL(`${id}.json`, SALIDA), JSON.stringify(await exportar(db, id), null, 2) + "\n");
+  const campanas = await base.filas<{ id: string }>("campana", "id", {}, "id");
+  for (const { id } of campanas) {
+    writeFileSync(new URL(`${id}.json`, SALIDA), JSON.stringify(await exportar(base, id), null, 2) + "\n");
     console.log(`datos/agregados/${id}.json`);
   }
-  await db.close();
+  if (!campanas.length) console.log("Todavía no hay campañas.");
+  await db?.close();
 }

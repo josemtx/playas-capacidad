@@ -1,5 +1,5 @@
 // Lo único que la web sabe de las respuestas: recuentos que salen de las vistas públicas
-// (v_indicador y app.cruce), ya con las reglas de publicación aplicadas (ADR-004 y ADR-008).
+// (v_indicador y cruce), ya con las reglas de publicación aplicadas (ADR-004 y ADR-008).
 export type Recuento = { n: number; op: Record<string, number> };
 
 export type Agregados = {
@@ -14,7 +14,8 @@ export type Agregados = {
 export type Cruce = { a: string; b: string; zona?: string };
 export const claveCruce = ({ a, b, zona }: Cruce) => `${a}×${b}${zona ? `@${zona}` : ""}`;
 
-// Cruces que usa el panel (la exportación calcula exactamente estos).
+// Cruces que usa el panel (la exportación calcula exactamente estos). Son los únicos que la base deja
+// pedir al público: si cambian, hay que cambiar también la tabla cruce_publico (migración 0007).
 export const CRUCES: Cruce[] = [
   ["perfil.procedencia", "perfil.lugar"],
   ["perfil.procedencia", "uso.medio"],

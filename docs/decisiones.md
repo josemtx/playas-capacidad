@@ -22,8 +22,8 @@ Resumen de las decisiones de la auditoría de noviembre de 2026. Las tres primer
 
 **Consecuencias.**
 - Las cifras cambian cuando se vuelve a exportar y publicar, no en directo. Con la encuesta en marcha, una exportación diaria o semanal programada basta.
-- Las preguntas de contexto (zona, franja y modo) son columnas de `respuesta`; la migración 0005 las expone como `contexto.zona`, `contexto.franja` y `contexto.modo` en `v_indicador` y `app.cruce` (que además admite limitarse a una zona).
-- Hoy la base es local (PGlite con la migración del estudio, que necesita los datos del piloto fuera del repositorio); cuando exista la base en la nube, el mismo script leerá sus vistas.
+- Las preguntas de contexto (zona, franja y modo) son columnas de `respuesta`; la migración 0005 las expone como `contexto.zona`, `contexto.franja` y `contexto.modo` en `v_indicador` y en el cruce (que además admite limitarse a una zona).
+- La base local (PGlite con la migración del estudio, que necesita los datos del piloto fuera del repositorio) se exporta con `npm run datos:exportar`; la de la nube, con `npm run datos:nube` (ADR-011).
 - Detalle de percepción publicado: por zona y por zona × franja cuando hay al menos 10 respuestas (Jose: «Zona, y franja si llega»). El detalle por día del piloto no llega a ese mínimo y no se publica.
 
 ## ADR-009 · Cuestionario versionado en la configuración; en la base, el código de cada opción (15/11/2026)
@@ -47,3 +47,20 @@ Resumen de las decisiones de la auditoría de noviembre de 2026. Las tres primer
 - El texto de la historia del Confital se edita en `config/playas/confital/historia.html`; con `npm run dev` abierto, las páginas se regeneran al guardar.
 - La página generada del Confital es idéntica a la que estaba escrita a mano, salvo las rutas (un nivel más) y la imagen de Confi de la cartelería, que antes apuntaba a un archivo inexistente.
 - Las playas sin historia propia tienen una **ficha genérica** (#7) con las mismas piezas que la historia (mapa de zonas, conteos, cifras clave y destacados, conflictos). El generador solo incluye las secciones de las que la playa tiene datos públicos, así que el menú nunca lleva a una sección vacía. No hay textos interpretativos fijos: solo cifras con su número de respuestas.
+
+## ADR-011 · La base en la nube se lee por su API, con la clave pública (#3, 15/11/2026)
+
+**Decisión.** `npm run datos:nube` lee de Supabase por su API con la **clave pública**, que equivale al rol `anon`. El exportador es el mismo y solo cambia el lector (base local o API). La dirección y la clave van en `plataforma/.env`, fuera de git. Las migraciones se aplican con la herramienta oficial, en una versión fija (`npx supabase@2.122.0 db push`). Guía: `docs/nube.md`. Aprobado por Jose («Adelante»).
+
+**Por qué.** Si la clave se filtrara, solo daría lo que ya es público; la contraseña de la base daría acceso a todo. No añade dependencias.
+
+**Consecuencias.**
+- La API publica todo lo que la clave pública puede leer, no solo lo que pide el exportador. Por eso:
+  - el público solo puede pedir los cruces que publica la web (tabla `cruce_publico`, migración 0007); `app.cruce` admitía cualquier par de preguntas limitado a una zona, que permitía grupos muy pequeños;
+  - PostGIS va en el esquema `extensions`, fuera de lo que publica la API;
+  - la migración 0002 retira los permisos que Supabase pueda conceder por defecto: las vistas no tienen RLS y a través de `v_conteos` se podrían cambiar los conteos.
+- Se han cambiado las migraciones 0001 y 0002, que nunca se habían aplicado fuera de las pruebas. Desde que estén en la nube, solo se añaden migraciones nuevas.
+- Antes de exportar, el script comprueba que con la clave pública no se pueden leer respuestas, reportes, conflictos sin publicar ni roles. En la nube, eso comprueba los permisos reales del proyecto.
+- La API devuelve un máximo de filas por petición (1000): el lector pide por tramos. Un test simula la API sobre la base local, con tramos de 100, y comprueba que sale exactamente lo mismo.
+- Las respuestas del TFM no se suben hasta validar el texto legal (B-04): sus agregados siguen saliendo de la base local, y `datos:nube` solo escribe las campañas y playas que tienen datos en la nube.
+- Plan gratuito: el proyecto se pausa tras una semana sin actividad y se reactiva desde el panel.

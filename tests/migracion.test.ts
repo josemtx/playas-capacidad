@@ -4,8 +4,8 @@
 import type { PGlite } from "@electric-sql/pglite";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { afterAll, beforeAll, describe, expect, test } from "vitest";
-import { exportar, exportarPlaya } from "../scripts/exportar-agregados.ts";
+import { afterAll, beforeAll, describe, expect, test, vi } from "vitest";
+import { comprobarCierre, exportar, exportarPlaya, lectorLocal, lectorNube, type Lector } from "../scripts/exportar-agregados.ts";
 import { CAMPANA, DATOS_PILOTO, sqlEstudio } from "../scripts/migracion/estudio-tfm.ts";
 import { leerPlaya } from "../scripts/playas.ts";
 import { sqlPlaya } from "../scripts/sql.ts";
@@ -13,6 +13,27 @@ import { como, crearBase } from "../scripts/base.ts";
 
 const hayDatos = existsSync(join(DATOS_PILOTO, "encuestas.json"));
 let db: PGlite;
+
+// Una API de Supabase de mentira sobre la base local: entiende lo que pide lectorNube (select,
+// filtros eq. e is.null, order, offset y las llamadas a cruce) y, como la real, devuelve un máximo
+// de filas por petición (aquí 100, para obligar a pedir por tramos).
+const apiFalsa = (local: Lector): typeof fetch => async (entrada, init) => {
+  const url = new URL(String(entrada));
+  const ruta = url.pathname.replace("/rest/v1/", "");
+  const json = (cuerpo: unknown, status = 200) => new Response(JSON.stringify(cuerpo), { status });
+  try {
+    if (ruta === "rpc/cruce") {
+      const p = JSON.parse(String(init?.body));
+      return json(await local.cruce(p.campana, p.pregunta_a, p.pregunta_b, p.en_zona));
+    }
+    const q = url.searchParams, filtros: Record<string, string | null> = {};
+    for (const [k, v] of q) if (!["select", "order", "offset"].includes(k)) filtros[k] = v === "is.null" ? null : v.replace(/^eq\./, "");
+    const desde = Number(q.get("offset") ?? 0);
+    return json((await local.filas(ruta, q.get("select")!, filtros, q.get("order") ?? "")).slice(desde, desde + 100));
+  } catch (e) {
+    return json({ code: "42501", message: (e as Error).message }, 401);
+  }
+};
 
 // Recuento publicado de una pregunta (campaña entera, toda la playa).
 const publicado = async (pregunta: string) => {
@@ -88,7 +109,7 @@ describe.skipIf(!hayDatos)("migración del estudio del Confital", () => {
 
   test("cruces: procedencia × medio de llegada, solo filas con al menos 10 respuestas", async () => {
     const r = await como(db, "anon", () =>
-      db.query<{ opcion_a: string; opcion_b: string; n: number; n_fila: number }>("select * from app.cruce($1, 'perfil.procedencia', 'uso.medio')", [CAMPANA]),
+      db.query<{ opcion_a: string; opcion_b: string; n: number; n_fila: number }>("select * from cruce($1, 'perfil.procedencia', 'uso.medio')", [CAMPANA]),
     );
     expect(r.rows.every((x) => x.n_fila >= 10)).toBe(true);
     const mismo = r.rows.filter((x) => x.opcion_a === "mismo_municipio");
@@ -100,12 +121,27 @@ describe.skipIf(!hayDatos)("migración del estudio del Confital", () => {
 
   test("los agregados versionados (datos/agregados) están al día con la base", async () => {
     const versionado = JSON.parse(readFileSync(`datos/agregados/${CAMPANA}.json`, "utf-8"));
-    expect(await exportar(db, CAMPANA)).toEqual(versionado); // si falla: npm run datos:exportar
+    expect(await exportar(lectorLocal(db), CAMPANA)).toEqual(versionado); // si falla: npm run datos:exportar
   });
 
   test("los datos públicos de la playa (datos/playas) están al día con la base", async () => {
     const versionado = JSON.parse(readFileSync("datos/playas/confital.json", "utf-8"));
-    expect(await exportarPlaya(db, "confital")).toEqual(versionado); // si falla: npm run datos:exportar
+    expect(await exportarPlaya(lectorLocal(db), "confital")).toEqual(versionado); // si falla: npm run datos:exportar
+  });
+
+  test("desde la API con la clave pública sale exactamente lo mismo que de la base local, aunque llegue por tramos", async () => {
+    const local = lectorLocal(db);
+    const pedir = vi.fn(apiFalsa(local));
+    vi.stubGlobal("fetch", pedir);
+    try {
+      const nube = lectorNube("https://ejemplo.supabase.co/", "sb_publishable_prueba");
+      await comprobarCierre(nube);
+      expect(await exportar(nube, CAMPANA)).toEqual(await exportar(local, CAMPANA));
+      expect(await exportarPlaya(nube, "confital")).toEqual(await exportarPlaya(local, "confital"));
+      expect(pedir.mock.calls.some(([u]) => String(u).includes("offset=100"))).toBe(true);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   test("zonas sin equivalencia en la zonificación nueva: 3 respuestas sin zona (pendiente de Adrián)", async () => {

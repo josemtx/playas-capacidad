@@ -30,15 +30,16 @@ npm run informe confital 2026-03   # informe mensual en PDF (tras npm run build)
 
 ## Base de datos
 
-PostgreSQL con PostGIS (ADR-002), en SQL estándar: `supabase/migrations/`. Los tests la levantan en memoria con PGlite, sin Docker ni cuentas.
+PostgreSQL con PostGIS (ADR-002), en SQL estándar: `supabase/migrations/`. Los tests la levantan en memoria con PGlite, sin Docker ni cuentas. En la nube, Supabase: cómo crearla, aplicar las migraciones y leerla, en `docs/nube.md` (ADR-011).
 
 ```bash
-npm run playa:sql confital > alta-confital.sql                 # alta de una playa (sin datos personales)
+npm run playa:sql confital alta-confital.sql                   # alta de una playa (sin datos personales)
 npm run estudio:sql > datos_privados/estudio-tfm.sql           # estudio del Confital (CON microdatos: nunca se versiona)
-npm run datos:exportar                                         # agregados públicos → datos/agregados/*.json (ADR-008)
+npm run datos:exportar                                         # agregados públicos de la base local → datos/ (ADR-008)
+npm run datos:nube                                             # lo mismo desde la nube, con la clave pública de .env (ADR-011)
 ```
 
-- El público (rol `anon`) solo **inserta** respuestas y reportes en campañas activas y solo **lee vistas** (`v_indicador`, `v_conflictos_publicos`, `v_conflictos_por_zona`, `v_citas_publicas`, `v_conteos`) y la función `app.cruce`.
+- El público (rol `anon`) solo **inserta** respuestas y reportes en campañas activas y solo **lee vistas** (`v_indicador`, `v_conflictos_publicos`, `v_conflictos_por_zona`, `v_citas_publicas`, `v_conteos`) y la función `cruce`, que solo responde a los cruces que publica la web (`cruce_publico`).
 - `v_indicador` no publica grupos con menos de 10 respuestas y junta en «Otro» los lugares de procedencia con menos de 5 personas.
 - Los conflictos sensibles solo salen como recuento por zona.
 - Un reporte validado no se publica por estarlo: solo las frases que el personal técnico marca como cita (`cita_publica`) salen en `v_citas_publicas`, y nunca las de conflictos sensibles.

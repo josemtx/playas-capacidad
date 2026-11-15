@@ -1,0 +1,88 @@
+# La base de datos en la nube (Supabase)
+
+La base guarda la configuración de las playas y, cuando esté el formulario propio, las respuestas, en un servidor de la UE (ADR-002). La web no se conecta a ella: al publicar, `npm run datos:nube` lee de allí los recuentos públicos como lo haría cualquier visitante y los deja en `datos/` (ADR-008 y ADR-011).
+
+## Qué dato va en cada sitio
+
+| Dato | Qué permite | Dónde va |
+|---|---|---|
+| Dirección del proyecto (`https://<referencia>.supabase.co`) | Nada por sí sola | `plataforma/.env` |
+| Clave pública (`sb_publishable_…`) | Lo mismo que cualquier visitante: leer recuentos con n ≥ 10 y responder en campañas activas | `plataforma/.env` (y, más adelante, el formulario) |
+| Contraseña de la base | Todo | Solo en un gestor de contraseñas. La herramienta de Supabase la pide una vez |
+| Clave secreta (`sb_secret_…`) | Todo, saltándose las reglas de acceso | No se usa: no se copia a ningún sitio |
+
+`.env` está fuera de git (`.gitignore`) y nadie más que quien lo crea lo abre.
+
+## 1. Cuenta
+
+1. En [supabase.com](https://supabase.com), «Start your project». Se puede entrar con GitHub o con correo y contraseña.
+2. Doble factor: avatar (abajo a la izquierda) → *Account preferences* → *Security* → *Multi-factor authentication* → añadir una app de autenticación. Guardar los códigos de recuperación.
+3. Organización: nombre (`GeoLab`), el tipo que encaje y plan **Free**. No pide tarjeta.
+
+## 2. Proyecto
+
+*New project*:
+
+- **Name:** `playas-capacidad`.
+- **Database password:** *Generate a password* y guardarla en el gestor de contraseñas.
+- **Region:** *Central EU (Frankfurt)* o *West EU (Paris)*. Si solo ofrece «Europe», comprobar después en *Project Settings → General* que es Fráncfort o París (Londres no está en la UE).
+- Si aparecen opciones de seguridad: la *Data API* activada y **sin marcar** *Default privileges for new entities* (es lo que viene). Lo demás, como venga.
+
+Tarda un par de minutos en estar listo.
+
+## 3. Los dos datos para `.env`
+
+- **Referencia del proyecto:** la parte final de la dirección del panel (`supabase.com/dashboard/project/<referencia>`); también en *Project Settings → General*.
+- **Clave pública:** *Project Settings → API Keys → Publishable key* (empieza por `sb_publishable_`).
+
+En `plataforma/`, crear el archivo `.env` con:
+
+```
+SUPABASE_URL=https://<referencia>.supabase.co
+SUPABASE_CLAVE_PUBLICA=sb_publishable_...
+```
+
+## 4. Crear las tablas (terminal de VS Code, en `plataforma/`)
+
+La herramienta oficial de Supabase, en una versión fija y sin instalarla en el proyecto (la primera vez, `npx` pregunta si la descarga: `y`).
+
+```
+npx supabase@2.122.0 login
+npx supabase@2.122.0 link --project-ref <referencia>
+npx supabase@2.122.0 db push
+```
+
+- `login` abre el navegador para autorizar este ordenador (se retira con `npx supabase@2.122.0 logout`).
+- `link` pide la contraseña de la base (no se ve al escribirla).
+- `db push` enseña las migraciones de `supabase/migrations/` que faltan y pregunta antes de aplicarlas.
+
+Las migraciones ya aplicadas no se tocan nunca: los cambios van en una migración nueva.
+
+## 5. Dar de alta una playa (configuración, sin datos personales)
+
+```
+npm run playa:sql confital alta-confital.sql
+```
+
+Abrir `alta-confital.sql`, copiarlo entero y, en el panel de Supabase, *SQL Editor → New query*, pegar y *Run* (debe decir *Success*). Después, borrar el archivo.
+
+## 6. Comprobar y exportar
+
+```
+npm run datos:nube
+```
+
+```
+Leyendo de la nube: https://<referencia>.supabase.co
+Permisos correctos. Playas: confital.
+Todavía no hay campañas.
+```
+
+«Permisos correctos» quiere decir que, con la clave pública, la base se niega a enseñar respuestas, reportes, conflictos sin publicar y roles. Si no, el script se para sin escribir nada.
+
+Solo escribe las campañas y playas que tienen datos en la nube: los agregados del estudio del TFM, que siguen en la base local hasta validar el texto legal (B-04), no se tocan.
+
+## Avisos
+
+- **Plan gratuito:** Supabase pausa el proyecto tras una semana sin actividad (avisa antes por correo). Se reactiva desde el panel sin perder nada. Con el formulario en marcha, las respuestas lo mantienen activo.
+- **Security Advisor** del panel: avisa de que las vistas usan los permisos de su dueño (*Security Definer View*). Es a propósito: así aplican las reglas de publicación sin dar acceso a las tablas (ADR-004).

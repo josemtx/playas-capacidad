@@ -4,6 +4,7 @@ import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { leerPlaya } from "../scripts/playas.ts";
 import { insertar, sqlPlaya } from "../scripts/sql.ts";
 import { como, crearBase } from "../scripts/base.ts";
+import { CRUCES, CRUCES_POR_ZONA } from "../src/datos/agregados.ts";
 
 let db: PGlite;
 const TECNICO_A = "11111111-1111-1111-1111-111111111111";
@@ -103,6 +104,17 @@ describe("reglas de publicación", () => {
       { categoria: "SER", unidad_codigo: "D", conflictos: 1 },
       { categoria: "VUL", unidad_codigo: "G", conflictos: 1 },
     ]);
+  });
+  test("el público solo puede pedir los cruces que publica la web", async () => {
+    const lista = await db.query<{ a: string; b: string; por_zona: boolean }>("select a, b, por_zona from cruce_publico");
+    const esperada = Object.fromEntries(CRUCES.map((c) => [`${c.a}×${c.b}`, false]));
+    for (const c of CRUCES_POR_ZONA) esperada[`${c.a}×${c.b}`] = true;
+    expect(Object.fromEntries(lista.rows.map((x) => [`${x.a}×${x.b}`, x.por_zona]))).toEqual(esperada);
+    // Franja × lugar tiene 12 respuestas, pero la web no lo publica: el público no lo obtiene.
+    const otro = "select * from %s('cf-2026', 'contexto.franja', 'perfil.lugar')";
+    expect((await db.query(otro.replace("%s", "app.cruce"))).rows.length).toBeGreaterThan(0);
+    expect((await como(db, "anon", () => db.query(otro.replace("%s", "cruce")))).rows).toEqual([]);
+    await expect(como(db, "anon", () => db.query(otro.replace("%s", "app.cruce")))).rejects.toThrow(/permission denied/);
   });
 });
 

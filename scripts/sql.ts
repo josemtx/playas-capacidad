@@ -19,10 +19,10 @@ export const insertar = (tabla: string, fila: Record<string, unknown>, geo: Reco
   return `insert into ${tabla} (${cols.join(", ")}) values (${vals.join(", ")});`;
 };
 
-// Geometría GeoJSON → PostGIS (WGS84). `multi` convierte un polígono en multipolígono.
+// Geometría GeoJSON → PostGIS (WGS84, en el esquema «extensions»). `multi` convierte un polígono en multipolígono.
 export const geom = (g: unknown, multi = false) => {
-  const s = `st_setsrid(st_geomfromgeojson(${lit(JSON.stringify(g))}), 4326)`;
-  return multi ? `st_multi(${s})` : s;
+  const s = `extensions.st_setsrid(extensions.st_geomfromgeojson(${lit(JSON.stringify(g))}), 4326)`;
+  return multi ? `extensions.st_multi(${s})` : s;
 };
 
 export const slug = (t: string) =>
@@ -33,7 +33,7 @@ export function sqlPlaya({ playa, capacidad, taxonomia, unidades }: ConfigPlaya)
   const municipioId = slug(playa.municipio);
   const lineas = [
     `insert into municipio (id, nombre, isla) values (${lit(municipioId)}, ${lit(playa.municipio)}, ${lit(playa.isla)}) on conflict (id) do nothing;`,
-    insertar("playa", { id: playa.id, municipio_id: municipioId, nombre: playa.nombre, config: playa }, { centro: `st_setsrid(st_point(${lit(playa.centro[0])}, ${lit(playa.centro[1])}), 4326)` }),
+    insertar("playa", { id: playa.id, municipio_id: municipioId, nombre: playa.nombre, config: playa }, { centro: `extensions.st_setsrid(extensions.st_point(${lit(playa.centro[0])}, ${lit(playa.centro[1])}), 4326)` }),
     ...unidades.features.map((f) => insertar("unidad", { playa_id: playa.id, codigo: f.properties.codigo, nombre: f.properties.nombre }, { geom: geom(f.geometry, true) })),
     ...capacidad.unidades.flatMap((u) =>
       u.usos.map((x) =>

@@ -3,7 +3,11 @@
 -- OVHcloud, Arsys…) con un volcado. Nada de funciones exclusivas de un proveedor en la lógica.
 -- Regla: ninguna tabla guarda nombres, correos, IP ni la hora exacta de una respuesta.
 
-create extension if not exists postgis;
+-- PostGIS, en su propio esquema, como recomienda Supabase: así sus tablas internas no quedan en
+-- public, que es lo que publica la API. Su tipo se escribe con el esquema delante para no depender
+-- de la ruta de búsqueda de cada proveedor.
+create schema if not exists extensions;
+create extension if not exists postgis with schema extensions;
 
 create table municipio (
   id text primary key check (id ~ '^[a-z0-9_-]+$'),
@@ -15,7 +19,7 @@ create table playa (
   id text primary key check (id ~ '^[a-z0-9_-]+$'),
   municipio_id text not null references municipio (id),
   nombre text not null,
-  centro geometry(Point, 4326) not null,
+  centro extensions.geometry(Point, 4326) not null,
   config jsonb not null default '{}'::jsonb -- playa.json validado (idiomas, módulos, zonas compuestas…)
 );
 
@@ -23,7 +27,7 @@ create table unidad (
   playa_id text not null references playa (id) on delete cascade,
   codigo text not null,
   nombre text not null,
-  geom geometry(MultiPolygon, 4326) not null,
+  geom extensions.geometry(MultiPolygon, 4326) not null,
   primary key (playa_id, codigo)
 );
 
@@ -100,7 +104,7 @@ create table conflicto (
   titulo text not null,
   descripcion text,
   unidad_codigo text,
-  geom geometry(Geometry, 4326),
+  geom extensions.geometry(Geometry, 4326),
   estado text not null default 'nuevo' check (estado in ('nuevo', 'validado', 'asignado', 'en_actuacion', 'resuelto', 'reabierto', 'descartado')),
   responsable text,
   abierto date not null,
@@ -115,7 +119,7 @@ create table reporte (
   playa_id text not null references playa (id) on delete cascade,
   categoria text not null,
   unidad_codigo text,
-  geom geometry(Geometry, 4326), -- la ubicación del problema, nunca la de quien reporta
+  geom extensions.geometry(Geometry, 4326), -- la ubicación del problema, nunca la de quien reporta
   texto varchar(280),
   foto text, -- ruta de la foto ya limpia (sin EXIF), en el almacenamiento
   canal_codigo text references canal (codigo),
@@ -134,7 +138,7 @@ create table actuacion (
   descripcion text not null,
   fecha date not null,
   coste numeric(12, 2),
-  geom geometry(Geometry, 4326),
+  geom extensions.geometry(Geometry, 4326),
   check (conflicto_id is not null or indicador is not null)
 );
 
