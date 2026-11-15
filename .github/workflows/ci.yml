@@ -1,4 +1,4 @@
-# Comprobaciones de cada cambio: tipos, tests, configuración de las playas y build.
+# Comprobaciones de cada cambio: tipos, tests, configuración de las playas, build y navegador.
 name: CI
 on:
   pull_request:
@@ -21,3 +21,22 @@ jobs:
       - run: npm test
       - run: npm run playa:validar
       - run: npm run build
+  navegador:
+    # Las páginas compiladas en un navegador de verdad (Chrome del ejecutor, sin descargar otro):
+    # Playwright + axe (WCAG 2.1 AA) en escritorio y móvil, y Lighthouse en móvil con umbrales
+    # (rendimiento ≥ 90 y accesibilidad ≥ 95; ver lighthouserc.json). La ortofoto se sustituye
+    # por una tesela local en Playwright; Lighthouse sí la pide a GRAFCAN.
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm run e2e
+      - run: npm run lighthouse

@@ -23,6 +23,8 @@ npm test                   # tests (Vitest): cálculos, estadística, configurac
 npm run playa:validar      # valida config/playas/* (o: npm run playa:validar confital)
 npm run dev                # desarrollo
 npm run build              # tipos + build
+npm run e2e                # Playwright + axe sobre el build (escritorio y móvil; usa el Chrome instalado)
+npm run lighthouse         # Lighthouse en móvil con umbrales: rendimiento ≥ 90, accesibilidad ≥ 95
 ```
 
 ## Base de datos
@@ -57,6 +59,7 @@ npm run datos:exportar                                         # agregados públ
 | `scripts/` | Utilidades de Node: validar la configuración, SQL de alta de una playa y migración del estudio |
 | `supabase/migrations/` | Esquema, seguridad (RLS) y vistas públicas, en SQL estándar |
 | `tests/` | Tests de Vitest |
+| `e2e/` | Pruebas en el navegador (Playwright + axe) |
 | `docs/` | Decisiones de arquitectura y guías |
 
 ## Dar de alta una playa (parte de software)

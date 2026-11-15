@@ -1,12 +1,14 @@
-// Portada: vuelo desde la isla hasta la playa sobre la ortofoto en directo, y después un giro
-// lento de cámara (se pausa cuando la portada no se ve).
-import { movimientoReducido } from "../../web/comun.ts";
+// Portada (en pantallas anchas): vuelo desde la isla hasta la playa sobre la ortofoto en directo, y
+// después un giro lento de cámara (se pausa cuando la portada no se ve).
+import { esMovil, movimientoReducido } from "../../web/comun.ts";
 import { cargarMapa } from "../../web/mapa.ts";
 import type { Contexto } from "./contexto.ts";
 
 export async function portada({ config, historia }: Contexto) {
   const cont = document.getElementById("mapa-portada");
-  if (!cont) return;
+  // En el móvil, la portada es una imagen fija (la página de cada playa la pone con CSS): así no se
+  // descargan MapLibre ni las teselas para un fondo que va detrás de un velo.
+  if (!cont || esMovil()) return;
   const { MapaGL, estiloOrto } = await cargarMapa();
   const { desde, hasta } = historia.portada;
   const destino = { center: config.playa.centro, ...hasta };

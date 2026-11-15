@@ -43,7 +43,9 @@ export function procedencia({ id, config, historia, ag }: Contexto) {
   const nCiudad = total.op[MISMO] ?? 0, nIsla = total.op[OTRO] ?? 0, fuera = total.n - nCiudad - nIsla;
   const otrosBarrios = filas[MISMO]?.op.Otro ?? 0, otrosMunis = filas[OTRO]?.op.Otro ?? 0;
   const [b1, ...resto] = barrios, siguientes = resto.slice(0, 3);
-  const capas = Promise.all(["barrios", "municipios", "ciudad_baja", "flujos_barrios", "flujos_municipios"].map((c) => capaPlaya(id, c)));
+  // Las capas (≈ 300 KB) se piden cuando el mapa se acerca a la pantalla.
+  let pedidas: Promise<Awaited<ReturnType<typeof capaPlaya>>[]> | null = null;
+  const capas = () => (pedidas ??= Promise.all(["barrios", "municipios", "ciudad_baja", "flujos_barrios", "flujos_municipios"].map((c) => capaPlaya(id, c))));
 
   // Pasos: el texto se monta ya; la parte de la zona destacada, cuando llegan sus barrios.
   const PASOS = [
@@ -72,17 +74,17 @@ export function procedencia({ id, config, historia, ag }: Contexto) {
     paso = i;
     redibujar(cambiaVista);
   });
-  capas.then(([, , baja]) => {
+  alAcercarse(pasosEl, () => capas().then(([, , baja]) => {
     const enZona = new Set(baja.features.map((f) => normalizar(f.properties.nombre)));
     const deZona = barrios.filter((b) => enZona.has(normalizar(b.nombre)));
     const n = deZona.reduce((a, b) => a + b.n, 0);
     const el = pasosEl.querySelector("[data-zona-texto]");
     // «Al menos»: algunos de sus barrios pueden estar dentro de «Otro».
     if (el) poner(el, html`Los barrios de la ${zona.nombre} aportan <strong>al menos ${pct(n, nCiudad)}</strong> de las personas de la ciudad (${n} de ${nCiudad}), quizá por su cercanía y su mejor conexión en transporte público.`);
-  });
+  }));
 
   alAcercarse(cont, async () => {
-    const [[barriosFC, munisFC, baja, fBarrios, fMunis], gl] = await Promise.all([capas, cargarMapa()]);
+    const [[barriosFC, munisFC, baja, fBarrios, fMunis], gl] = await Promise.all([capas(), cargarMapa()]);
     const { MapaGL, Marker, estiloOrto } = gl;
     type Expr = import("../../web/mapa-gl.ts").ExpressionSpecification;
     type Fuente = import("../../web/mapa-gl.ts").GeoJSONSource;

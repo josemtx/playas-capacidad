@@ -11,3 +11,8 @@ fuentes/
 datos_privados/
 public/prueba/
 __pycache__/
+
+# Informes de las pruebas en el navegador y de Lighthouse
+test-results/
+playwright-report/
+.lighthouseci/

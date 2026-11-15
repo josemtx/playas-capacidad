@@ -1,23 +1,9 @@
 // Historia de una playa (<body data-playa="…">): portada, primera investigación (unidades, embudo
 // y conteos), segunda investigación (cifras clave, procedencia y destacados), conflictos y propuesta.
-// MapLibre solo se descarga cuando un mapa se acerca a la pantalla.
+// Aquí solo va lo necesario para pintar la portada y la navegación; el resto (secciones.ts, con los
+// datos) se descarga después, y MapLibre, cuando un mapa se acerca a la pantalla.
 import "../../estilos.css";
-import { datosPlaya, historiaPlaya } from "../../datos/historia.ts";
-import { agregadosPlaya, configPlaya } from "../../datos/playas.ts";
 import { partirPalabras, revelar } from "../../web/comun.ts";
-import { definir } from "../panel/definicion.ts";
-import { dibujarKpis, dibujarTarjetas, h } from "../panel/dibujo.ts";
-import { conflictos } from "./conflictos.ts";
-import { conteos } from "./conteos.ts";
-import type { Contexto } from "./contexto.ts";
-import { embudo } from "./embudo.ts";
-import { portada } from "./portada.ts";
-import { procedencia } from "./procedencia.ts";
-import { propuesta } from "./propuesta.ts";
-import { unidades } from "./unidades.ts";
-
-const DESTACADOS = ["percepcion-zonas", "que-es-lo-que-mas-valoran", "como-valoran-cada-servicio"];
-const mesAnio = (fecha: string) => new Date(`${fecha}T12:00:00`).toLocaleDateString("es-ES", { month: "long", year: "numeric" });
 
 function navegacion() {
   // La barra de navegación se vuelve sólida al salir de la portada.
@@ -52,28 +38,22 @@ function navegacion() {
   }
 }
 
-function iniciar() {
-  const id = document.body.dataset.playa!;
-  const ctx: Contexto = { id, config: configPlaya(id), historia: historiaPlaya(id), datos: datosPlaya(id), ag: agregadosPlaya(id) };
+const id = document.body.dataset.playa;
+if (id) {
   partirPalabras();
-  navegacion();
-  portada(ctx);
-  embudo(ctx);
-  unidades(ctx);
-  conteos(ctx);
-  // Segunda investigación: cifras clave y destacados, los mismos que en el panel de datos.
-  if (ctx.ag) {
-    const panel = definir(ctx.ag, ctx.config);
-    const kpis = document.querySelector("[data-kpis]"), fuente = document.querySelector("[data-fuente]"), destacados = document.querySelector("[data-destacados]");
-    if (kpis) dibujarKpis(kpis, panel.kpis);
-    fuente?.append(h("p", "fuente-vivo", `${ctx.ag.campana.nombre} · ${mesAnio(ctx.ag.campana.inicio)} – ${ctx.ag.campana.fin ? mesAnio(ctx.ag.campana.fin) : "en curso"}`));
-    const todas = panel.bloques.flatMap((b) => b.tarjetas);
-    if (destacados) dibujarTarjetas(destacados, DESTACADOS.map((t) => todas.find((x) => x.id === t)).filter((t) => !!t));
-  }
-  procedencia(ctx);
-  conflictos(ctx);
-  propuesta(ctx);
   revelar();
+  navegacion();
+  // El resto, después del primer pintado y cuando el navegador esté libre: así no compite con la
+  // portada por la red (MapLibre y los datos pesan más que toda la portada).
+  const resto = () => import("./secciones.ts").then((m) => m.iniciar(id));
+  const libre = () => ("requestIdleCallback" in window ? requestIdleCallback(resto, { timeout: 1500 }) : setTimeout(resto, 300));
+  try {
+    new PerformanceObserver((lista, o) => {
+      if (!lista.getEntriesByName("first-contentful-paint").length) return;
+      o.disconnect();
+      libre();
+    }).observe({ type: "paint", buffered: true });
+  } catch {
+    addEventListener("load", libre, { once: true });
+  }
 }
-
-if (document.body.dataset.playa) iniciar();

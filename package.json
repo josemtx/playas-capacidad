@@ -15,12 +15,17 @@
     "playa:validar": "node scripts/validar-config.ts",
     "playa:sql": "node scripts/cargar-playa.ts",
     "estudio:sql": "node scripts/migracion/estudio-tfm.ts",
-    "datos:exportar": "node scripts/exportar-agregados.ts"
+    "datos:exportar": "node scripts/exportar-agregados.ts",
+    "e2e": "playwright test",
+    "lighthouse": "lhci autorun"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.0",
     "@electric-sql/pglite": "^0.5.16",
     "@electric-sql/pglite-postgis": "^0.2.16",
     "@fontsource-variable/inter": "^5.3.0",
+    "@lhci/cli": "^0.16.1",
+    "@playwright/test": "^1.65.1",
     "@types/d3-hierarchy": "^3.1.7",
     "@types/d3-scale": "^4.0.9",
     "@types/d3-shape": "^3.2.0",
@@ -35,5 +40,8 @@
     "d3-scale": "^4.0.3",
     "d3-shape": "^3.2.1",
     "maplibre-gl": "^6.18.0"
+  },
+  "overrides": {
+    "basic-ftp": "^6.2.6"
   }
 }

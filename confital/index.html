@@ -12,6 +12,13 @@
     <meta property="og:image" content="../img/logo-512.png" />
     <meta name="theme-color" content="#0038FF" />
     <link rel="icon" href="../img/favicon.png" />
+    <!-- En el móvil, la portada es una imagen fija de la ortofoto (GRAFCAN, CC BY 4.0) en vez del mapa animado -->
+    <link rel="preload" as="image" href="../img/confital/portada.webp" media="(max-width: 860px)" fetchpriority="high" />
+    <style>
+      @media (max-width: 860px) {
+        #mapa-portada { background: #0b1020 url("../img/confital/portada.webp") center / cover; }
+      }
+    </style>
   </head>
   <body data-playa="confital">
     <a class="saltar" href="#contenido">Saltar al contenido</a>
