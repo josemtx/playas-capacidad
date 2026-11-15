@@ -12,9 +12,13 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "playa:validar": "node scripts/validar-config.ts"
+    "playa:validar": "node scripts/validar-config.ts",
+    "playa:sql": "node scripts/cargar-playa.ts",
+    "estudio:sql": "node scripts/migracion/estudio-tfm.ts"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.5.16",
+    "@electric-sql/pglite-postgis": "^0.2.16",
     "@types/d3-hierarchy": "^3.1.7",
     "@types/d3-scale": "^4.0.9",
     "@types/d3-shape": "^3.2.0",
