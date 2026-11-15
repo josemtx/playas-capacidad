@@ -39,3 +39,20 @@ export const CRUCES_POR_ZONA: Cruce[] = [
   { a: "contexto.franja", b: "saturacion" },
   { a: "contexto.franja", b: "comodidad" },
 ];
+
+// Datos públicos de una playa que no dependen de una campaña: conteos de afluencia y conflictos
+// visibles (con sus citas publicadas); los de categorías sensibles, solo como recuento por zona.
+export type Conteo = { periodo: string | null; tipo_dia: string | null; franja: string; zona: string; medida: string; valor: number };
+export type ConflictoPublico = {
+  id: number;
+  categoria: string;
+  titulo: string;
+  descripcion: string | null;
+  unidad: string | null;
+  estado: string;
+  fuente: string | null;
+  citas: string[];
+  geometria: { type: string; coordinates: unknown };
+};
+export type ConflictosZona = { categoria: string; nombre: string; sensible: boolean; unidad: string; conflictos: number; resueltos: number };
+export type DatosPlaya = { playa: string; conteos: Conteo[]; conflictos: ConflictoPublico[]; conflictosPorZona: ConflictosZona[] };

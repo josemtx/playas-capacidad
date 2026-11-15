@@ -8,3 +8,9 @@
 4. **`capacidad.json`:** cada unidad con sus usos y CCF, CCR, CCE y capacidad de manejo (de 0 a 1). Si se conoce el cálculo (superficie, espacio por persona y factores), se añade en `calculo` y el validador comprueba que las cifras cuadran.
 5. **`taxonomia.json`:** las categorías de conflictos (copiar las del Confital y añadir las propias). Las categorías sensibles llevan `"sensible": true`.
 6. `npm run playa:validar <id>`. Los **errores** hay que corregirlos; los **avisos** hay que revisarlos con la fuente (por ejemplo, una CCE que no cuadra con CCR × capacidad de manejo).
+7. **La web de la playa** (opcional; el Confital sirve de modelo):
+   - **`historia.json`:** encuadre del vuelo de la portada, el uso que se explica en el embudo, el orden y los textos de las unidades (del mar a la ladera) y la zona que se destaca en el mapa de procedencia;
+   - **`geo/`:** capas de procedencia (barrios, municipios, zona destacada y líneas de flujo), cada rasgo **solo con `nombre`** y su geometría: nunca recuentos;
+   - **`propuesta.json`** e **`img/`:** si hay una propuesta de actuación con su ruta y sus carteles;
+   - la página `<id>/index.html` (copiar `confital/index.html` y cambiar los textos) y `<id>/datos/index.html`, y añadirlas a `vite.config.ts`;
+   - `npm run datos:exportar` cuando haya datos en la base.

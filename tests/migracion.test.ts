@@ -5,7 +5,7 @@ import type { PGlite } from "@electric-sql/pglite";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
-import { exportar } from "../scripts/exportar-agregados.ts";
+import { exportar, exportarPlaya } from "../scripts/exportar-agregados.ts";
 import { CAMPANA, DATOS_PILOTO, sqlEstudio } from "../scripts/migracion/estudio-tfm.ts";
 import { leerPlaya } from "../scripts/playas.ts";
 import { sqlPlaya } from "../scripts/sql.ts";
@@ -101,6 +101,11 @@ describe.skipIf(!hayDatos)("migración del estudio del Confital", () => {
   test("los agregados versionados (datos/agregados) están al día con la base", async () => {
     const versionado = JSON.parse(readFileSync(`datos/agregados/${CAMPANA}.json`, "utf-8"));
     expect(await exportar(db, CAMPANA)).toEqual(versionado); // si falla: npm run datos:exportar
+  });
+
+  test("los datos públicos de la playa (datos/playas) están al día con la base", async () => {
+    const versionado = JSON.parse(readFileSync("datos/playas/confital.json", "utf-8"));
+    expect(await exportarPlaya(db, "confital")).toEqual(versionado); // si falla: npm run datos:exportar
   });
 
   test("zonas sin equivalencia en la zonificación nueva: 3 respuestas sin zona (pendiente de Adrián)", async () => {

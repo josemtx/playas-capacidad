@@ -1,19 +1,21 @@
-// Exporta los agregados públicos de cada campaña a datos/agregados/<campaña>.json, que la web
-// incluye al compilar (ADR-008). Consulta la base COMO EL PÚBLICO (rol anon): solo puede leer lo
-// mismo que leería cualquiera en internet, así que el archivo no puede llevar microdatos.
+// Exporta los agregados públicos de cada campaña a datos/agregados/<campaña>.json, y los conteos y
+// conflictos públicos de cada playa a datos/playas/<playa>.json, que la web incluye al compilar (ADR-008).
+// Consulta la base COMO EL PÚBLICO (rol anon): solo puede leer lo mismo que leería cualquiera en
+// internet, así que los archivos no pueden llevar microdatos.
 //
 // Uso: node scripts/exportar-agregados.ts
 // Hoy la base es local (configuración + migración del estudio, que necesita ../web/public/data);
 // cuando exista la base en la nube, se leerán las mismas vistas desde allí.
 import type { PGlite } from "@electric-sql/pglite";
 import { mkdirSync, writeFileSync } from "node:fs";
-import { claveCruce, CRUCES, CRUCES_POR_ZONA, type Agregados, type Recuento } from "../src/datos/agregados.ts";
+import { claveCruce, CRUCES, CRUCES_POR_ZONA, type Agregados, type DatosPlaya, type Recuento } from "../src/datos/agregados.ts";
 import { como, crearBase } from "./base.ts";
 import { sqlEstudio } from "./migracion/estudio-tfm.ts";
 import { idsPlayas, leerPlaya } from "./playas.ts";
 import { sqlPlaya } from "./sql.ts";
 
 const SALIDA = new URL("../datos/agregados/", import.meta.url);
+const SALIDA_PLAYAS = new URL("../datos/playas/", import.meta.url);
 
 const anadir = (destino: Record<string, Recuento>, clave: string, opcion: string, n: number, total: number) => {
   destino[clave] ??= { n: total, op: {} };
@@ -43,11 +45,33 @@ export async function exportar(db: PGlite, campana: string): Promise<Agregados> 
   });
 }
 
+export async function exportarPlaya(db: PGlite, playa: string): Promise<DatosPlaya> {
+  return como(db, "anon", async () => {
+    const conteos = await db.query<DatosPlaya["conteos"][number]>(
+      "select periodo, tipo_dia, franja, zona, medida, valor from v_conteos where playa_id = $1 and valor is not null order by periodo, tipo_dia, franja, zona, medida", [playa]);
+    const conflictos = await db.query<DatosPlaya["conflictos"][number]>(
+      `select k.id::integer as id, k.categoria, k.titulo, k.descripcion, k.unidad_codigo as unidad, k.estado, k.fuente,
+              coalesce((select array_agg(c.texto order by c.texto) from v_citas_publicas c where c.conflicto_id = k.id), '{}') as citas,
+              st_asgeojson(k.geom, 6)::json as geometria
+       from v_conflictos_publicos k where k.playa_id = $1 and k.geom is not null order by k.fuente nulls last, k.id`, [playa]);
+    const porZona = await db.query<DatosPlaya["conflictosPorZona"][number]>(
+      "select categoria, categoria_nombre as nombre, sensible, unidad_codigo as unidad, conflictos, resueltos from v_conflictos_por_zona where playa_id = $1 order by categoria, unidad_codigo", [playa]);
+    return { playa, conteos: conteos.rows, conflictos: conflictos.rows, conflictosPorZona: porZona.rows };
+  });
+}
+
 if (import.meta.main) {
   const db = await crearBase();
   for (const id of idsPlayas()) await db.exec(sqlPlaya(leerPlaya(id)));
   await db.exec(sqlEstudio());
   mkdirSync(SALIDA, { recursive: true });
+  mkdirSync(SALIDA_PLAYAS, { recursive: true });
+  for (const id of idsPlayas()) {
+    const datos = await exportarPlaya(db, id);
+    if (!datos.conteos.length && !datos.conflictos.length && !datos.conflictosPorZona.length) continue;
+    writeFileSync(new URL(`${id}.json`, SALIDA_PLAYAS), JSON.stringify(datos, null, 1) + "\n");
+    console.log(`datos/playas/${id}.json`);
+  }
   for (const { id } of (await db.query<{ id: string }>("select id from campana order by id")).rows) {
     writeFileSync(new URL(`${id}.json`, SALIDA), JSON.stringify(await exportar(db, id), null, 2) + "\n");
     console.log(`datos/agregados/${id}.json`);

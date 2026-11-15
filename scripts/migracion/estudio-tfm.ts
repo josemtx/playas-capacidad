@@ -110,6 +110,7 @@ export function sqlEstudio(dir = DATOS_PILOTO) {
           sql.push(insertar("conteo", { playa_id: "confital", periodo: d.periodo, tipo_dia: d.tipo_dia.toLowerCase(), franja: f.franja, zona, medida, valor: f[campo], fuente: "manual (estudio)" }));
 
   // Conflictos del mapa del TFM: uno por conflicto (los puntos repetidos se juntan en una geometría).
+  // Sus citas ya se publicaron en la web del piloto: se migran sin atribución y marcadas como citas.
   type Capa = { features: { properties: Record<string, unknown>; geometry: unknown }[] };
   const capas: [string, Capa, (p: Record<string, unknown>) => string][] = [
     ["p", leer<Capa>(dir, "geo/conflicto_puntos.json"), (p) => String(p.punto)],
@@ -134,7 +135,7 @@ export function sqlEstudio(dir = DATOS_PILOTO) {
       const citas = fs.flatMap((f) => [f.properties.opiniones, f.properties.opiniones2]).filter((c): c is string => typeof c === "string" && c.trim() !== "");
       for (const c of [...new Set(citas)])
         sql.push(
-          `insert into reporte (playa_id, categoria, texto, dia, estado, conflicto_id) select 'confital', ${lit(ficha.categoria)}, ${lit(sinAtribucion(c).slice(0, 280))}, ${lit(dias[dias.length - 1])}, 'validado', id from conflicto where fuente = ${lit(`estudio:${id}`)};`,
+          `insert into reporte (playa_id, categoria, texto, dia, estado, cita_publica, conflicto_id) select 'confital', ${lit(ficha.categoria)}, ${lit(sinAtribucion(c).slice(0, 280))}, ${lit(dias[dias.length - 1])}, 'validado', true, id from conflicto where fuente = ${lit(`estudio:${id}`)};`,
         );
     }
   }

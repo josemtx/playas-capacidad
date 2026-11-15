@@ -3,7 +3,7 @@
 import type { ConfigPlaya } from "../nucleo/config.ts";
 import type { Agregados } from "./agregados.ts";
 
-const json = import.meta.glob<unknown>(["../../config/playas/*/*.json"], { eager: true, import: "default" });
+const json = import.meta.glob<unknown>(["../../config/playas/*/playa.json", "../../config/playas/*/capacidad.json", "../../config/playas/*/taxonomia.json"], { eager: true, import: "default" });
 const geojson = import.meta.glob<string>("../../config/playas/*/unidades.geojson", { eager: true, query: "?raw", import: "default" });
 const agregados = Object.values(import.meta.glob<Agregados>("../../datos/agregados/*.json", { eager: true, import: "default" }));
 

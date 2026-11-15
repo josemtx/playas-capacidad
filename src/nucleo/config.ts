@@ -33,7 +33,7 @@ export type Capacidad = { metodo: string; unidades: Unidad[] };
 export type Categoria = { codigo: string; nombre: string; responsable: string; sensible?: boolean };
 export type Taxonomia = { categorias: Categoria[]; conflictosEstudio?: { id: string; categoria: string; corto: string; color: string; fotos: number }[] };
 
-export type Unidades = { type: "FeatureCollection"; features: { properties: { codigo: string; nombre: string }; geometry: { type: string } }[] };
+export type Unidades = { type: "FeatureCollection"; features: { properties: { codigo: string; nombre: string }; geometry: { type: string; coordinates: unknown } }[] };
 
 export type ConfigPlaya = { playa: Playa; capacidad: Capacidad; taxonomia: Taxonomia; unidades: Unidades };
 export type Resultado = { errores: string[]; avisos: string[] };

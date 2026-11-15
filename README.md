@@ -35,9 +35,10 @@ npm run estudio:sql > datos_privados/estudio-tfm.sql           # estudio del Con
 npm run datos:exportar                                         # agregados públicos → datos/agregados/*.json (ADR-008)
 ```
 
-- El público (rol `anon`) solo **inserta** respuestas y reportes en campañas activas y solo **lee vistas** (`v_indicador`, `v_conflictos_publicos`, `v_conflictos_por_zona`, `v_conteos`).
+- El público (rol `anon`) solo **inserta** respuestas y reportes en campañas activas y solo **lee vistas** (`v_indicador`, `v_conflictos_publicos`, `v_conflictos_por_zona`, `v_citas_publicas`, `v_conteos`) y la función `app.cruce`.
 - `v_indicador` no publica grupos con menos de 10 respuestas y junta en «Otro» los lugares de procedencia con menos de 5 personas.
 - Los conflictos sensibles solo salen como recuento por zona.
+- Un reporte validado no se publica por estarlo: solo las frases que el personal técnico marca como cita (`cita_publica`) salen en `v_citas_publicas`, y nunca las de conflictos sensibles.
 - El personal técnico (rol `authenticated`) ve lo de su municipio (`usuario_rol`).
 - La web no consulta la base: incluye al compilar los agregados de `datos/agregados/`, exportados como el público (ADR-008). Si cambian las vistas o los datos, hay que volver a exportar (un test lo comprueba cuando están los datos del piloto).
 
@@ -47,10 +48,12 @@ npm run datos:exportar                                         # agregados públ
 |---|---|
 | `src/nucleo/` | Cálculos sin DOM: capacidad de carga, estadística y validación de la configuración |
 | `src/graficos/` | Gráficos SVG (D3) que crean los nodos con la API del DOM |
-| `src/paginas/` | Páginas de la web (de momento, el panel de datos: `confital/datos/`) |
+| `src/paginas/` | Páginas de la web: la historia (`confital/`) y el panel de datos (`confital/datos/`) |
+| `src/web/` | Utilidades de las páginas: plantillas `html` que escapan los datos, scroll y mapas (MapLibre se carga bajo demanda) |
 | `src/datos/` | Forma de los agregados y carga de la configuración y los agregados en la web |
 | `datos/agregados/` | Agregados públicos por campaña (solo recuentos con n ≥ 10; se versionan) |
-| `config/playas/<id>/` | `playa.json`, `capacidad.json`, `taxonomia.json` y `unidades.geojson` de cada playa |
+| `datos/playas/` | Conteos y conflictos públicos de cada playa (sin los sensibles; citas sin atribución) |
+| `config/playas/<id>/` | `playa.json`, `capacidad.json`, `taxonomia.json` y `unidades.geojson` de cada playa; para su web, `historia.json`, `geo/`, `propuesta.json` e `img/` |
 | `scripts/` | Utilidades de Node: validar la configuración, SQL de alta de una playa y migración del estudio |
 | `supabase/migrations/` | Esquema, seguridad (RLS) y vistas públicas, en SQL estándar |
 | `tests/` | Tests de Vitest |

@@ -60,6 +60,8 @@ describe("el público", () => {
   test("puede reportar un conflicto, que entra como «nuevo»; no puede marcarlo como validado", async () => {
     await como(db, "anon", () => db.exec(insertar("reporte", { playa_id: "ejemplo", categoria: "LIM", unidad_codigo: "A", texto: "Basura junto al paseo", dia: "2026-11-15" })));
     await expect(como(db, "anon", () => db.exec(insertar("reporte", { playa_id: "ejemplo", categoria: "LIM", dia: "2026-11-15", estado: "validado" })))).rejects.toThrow(/row-level security/);
+    // tampoco puede proponer su reporte como cita pública
+    await expect(como(db, "anon", () => db.exec(insertar("reporte", { playa_id: "ejemplo", categoria: "LIM", texto: "Hola", dia: "2026-11-15", cita_publica: true })))).rejects.toThrow(/row-level security/);
   });
 });
 

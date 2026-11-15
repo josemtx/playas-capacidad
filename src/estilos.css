@@ -1837,3 +1837,8 @@ p {
 .kpi abbr {
   text-decoration: none;
 }
+/* Ficha de la unidad elegida en el mapa (antes, con estilo en línea) */
+.ficha-libre__titulo {
+  font-size: 1.25rem;
+  margin: 8px 0;
+}
