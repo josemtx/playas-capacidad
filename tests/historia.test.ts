@@ -44,7 +44,7 @@ describe("datos públicos de la playa (datos/playas/confital.json)", () => {
 });
 
 describe("página de la historia del Confital", () => {
-  const pagina = readFileSync("confital/index.html", "utf-8");
+  const pagina = readFileSync("config/playas/confital/historia.html", "utf-8"); // el texto de la historia (se edita ahí)
   test("las cifras escritas en la página coinciden con el cálculo (también sin JavaScript)", () => {
     const uso = config.capacidad.unidades.flatMap((u) => u.usos).find((u) => u.id === "D")!;
     const ccf = capacidadFisica(uso.calculo!.superficie, uso.calculo!.espacioPorPersona), ccr = capacidadReal(ccf, uso.calculo!.factores);

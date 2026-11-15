@@ -36,3 +36,13 @@ Resumen de las decisiones de la auditoría de noviembre de 2026. Las tres primer
 - La migración del estudio convierte cada respuesta en su código (y falla si un texto no es ninguna opción); los agregados se volvieron a exportar con las mismas cifras (305 recuentos comparados uno a uno).
 - Cambiar una escala de forma que no se pueda comparar exige una versión nueva (`troncal-2.0`).
 - Las frases de interpretación del panel siguen en el código (tarea #22), pero se refieren a las opciones por su código.
+
+## ADR-010 · Páginas de cada playa generadas desde su configuración, en `/playas/<id>/` (15/11/2026)
+
+**Decisión.** Al arrancar Vite (desarrollo y compilación), `scripts/paginas.ts` genera las páginas de cada carpeta de `config/playas/` con las plantillas comunes de `src/paginas/` y se las pasa a Vite: `playas/<id>/` (su historia, si tiene `historia.html`, o su ficha) y `playas/<id>/datos/` (su panel). La carpeta `playas/` no se versiona. Los textos de la configuración entran siempre escapados; el texto de la historia (`historia.html`) lo escribe el equipo y va tal cual. Aprobado por Jose.
+
+**Por qué.** Dar de alta una playa es crear su carpeta de configuración, sin tocar `src/` ni `vite.config.ts`. Las direcciones van bajo `/playas/` para que todo lo generado quede en una sola carpeta y ningún nombre de playa choque con una carpeta del proyecto. Descartado: `/<id>/`, que mezclaba carpetas generadas con el código y exigía una lista de nombres prohibidos. Aún no había nada publicado, así que el cambio de dirección no rompe enlaces ni QR.
+
+**Consecuencias.**
+- El texto de la historia del Confital se edita en `config/playas/confital/historia.html`; con `npm run dev` abierto, las páginas se regeneran al guardar.
+- La página generada del Confital es idéntica a la que estaba escrita a mano, salvo las rutas (un nivel más) y la imagen de Confi de la cartelería, que antes apuntaba a un archivo inexistente.

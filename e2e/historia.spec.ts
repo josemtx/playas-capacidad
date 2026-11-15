@@ -4,7 +4,7 @@ import { expect, test } from "@playwright/test";
 import { abrir, axe, bajarHastaElFinal } from "./comun.ts";
 
 test("historia del Confital", async ({ page, isMobile }) => {
-  const r = await abrir(page, "/confital/");
+  const r = await abrir(page, "/playas/confital/");
   await bajarHastaElFinal(page);
   // Cifras calculadas con la configuración y cifras clave de la encuesta
   await expect(page.locator('[data-embudo="ccf"]')).toHaveText("283");

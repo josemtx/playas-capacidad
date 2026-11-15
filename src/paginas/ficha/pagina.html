@@ -1,0 +1,41 @@
+<!doctype html>
+<!-- Ficha de {{nombre}} (playa sin historia propia): generada por scripts/paginas.ts con src/paginas/ficha/pagina.html. No editar a mano. --><html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; object-src 'none'; base-uri 'self'" />
+    <title>{{marca}} · {{nombre}}</title>
+    <meta name="description" content="Capacidad de carga y percepción de las personas usuarias {{del}} ({{municipio}}, {{isla}})." />
+    <meta name="theme-color" content="#0038FF" />
+    <link rel="icon" href="{{raiz}}img/favicon.png" />
+    <link rel="stylesheet" href="/src/estilos.css" />
+  </head>
+  <body data-playa="{{id}}">
+    <a class="saltar" href="#contenido">Saltar al contenido</a>
+
+    <header class="nav nav--solida">
+      <a class="nav__marca" href="./" aria-label="{{marca}}, inicio">
+        <img src="{{raiz}}img/logo-128.webp" alt="" width="40" height="36" />
+        <span>GeoLab <strong>{{corto}}</strong></span>
+      </a>
+      <nav class="nav__enlaces" aria-label="Secciones">
+{{{menu}}}
+      </nav>
+    </header>
+
+    <main id="contenido">
+      <section class="cabecera-datos">
+        <div class="contenedor">
+          <p class="sobretitulo sobretitulo--claro">{{municipio}} · {{isla}}</p>
+          <h1 class="titular titular--capitulo">{{nombre}}</h1>
+          <p class="entradilla entradilla--clara">La ficha de esta playa está en preparación. Mientras tanto, los resultados de la encuesta están en el panel de datos.</p>
+          <div class="botones">
+            <a class="boton boton--claro" href="datos/">Ver el panel de datos</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+{{{pie}}}
+  </body>
+</html>

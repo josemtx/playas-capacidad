@@ -1,0 +1,45 @@
+<!doctype html>
+<!-- Historia de {{nombre}}: generada por scripts/paginas.ts con src/paginas/historia/pagina.html y config/playas/{{id}}/historia.html. No editar a mano. -->
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- La ortofoto se pide en directo al WMS de GRAFCAN (pendiente B-25: teselas propias) -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://idecan1.grafcan.es; worker-src 'self' blob:; object-src 'none'; base-uri 'self'" />
+    <title>{{marca}} · {{titulo}}</title>
+    <meta name="description" content="{{descripcion}}" />
+    <meta property="og:title" content="{{marca}}" />
+    <meta property="og:description" content="{{resumen}}" />
+    <meta property="og:image" content="{{raiz}}img/logo-512.png" />
+    <meta name="theme-color" content="#0038FF" />
+    <link rel="icon" href="{{raiz}}img/favicon.png" />
+    <!-- En el móvil, la portada es una imagen fija de la ortofoto (GRAFCAN, CC BY 4.0) en vez del mapa animado -->
+    <link rel="preload" as="image" href="{{raiz}}img/{{id}}/portada.webp" media="(max-width: 860px)" fetchpriority="high" />
+    <style>
+      @media (max-width: 860px) {
+        #mapa-portada { background: #0b1020 url("{{raiz}}img/{{id}}/portada.webp") center / cover; }
+      }
+    </style>
+  </head>
+  <body data-playa="{{id}}">
+    <a class="saltar" href="#contenido">Saltar al contenido</a>
+
+    <header class="nav" data-nav>
+      <a class="nav__marca" href="#inicio" aria-label="{{marca}}, inicio">
+        <img src="{{raiz}}img/logo-128.webp" alt="" width="40" height="36" />
+        <span>GeoLab <strong>{{corto}}</strong></span>
+      </a>
+      <span class="nav__bloque" data-nav-bloque aria-hidden="true"></span>
+      <nav class="nav__enlaces" aria-label="Secciones">
+{{{menu}}}
+      </nav>
+    </header>
+
+    <main id="contenido">
+{{{contenido}}}    </main>
+
+{{{pie}}}
+
+    <script type="module" src="/src/paginas/historia/main.ts"></script>
+  </body>
+</html>

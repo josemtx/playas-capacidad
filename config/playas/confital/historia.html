@@ -1,44 +1,6 @@
-<!doctype html>
-<html lang="es">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <!-- La ortofoto se pide en directo al WMS de GRAFCAN (pendiente B-25: teselas propias) -->
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://idecan1.grafcan.es; worker-src 'self' blob:; object-src 'none'; base-uri 'self'" />
-    <title>GeoLab Confital · ¿Cuánta gente cabe en el Confital?</title>
-    <meta name="description" content="Plataforma de divulgación científica y participación ciudadana sobre la playa del Confital (La Isleta, Las Palmas de Gran Canaria): capacidad de carga, percepción de las personas usuarias y zonas de conflicto." />
-    <meta property="og:title" content="GeoLab Confital" />
-    <meta property="og:description" content="¿Cuánta gente cabe realmente en el Confital? Los resultados de la investigación, y tu voz, en un solo lugar." />
-    <meta property="og:image" content="../img/logo-512.png" />
-    <meta name="theme-color" content="#0038FF" />
-    <link rel="icon" href="../img/favicon.png" />
-    <!-- En el móvil, la portada es una imagen fija de la ortofoto (GRAFCAN, CC BY 4.0) en vez del mapa animado -->
-    <link rel="preload" as="image" href="../img/confital/portada.webp" media="(max-width: 860px)" fetchpriority="high" />
-    <style>
-      @media (max-width: 860px) {
-        #mapa-portada { background: #0b1020 url("../img/confital/portada.webp") center / cover; }
-      }
-    </style>
-  </head>
-  <body data-playa="confital">
-    <a class="saltar" href="#contenido">Saltar al contenido</a>
-
-    <header class="nav" data-nav>
-      <a class="nav__marca" href="#inicio" aria-label="GeoLab Confital, inicio">
-        <img src="../img/logo-128.webp" alt="" width="40" height="36" />
-        <span>GeoLab <strong>Confital</strong></span>
-      </a>
-      <span class="nav__bloque" data-nav-bloque aria-hidden="true"></span>
-      <nav class="nav__enlaces" aria-label="Secciones">
-        <a href="#historia">La historia</a>
-        <a href="#capacidad">Primera investigación</a>
-        <a href="#percepcion">Segunda investigación</a>
-        <a href="#propuesta">Propuesta</a>
-        <a href="datos/">Panel de datos</a>
-      </nav>
-    </header>
-
-    <main id="contenido">
+<!-- Texto de la historia de esta playa: las secciones de su página, que se genera con
+     src/paginas/historia/pagina.html (cabecera, menú y pie comunes). Se edita aquí.
+     {{raiz}} lleva a la carpeta pública (img/…) y {{config}} a esta carpeta (sus imágenes). -->
       <!-- 0 · Portada -->
       <section class="portada" id="inicio">
         <div class="portada__mapa" id="mapa-portada" aria-hidden="true"></div>
@@ -108,8 +70,8 @@
               <h3>La investigación, en el foro de la Microárea Ecoturística de Las Canteras</h3>
               <p>Se presenta el estudio y se invita a participar en la encuesta.</p>
               <div class="linea__fotos">
-                <img src="../img/confital/foro-1.webp" alt="Adrián Cabrera presenta la zonificación del Confital en el XXIII Foro de la Microárea Ecoturística de Las Canteras" loading="lazy" width="1600" height="1066" />
-                <img src="../img/confital/foro-2.webp" alt="Adrián Cabrera durante la presentación de la investigación en el foro" loading="lazy" width="1600" height="1066" />
+                <img src="{{raiz}}img/confital/foro-1.webp" alt="Adrián Cabrera presenta la zonificación del Confital en el XXIII Foro de la Microárea Ecoturística de Las Canteras" loading="lazy" width="1600" height="1066" />
+                <img src="{{raiz}}img/confital/foro-2.webp" alt="Adrián Cabrera durante la presentación de la investigación en el foro" loading="lazy" width="1600" height="1066" />
               </div>
             </li>
             <li class="linea__hito linea__hito--foto" data-revelar>
@@ -117,7 +79,7 @@
               <h3>La encuesta, en redes sociales</h3>
               <p>Se difunde desde las cuentas de la Concejalía de Ciudad de Mar, la Asociación Latitud Azul Canarias y Turismo de Las Palmas de Gran Canaria.</p>
               <div class="linea__fotos linea__fotos--una">
-                <img src="../img/confital/abstract.webp" alt="Resumen gráfico de la investigación difundido en redes sociales" loading="lazy" width="1600" height="1132" />
+                <img src="{{raiz}}img/confital/abstract.webp" alt="Resumen gráfico de la investigación difundido en redes sociales" loading="lazy" width="1600" height="1132" />
               </div>
             </li>
             <li class="linea__hito" data-revelar>
@@ -363,7 +325,7 @@
       <section class="seccion seccion--gris" aria-labelledby="titulo-carteles">
         <div class="contenedor">
           <div class="carteles-cabecera">
-            <img src="img/propuesta/confi_1.webp" alt="Confi, el personaje de la ruta" width="140" height="166" loading="lazy" />
+            <img src="{{config}}img/propuesta/confi_1.webp" alt="Confi, el personaje de la ruta" width="140" height="166" loading="lazy" />
             <div>
               <p class="sobretitulo">Cartelería propuesta</p>
               <h2 class="titular" id="titulo-carteles" data-revelar>Así serían los carteles.</h2>
@@ -375,25 +337,3 @@
       </section>
       <dialog class="panel-dialogo" data-panel-dialogo aria-label="Panel de la ruta"></dialog>
 
-    </main>
-
-    <footer class="pie">
-      <div class="contenedor pie__rejilla">
-        <div>
-          <img src="../img/logo-128.webp" alt="Logotipo de GeoLab Confital" width="64" height="58" />
-          <p><strong>GeoLab Confital</strong><br />Plataforma de divulgación científica y participación ciudadana.</p>
-        </div>
-        <div>
-          <h3>Equipo</h3>
-          <p>Adrián Cabrera Sánchez (investigación)<br />José Mataix Pérez<br />Eric Joel Castaño Santana</p>
-        </div>
-        <div>
-          <h3>Datos y licencias</h3>
-          <p>Encuestas y conteos de campo, 2024–2026. Solo se publican recuentos agregados.<br />Ortofoto: GRAFCAN – Gobierno de Canarias (CC BY 4.0).<br />Tipografía Inter (SIL OFL).</p>
-        </div>
-      </div>
-    </footer>
-
-    <script type="module" src="/src/paginas/historia/main.ts"></script>
-  </body>
-</html>

@@ -3,6 +3,8 @@
 import type { DatosPlaya } from "./agregados.ts";
 
 export type Historia = {
+  // Cabecera de su página (scripts/paginas.ts): título, descripción, resumen para compartir y menú.
+  pagina: { titulo: string; descripcion: string; resumen: string; menu: { texto: string; ancla: string }[] };
   portada: { desde: { centro: [number, number]; zoom: number }; hasta: { zoom: number; pitch: number; bearing: number } };
   embudo: { uso: string };
   unidades: { codigos: string[]; titulo: string; texto: string }[];

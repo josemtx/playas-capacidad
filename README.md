@@ -55,14 +55,15 @@ npm run datos:exportar                                         # agregados públ
 |---|---|
 | `src/nucleo/` | Cálculos sin DOM: capacidad de carga, estadística y validación de la configuración y de los cuestionarios |
 | `src/graficos/` | Gráficos SVG (D3) que crean los nodos con la API del DOM |
-| `src/paginas/` | Páginas de la web: la historia (`confital/`) y el panel de datos (`confital/datos/`) |
+| `src/paginas/` | Páginas de la web (código y plantillas comunes): la historia o la ficha de cada playa, su panel de datos y el informe mensual |
+| `playas/` | **Generada, fuera de git:** las páginas de cada playa (`playas/<id>/` y `playas/<id>/datos/`), que `scripts/paginas.ts` crea al arrancar `npm run dev` o `npm run build` |
 | `src/web/` | Utilidades de las páginas: plantillas `html` que escapan los datos, scroll y mapas (MapLibre se carga bajo demanda) |
 | `src/datos/` | Forma de los agregados y carga de la configuración y los agregados en la web |
 | `datos/agregados/` | Agregados públicos por campaña (solo recuentos con n ≥ 10; se versionan) |
 | `datos/playas/` | Conteos y conflictos públicos de cada playa (sin los sensibles; citas sin atribución) |
 | `config/cuestionarios/` | Un cuestionario por versión (`estudio-tfm-2025`, `troncal-1.0`): preguntas con id estable, opciones con código estable (lo que se guarda en la base), textos en español e inglés, orden, colores, iconos e indicadores del informe. El panel y el informe leen el de la campaña |
-| `config/playas/<id>/` | `playa.json`, `capacidad.json`, `taxonomia.json` y `unidades.geojson` de cada playa; para su web, `historia.json`, `geo/`, `propuesta.json` e `img/` |
-| `scripts/` | Utilidades de Node: validar la configuración, SQL de alta de una playa y migración del estudio |
+| `config/playas/<id>/` | `playa.json`, `capacidad.json`, `taxonomia.json` y `unidades.geojson` de cada playa; para su web, `historia.html` (el texto de su historia), `historia.json`, `geo/`, `propuesta.json` e `img/` |
+| `scripts/` | Utilidades de Node: páginas de cada playa, validar la configuración, SQL de alta de una playa y migración del estudio |
 | `supabase/migrations/` | Esquema, seguridad (RLS) y vistas públicas, en SQL estándar |
 | `tests/` | Tests de Vitest |
 | `e2e/` | Pruebas en el navegador (Playwright + axe) |

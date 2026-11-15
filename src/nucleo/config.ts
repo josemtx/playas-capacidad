@@ -18,6 +18,7 @@ export type Playa = {
   // Portada del informe mensual: quién lo firma (también, autor del PDF), logo (ruta en la web) y créditos
   informe?: { autoria: string; logo?: string; participantes?: string[]; instituciones?: string[] };
   conteos?: { periodos: string[]; franjas: string; picos: Record<string, string[]> };
+  pie?: { equipo?: string[]; fuentes?: string }; // pie de sus páginas: equipo y origen de los datos
 };
 
 export type Uso = {
@@ -100,6 +101,13 @@ export function validarPlaya(c: ConfigPlaya): Resultado {
   }
   return { errores, avisos };
 }
+
+// El nombre de la playa dentro de una frase: «El Confital» → «el Confital», «del Confital», «al Confital».
+export const enFrase = (nombre: string) => {
+  const el = nombre.replace(/^(El|La|Los|Las) /, (m) => m.toLowerCase());
+  const masculino = el.startsWith("el ");
+  return { el, del: masculino ? `del ${el.slice(3)}` : `de ${el}`, al: masculino ? `al ${el.slice(3)}` : `a ${el}` };
+};
 
 // Capacidad efectiva de una zona compuesta (p. ej. el área de reposo: C.1 + C.2).
 export const capacidadZona = (c: ConfigPlaya, zonaId: string) => {

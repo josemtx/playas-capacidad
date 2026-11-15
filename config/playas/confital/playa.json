@@ -21,6 +21,14 @@
     "bano_no_recomendado",
     "espacio_protegido"
   ],
+  "pie": {
+    "equipo": [
+      "Adrián Cabrera Sánchez (investigación)",
+      "José Mataix Pérez",
+      "Eric Joel Castaño Santana"
+    ],
+    "fuentes": "Encuestas y conteos de campo, 2024–2026."
+  },
   "estudio": {
     "descripcion": "Línea de base: TFG (ULPGC, 2025), TFM (Universidad de Zaragoza, 2026) y conteos de diciembre de 2024 a octubre de 2025",
     "cierreEncuesta": "2026-04-21",

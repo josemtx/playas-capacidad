@@ -8,7 +8,7 @@
 // configuración de la playa o se calcularán; las frases con cifras ya se calculan solas.
 import { claveCruce, type Agregados, type Recuento } from "../../datos/agregados.ts";
 import { anillo, apiladas, barras, escalaTono, fmtPct, mosaico, pct, type Cat, type Grupo } from "../../graficos/graficos.ts";
-import type { ConfigPlaya } from "../../nucleo/config.ts";
+import { enFrase, type ConfigPlaya } from "../../nucleo/config.ts";
 import { opcion, orden, pregunta, rellenar, type Cuestionario, type Pregunta } from "../../nucleo/cuestionario.ts";
 import { wilson, type Intervalo } from "../../nucleo/estadistica.ts";
 import { percepcionPorZona } from "./percepcion.ts";
@@ -75,9 +75,7 @@ export function definir(ag: Agregados, config: ConfigPlaya, cuestionario: Cuesti
     const o = opcion(q(p), k);
     return o ? rellenar(o.corto ?? o.es, config.playa) : (unidades[k] ?? k);
   };
-  // «El Confital» → «el Confital» en mitad de frase y «al Confital» tras «a».
-  const playa = config.playa.nombre.replace(/^(El|La|Los|Las) /, (m) => m.toLowerCase());
-  const aPlaya = playa.startsWith("el ") ? `al ${playa.slice(3)}` : `a ${playa}`;
+  const { el: playa, al: aPlaya } = enFrase(config.playa.nombre); // «el Confital», «al Confital»
   // Orden de las respuestas de la pregunta p: el de sus opciones; si va por frecuencia (o no son
   // opciones: zonas y lugares), de más a menos, con «Otro» al final y los empates por su texto.
   const enOrden = (p: string, m: Map<string, number>) => {

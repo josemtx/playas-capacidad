@@ -9,12 +9,12 @@ for (const p of Object.values(playas)) {
   const li = document.createElement("li");
   li.textContent = `${p.nombre} · ${p.municipio} (${p.isla})`; // textContent: nunca HTML con datos
   const historia = document.createElement("a");
-  historia.href = `./${p.id}/`;
+  historia.href = `./playas/${p.id}/`;
   historia.textContent = "La historia";
   li.append(" · ", historia);
   if (agregadosPlaya(p.id)) {
     const a = document.createElement("a");
-    a.href = `./${p.id}/datos/`;
+    a.href = `./playas/${p.id}/datos/`;
     a.textContent = "Panel de datos";
     li.append(" · ", a);
   }

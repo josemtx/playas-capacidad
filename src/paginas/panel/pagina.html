@@ -1,28 +1,25 @@
 <!doctype html>
+<!-- Panel de datos de {{nombre}}: generado por scripts/paginas.ts con src/paginas/panel/pagina.html. No editar a mano. -->
 <html lang="es">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; object-src 'none'; base-uri 'self'" />
-    <title>Panel de datos · El Confital</title>
-    <meta name="description" content="Resultados de la encuesta de percepción del Confital: quién viene, por qué, cómo usa el espacio, cómo se siente y qué mejoraría." />
+    <title>Panel de datos · {{nombre}}</title>
+    <meta name="description" content="Resultados de la encuesta de percepción {{del}}: quién viene, por qué, cómo usa el espacio, cómo se siente y qué mejoraría." />
     <meta name="theme-color" content="#0038FF" />
-    <link rel="icon" href="../../img/favicon.png" />
+    <link rel="icon" href="{{raiz}}img/favicon.png" />
   </head>
-  <body class="pagina-datos" data-playa="confital">
+  <body class="pagina-datos" data-playa="{{id}}">
     <a class="saltar" href="#contenido">Saltar al contenido</a>
 
     <header class="nav nav--solida">
-      <a class="nav__marca" href="../" aria-label="GeoLab Confital, inicio">
-        <img src="../../img/logo-128.webp" alt="" width="40" height="36" />
-        <span>GeoLab <strong>Confital</strong></span>
+      <a class="nav__marca" href="../" aria-label="{{marca}}, inicio">
+        <img src="{{raiz}}img/logo-128.webp" alt="" width="40" height="36" />
+        <span>GeoLab <strong>{{corto}}</strong></span>
       </a>
       <nav class="nav__enlaces" aria-label="Secciones">
-        <a href="../#historia">La historia</a>
-        <a href="../#capacidad">Primera investigación</a>
-        <a href="../#percepcion">Segunda investigación</a>
-        <a href="../#propuesta">Propuesta</a>
-        <a href="./" aria-current="page">Panel de datos</a>
+{{{menu}}}
       </nav>
     </header>
 
@@ -31,7 +28,7 @@
         <div class="contenedor">
           <p class="sobretitulo sobretitulo--claro">Análisis de la capacidad de carga perceptual</p>
           <h1 class="titular titular--capitulo">Panel de datos</h1>
-          <p class="entradilla entradilla--clara">Lo que cuentan quienes visitan el Confital. Cada cifra lleva su número de respuestas y su margen de error; los grupos con menos de 10 respuestas no se publican.</p>
+          <p class="entradilla entradilla--clara">Lo que cuentan quienes visitan {{el}}. Cada cifra lleva su número de respuestas y su margen de error; los grupos con menos de 10 respuestas no se publican.</p>
           <div class="fuente-datos" data-fuente></div>
           <div class="kpis" data-kpis></div>
         </div>
@@ -52,22 +49,7 @@
       <p class="visualmente-oculto" aria-live="polite" data-anuncio></p>
     </main>
 
-    <footer class="pie">
-      <div class="contenedor pie__rejilla">
-        <div>
-          <img src="../../img/logo-128.webp" alt="Logotipo de GeoLab Confital" width="64" height="58" />
-          <p><strong>GeoLab Confital</strong><br />Plataforma de divulgación científica y participación ciudadana.</p>
-        </div>
-        <div>
-          <h3>Equipo</h3>
-          <p>Adrián Cabrera Sánchez (investigación)<br />José Mataix Pérez<br />Eric Joel Castaño Santana</p>
-        </div>
-        <div>
-          <h3>Datos y licencias</h3>
-          <p>Encuestas y conteos de campo, 2024–2026. Solo se publican recuentos agregados.<br />Tipografía Inter (SIL OFL).</p>
-        </div>
-      </div>
-    </footer>
+{{{pie}}}
 
     <script type="module" src="/src/paginas/panel/main.ts"></script>
   </body>

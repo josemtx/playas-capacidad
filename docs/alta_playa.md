@@ -8,9 +8,11 @@
 4. **`capacidad.json`:** cada unidad con sus usos y CCF, CCR, CCE y capacidad de manejo (de 0 a 1). Si se conoce el cálculo (superficie, espacio por persona y factores), se añade en `calculo` y el validador comprueba que las cifras cuadran.
 5. **`taxonomia.json`:** las categorías de conflictos (copiar las del Confital y añadir las propias). Las categorías sensibles llevan `"sensible": true`.
 6. `npm run playa:validar <id>`. Los **errores** hay que corregirlos; los **avisos** hay que revisarlos con la fuente (por ejemplo, una CCE que no cuadra con CCR × capacidad de manejo).
-7. **La web de la playa** (opcional; el Confital sirve de modelo):
-   - **`historia.json`:** encuadre del vuelo de la portada, el uso que se explica en el embudo, el orden y los textos de las unidades (del mar a la ladera) y la zona que se destaca en el mapa de procedencia;
+7. **La web de la playa** se genera sola: `npm run build` (o `npm run dev`) crea `playas/<id>/` (su ficha) y `playas/<id>/datos/` (su panel de datos) a partir de esta carpeta. No hay que tocar `src/` ni `vite.config.ts`. En el pie salen `pie.equipo` y `pie.fuentes` de `playa.json` (si faltan, los participantes del informe).
+8. **Historia propia** (opcional; el Confital sirve de modelo). Si la carpeta tiene `historia.html`, la página de la playa es su historia en lugar de la ficha:
+   - **`historia.html`:** el texto de las secciones de la página (copiar el del Confital y cambiarlo). La cabecera, el menú y el pie son comunes. `{{raiz}}` lleva a la carpeta pública (`img/…`) y `{{config}}`, a la carpeta de la playa (sus imágenes);
+   - **`historia.json`:** título, descripción, resumen para compartir y menú de la página (`pagina`); encuadre del vuelo de la portada, el uso que se explica en el embudo, el orden y los textos de las unidades (del mar a la ladera) y la zona que se destaca en el mapa de procedencia;
+   - **`public/img/<id>/portada.webp`:** la imagen fija de la portada en el móvil;
    - **`geo/`:** capas de procedencia (barrios, municipios, zona destacada y líneas de flujo), cada rasgo **solo con `nombre`** y su geometría: nunca recuentos;
-   - **`propuesta.json`** e **`img/`:** si hay una propuesta de actuación con su ruta y sus carteles;
-   - la página `<id>/index.html` (copiar `confital/index.html` y cambiar los textos) y `<id>/datos/index.html`, y añadirlas a `vite.config.ts`;
-   - `npm run datos:exportar` cuando haya datos en la base.
+   - **`propuesta.json`** e **`img/`:** si hay una propuesta de actuación con su ruta y sus carteles.
+9. `npm run datos:exportar` cuando haya datos en la base.
