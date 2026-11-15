@@ -25,6 +25,20 @@ npm run dev                # desarrollo
 npm run build              # tipos + build
 ```
 
+## Base de datos
+
+PostgreSQL con PostGIS (ADR-002), en SQL estándar: `supabase/migrations/`. Los tests la levantan en memoria con PGlite, sin Docker ni cuentas.
+
+```bash
+npm run playa:sql confital > alta-confital.sql                 # alta de una playa (sin datos personales)
+npm run estudio:sql > datos_privados/estudio-tfm.sql           # estudio del Confital (CON microdatos: nunca se versiona)
+```
+
+- El público (rol `anon`) solo **inserta** respuestas y reportes en campañas activas y solo **lee vistas** (`v_indicador`, `v_conflictos_publicos`, `v_conflictos_por_zona`, `v_conteos`).
+- `v_indicador` no publica grupos con menos de 10 respuestas y junta en «Otro» los lugares de procedencia con menos de 5 personas.
+- Los conflictos sensibles solo salen como recuento por zona.
+- El personal técnico (rol `authenticated`) ve lo de su municipio (`usuario_rol`).
+
 ## Estructura
 
 | Ruta | Qué hay |
@@ -32,7 +46,8 @@ npm run build              # tipos + build
 | `src/nucleo/` | Cálculos sin DOM: capacidad de carga, estadística y validación de la configuración |
 | `src/graficos/` | Gráficos SVG (D3) que crean los nodos con la API del DOM |
 | `config/playas/<id>/` | `playa.json`, `capacidad.json`, `taxonomia.json` y `unidades.geojson` de cada playa |
-| `scripts/` | Utilidades de Node (validar la configuración; después, migraciones) |
+| `scripts/` | Utilidades de Node: validar la configuración, SQL de alta de una playa y migración del estudio |
+| `supabase/migrations/` | Esquema, seguridad (RLS) y vistas públicas, en SQL estándar |
 | `tests/` | Tests de Vitest |
 | `docs/` | Decisiones de arquitectura y guías |
 

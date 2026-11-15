@@ -1,0 +1,92 @@
+// Migración del estudio (B-14): desde la base de datos nueva salen las mismas cifras que en el TFM y la web.
+// Necesita los datos del piloto (../web/public/data), que están fuera del repositorio: si no están
+// (por ejemplo, en la CI), los tests se saltan.
+import type { PGlite } from "@electric-sql/pglite";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+import { afterAll, beforeAll, describe, expect, test } from "vitest";
+import { CAMPANA, DATOS_PILOTO, sqlEstudio } from "../scripts/migracion/estudio-tfm.ts";
+import { leerPlaya } from "../scripts/playas.ts";
+import { sqlPlaya } from "../scripts/sql.ts";
+import { como, crearBase } from "./db/base.ts";
+
+const hayDatos = existsSync(join(DATOS_PILOTO, "encuestas.json"));
+let db: PGlite;
+
+// Recuento publicado de una pregunta (campaña entera, toda la playa).
+const publicado = async (pregunta: string) => {
+  const r = await como(db, "anon", () =>
+    db.query<{ opcion: string; n_opcion: number; n_total: number }>("select opcion, n_opcion, n_total from v_indicador where campana_id = $1 and pregunta = $2 and mes is null and unidad_codigo is null", [CAMPANA, pregunta]),
+  );
+  return { total: r.rows[0]?.n_total ?? 0, de: (...ops: string[]) => r.rows.filter((x) => ops.includes(x.opcion)).reduce((s, x) => s + x.n_opcion, 0) };
+};
+
+describe.skipIf(!hayDatos)("migración del estudio del Confital", () => {
+  beforeAll(async () => {
+    db = await crearBase();
+    await db.exec(sqlPlaya(leerPlaya("confital")));
+    await db.exec(sqlEstudio());
+  }, 180_000);
+  afterAll(async () => db?.close());
+
+  test("174 respuestas: 120 presenciales y 54 en línea", async () => {
+    const r = await db.query("select modo, count(*)::int as n from respuesta where campana_id = $1 group by modo order by modo", [CAMPANA]);
+    expect(r.rows).toEqual([
+      { modo: "en_linea", n: 54 },
+      { modo: "presencial", n: 120 },
+    ]);
+  });
+
+  test("las cifras de cabecera del estudio salen de la vista pública", async () => {
+    const espacio = await publicado("espacio");
+    expect([espacio.de("Amplio", "Muy amplio"), espacio.total]).toEqual([129, 174]);
+    const proc = await publicado("perfil.procedencia");
+    expect([proc.de("Mismo municipio"), proc.total]).toEqual([101, 174]);
+    const dejaria = await publicado("tolerancia.dejaria");
+    expect([dejaria.de("No"), dejaria.total]).toEqual([109, 174]);
+    const servicios = await publicado("servicios.suficientes");
+    expect([servicios.de("No"), servicios.total]).toEqual([90, 120]);
+  });
+
+  test("«lleno no significa incómodo»: 52 de 54 cómodos en turnos con más de 200 personas", async () => {
+    const r = await db.query<{ comodos: number; n: number }>(
+      "select count(*) filter (where respuestas->>'comodidad' in ('Cómodo', 'Muy cómodo'))::int as comodos, count(*)::int as n from respuesta where campana_id = $1 and respuestas ? 'comodidad' and (respuestas->>'contexto.personas_contadas')::numeric > 200",
+      [CAMPANA],
+    );
+    expect(r.rows[0]).toEqual({ comodos: 52, n: 54 });
+  });
+
+  test("conteos: 14.334 entradas y el área de reposo supera 83 en dos días (93 y 157)", async () => {
+    const e = await db.query<{ n: number }>("select sum(valor)::int as n from v_conteos where medida = 'entradas'");
+    expect(e.rows[0].n).toBe(14334);
+    const r = await db.query<{ periodo: string; maximo: number }>(
+      "select periodo, max(valor)::int as maximo from v_conteos where zona = 'area_reposo' and medida = 'presentes' group by periodo, tipo_dia having max(valor) > 83 order by maximo",
+    );
+    expect(r.rows).toEqual([
+      { periodo: "Mayo", maximo: 93 },
+      { periodo: "Octubre", maximo: 157 },
+    ]);
+  });
+
+  test("conflictos: 12 del estudio, 10 visibles con su punto y los 2 sensibles solo como recuento por zona", async () => {
+    const todos = await db.query<{ n: number }>("select count(*)::int as n from conflicto where fuente like 'estudio:%'");
+    expect(todos.rows[0].n).toBe(12);
+    const publicos = await como(db, "anon", () => db.query<{ n: number }>("select count(*)::int as n from v_conflictos_publicos"));
+    expect(publicos.rows[0].n).toBe(10);
+    const sensibles = await como(db, "anon", () => db.query<{ categoria: string }>("select categoria from v_conflictos_por_zona where sensible order by categoria"));
+    expect(sensibles.rows.map((x) => x.categoria)).toEqual(["ANI", "VUL"]);
+  });
+
+  test("las citas se migran sin sexo ni edad", async () => {
+    const r = await db.query<{ n: number; con_atribucion: number }>(
+      "select count(*)::int as n, count(*) filter (where texto ~* '\\((hombre|mujer)')::int as con_atribucion from reporte where conflicto_id is not null",
+    );
+    expect(r.rows[0].n).toBeGreaterThan(0);
+    expect(r.rows[0].con_atribucion).toBe(0);
+  });
+
+  test("zonas sin equivalencia en la zonificación nueva: 3 respuestas sin zona (pendiente de Adrián)", async () => {
+    const r = await db.query<{ n: number }>("select count(*)::int as n from respuesta where campana_id = $1 and unidad_codigo is null", [CAMPANA]);
+    expect(r.rows[0].n).toBe(3);
+  });
+});
