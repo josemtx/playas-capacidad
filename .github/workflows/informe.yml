@@ -1,0 +1,53 @@
+# Informe mensual (B-18): el día 1 de cada mes, el del mes anterior, desde los agregados públicos
+# versionados. Se valida con veraPDF (PDF/UA-1) y se guarda como artefacto (no en git).
+# Sin permisos de escritura y con Chrome en su sandbox (sin --no-sandbox).
+name: Informe mensual
+on:
+  schedule:
+    - cron: "0 6 1 * *"
+  workflow_dispatch:
+    inputs:
+      playa:
+        description: Playa (su id en config/playas)
+        default: confital
+        required: true
+      mes:
+        description: Mes (AAAA-MM); vacío = el mes anterior
+        required: false
+permissions:
+  contents: read
+jobs:
+  informe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      # Ubuntu 24.04 restringe los espacios de nombres de usuario que necesita el sandbox de Chrome.
+      - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - name: Generar el informe
+        env:
+          PLAYA: ${{ inputs.playa || 'confital' }}
+          MES: ${{ inputs.mes }}
+        run: node scripts/informe.ts "$PLAYA" "${MES:-$(date -u -d 'last month' +%Y-%m)}"
+      - name: Validar con veraPDF (PDF/UA-1)
+        if: hashFiles('informes/*.pdf') != ''
+        # Informativo hasta revisar el primer resultado en la CI; después, bloqueante.
+        continue-on-error: true
+        run: |
+          mvn -q -f herramientas/verapdf/pom.xml dependency:copy-dependencies -DoutputDirectory="$RUNNER_TEMP/verapdf"
+          java -cp "$RUNNER_TEMP/verapdf/*" org.verapdf.apps.GreenfieldCliWrapper --flavour ua1 --format text informes/*.pdf | tee informes/verapdf.txt
+          ! grep -q "^FAIL" informes/verapdf.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: hashFiles('informes/*.pdf') != ''
+        with:
+          name: informe
+          path: informes/
+          retention-days: 90

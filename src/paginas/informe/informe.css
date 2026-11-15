@@ -1,0 +1,161 @@
+/* Informe mensual: A4, colores planos, una sección por página.
+   Inter estática (no la variable): Chrome incrusta la variable como fuentes Type 3, que dan
+   problemas en PDF/UA; la estática va como TrueType. */
+@import "@fontsource/inter/400.css";
+@import "@fontsource/inter/600.css";
+@import "@fontsource/inter/700.css";
+@import "@fontsource/inter/800.css";
+
+.informe-pagina {
+  --fuente: "Inter", system-ui, sans-serif;
+}
+@page {
+  size: A4;
+  margin: 16mm 15mm 18mm;
+}
+.informe-pagina {
+  background: #fff;
+}
+#informe {
+  max-width: 180mm;
+  margin: 0 auto;
+  padding: 24px;
+  color: var(--tinta);
+  font-size: 11pt;
+  line-height: 1.5;
+}
+@media print {
+  #informe {
+    padding: 0;
+  }
+}
+#informe h2 {
+  font-size: 18pt;
+  letter-spacing: -0.02em;
+  margin: 0 0 4mm;
+}
+#informe h3 {
+  font-size: 12pt;
+  margin: 6mm 0 2mm;
+}
+.informe-portada {
+  min-height: 255mm;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8mm;
+  break-after: page;
+}
+.informe-portada__logo {
+  display: block;
+  margin-bottom: 10mm;
+}
+.informe-portada__titulo {
+  font-size: 34pt;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  margin: 2mm 0 3mm;
+}
+.informe-portada__titulo span {
+  display: block;
+  color: var(--azul);
+}
+.informe-portada__lugar {
+  color: var(--gris);
+  margin: 0;
+}
+.informe-datos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4mm 8mm;
+  margin: 0;
+}
+.informe-datos dt {
+  font-size: 9pt;
+  color: var(--gris);
+}
+.informe-datos dd {
+  margin: 0;
+  font-weight: 600;
+}
+/* Con Inter y cifras tabulares (las monoespaciadas del sistema también acabarían como Type 3) */
+.informe-huella {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  font-size: 9pt;
+  word-break: break-all;
+}
+.informe-aviso {
+  border-left: 4px solid var(--naranja);
+  background: #fff7ed;
+  padding: 3mm 4mm;
+  margin: 0;
+}
+.informe-creditos {
+  font-size: 9.5pt;
+  color: var(--gris);
+  border-top: 1px solid var(--linea);
+  padding-top: 4mm;
+}
+.informe-creditos p {
+  margin: 0 0 1mm;
+}
+.informe-seccion {
+  margin-bottom: 10mm;
+}
+.informe-seccion--graficos,
+.informe-seccion:last-child {
+  break-before: page;
+}
+.informe-indicadores {
+  padding-left: 5mm;
+}
+.informe-indicadores li {
+  margin-bottom: 2mm;
+}
+.informe-indicadores b {
+  font-size: 13pt;
+}
+.informe-indicadores span {
+  color: var(--gris);
+  font-size: 9.5pt;
+}
+.informe-tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 9.5pt;
+}
+.informe-tabla caption {
+  text-align: left;
+  font-weight: 600;
+  margin-bottom: 2mm;
+}
+.informe-tabla th,
+.informe-tabla td {
+  border-bottom: 1px solid var(--linea);
+  padding: 1.5mm 2mm;
+  text-align: left;
+  vertical-align: top;
+}
+.informe-tabla td {
+  font-variant-numeric: tabular-nums;
+}
+.informe-grafico {
+  break-inside: avoid;
+  margin: 0 0 8mm;
+}
+.informe-grafico h3 {
+  margin: 0;
+}
+.informe-grafico > p {
+  margin: 0 0 2mm;
+  color: var(--gris);
+  font-size: 9.5pt;
+}
+.informe-grafico svg {
+  max-width: 100%;
+  height: auto;
+}
+.informe-seccion .informe-aviso {
+  margin: 0 0 4mm;
+}

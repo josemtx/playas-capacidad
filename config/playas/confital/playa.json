@@ -61,5 +61,19 @@
         "17:30–18:30"
       ]
     }
+  },
+  "informe": {
+    "autoria": "GeoLab Confital",
+    "logo": "img/logo-128.webp",
+    "participantes": [
+      "Adrián Cabrera Sánchez",
+      "José Mataix Pérez",
+      "Eric Joel Castaño Santana"
+    ],
+    "instituciones": [
+      "Universidad de Las Palmas de Gran Canaria",
+      "Unidad Técnica de Ciudad de Mar",
+      "Ayuntamiento de Las Palmas de Gran Canaria"
+    ]
   }
 }

@@ -25,6 +25,7 @@ npm run dev                # desarrollo
 npm run build              # tipos + build
 npm run e2e                # Playwright + axe sobre el build (escritorio y móvil; usa el Chrome instalado)
 npm run lighthouse         # Lighthouse en móvil con umbrales: rendimiento ≥ 90, accesibilidad ≥ 95
+npm run informe confital 2026-03   # informe mensual en PDF (tras npm run build) → informes/ (fuera de git)
 ```
 
 ## Base de datos
@@ -44,6 +45,10 @@ npm run datos:exportar                                         # agregados públ
 - El personal técnico (rol `authenticated`) ve lo de su municipio (`usuario_rol`).
 - La web no consulta la base: incluye al compilar los agregados de `datos/agregados/`, exportados como el público (ADR-008). Si cambian las vistas o los datos, hay que volver a exportar (un test lo comprueba cuando están los datos del piloto).
 
+## Informe mensual
+
+`informe/?playa=<id>&mes=AAAA-MM` es el informe del mes en HTML; `npm run informe` lo imprime con Chrome (con sandbox) como PDF etiquetado y le añade los metadatos de PDF/UA (título visible, autor, idioma y `pdfuaid:part` en el XMP). Lleva el periodo, el n, el margen de error, la versión del cuestionario, la huella SHA-256 de los datos, los cambios frente al mes anterior con su intervalo (Newcombe), avisos si hay menos de 30 respuestas o si cambia mucho el reparto presencial / en línea, y un anexo metodológico. El workflow `informe.yml` lo genera el día 1 de cada mes, lo valida con veraPDF y lo guarda como artefacto.
+
 ## Estructura
 
 | Ruta | Qué hay |
@@ -60,6 +65,7 @@ npm run datos:exportar                                         # agregados públ
 | `supabase/migrations/` | Esquema, seguridad (RLS) y vistas públicas, en SQL estándar |
 | `tests/` | Tests de Vitest |
 | `e2e/` | Pruebas en el navegador (Playwright + axe) |
+| `herramientas/verapdf/` | Validador de PDF/UA para la CI (se descarga con Maven) |
 | `docs/` | Decisiones de arquitectura y guías |
 
 ## Dar de alta una playa (parte de software)

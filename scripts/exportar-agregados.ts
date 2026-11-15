@@ -24,15 +24,19 @@ const anadir = (destino: Record<string, Recuento>, clave: string, opcion: string
 
 export async function exportar(db: PGlite, campana: string): Promise<Agregados> {
   return como(db, "anon", async () => {
-    const c = (await db.query<{ id: string; playa_id: string; nombre: string; inicio: string; fin: string | null }>(
-      "select id, playa_id, nombre, inicio::text, fin::text from campana where id = $1", [campana])).rows[0];
+    const c = (await db.query<{ id: string; playa_id: string; nombre: string; inicio: string; fin: string | null; version_id: string }>(
+      "select id, playa_id, nombre, inicio::text, fin::text, version_id from campana where id = $1", [campana])).rows[0];
     if (!c) throw new Error(`No existe la campaña ${campana}`);
-    const ag: Agregados = { playa: c.playa_id, campana: { id: c.id, nombre: c.nombre, inicio: c.inicio, fin: c.fin }, total: {}, zonas: {}, cruces: {} };
+    const ag: Agregados = { playa: c.playa_id, campana: { id: c.id, nombre: c.nombre, inicio: c.inicio, fin: c.fin, cuestionario: c.version_id }, total: {}, meses: {}, zonas: {}, cruces: {} };
 
     const filas = await db.query<{ unidad_codigo: string | null; pregunta: string; opcion: string; n_opcion: number; n_total: number }>(
       "select unidad_codigo, pregunta, opcion, n_opcion, n_total from v_indicador where campana_id = $1 and mes is null order by unidad_codigo nulls first, pregunta, opcion", [campana]);
     for (const f of filas.rows)
       anadir(f.unidad_codigo === null ? ag.total : (ag.zonas[f.unidad_codigo] ??= {}), f.pregunta, f.opcion, f.n_opcion, f.n_total);
+    // Cada mes, en toda la playa (para el informe mensual).
+    const meses = await db.query<{ mes: string; pregunta: string; opcion: string; n_opcion: number; n_total: number }>(
+      "select to_char(mes, 'YYYY-MM') as mes, pregunta, opcion, n_opcion, n_total from v_indicador where campana_id = $1 and mes is not null and unidad_codigo is null order by mes, pregunta, opcion", [campana]);
+    for (const f of meses.rows) anadir((ag.meses[f.mes] ??= {}), f.pregunta, f.opcion, f.n_opcion, f.n_total);
 
     const zonas = (await db.query<{ codigo: string }>("select codigo from unidad where playa_id = $1 order by codigo", [c.playa_id])).rows.map((z) => z.codigo);
     for (const cruce of [...CRUCES, ...zonas.flatMap((zona) => CRUCES_POR_ZONA.map((x) => ({ ...x, zona })))]) {

@@ -5,6 +5,6 @@ import { defineConfig } from "vitest/config";
 export default defineConfig({
   base: "./",
   // MapLibre (~1 MB) va en su propio trozo y solo se descarga al acercarse a un mapa.
-  build: { chunkSizeWarningLimit: 1200, rolldownOptions: { input: { inicio: "index.html", confital: "confital/index.html", "confital-datos": "confital/datos/index.html" } } },
+  build: { chunkSizeWarningLimit: 1200, rolldownOptions: { input: { inicio: "index.html", confital: "confital/index.html", "confital-datos": "confital/datos/index.html", informe: "informe/index.html" } } },
   test: { environment: "node", include: ["tests/**/*.test.ts"] },
 });

@@ -4,8 +4,9 @@ export type Recuento = { n: number; op: Record<string, number> };
 
 export type Agregados = {
   playa: string;
-  campana: { id: string; nombre: string; inicio: string; fin: string | null };
+  campana: { id: string; nombre: string; inicio: string; fin: string | null; cuestionario: string };
   total: Record<string, Recuento>; // pregunta → recuento en toda la playa
+  meses: Record<string, Record<string, Recuento>>; // «2026-01» → pregunta → recuento (toda la playa)
   zonas: Record<string, Record<string, Recuento>>; // zona → pregunta → recuento
   cruces: Record<string, Record<string, Recuento>>; // cruce → opción de la 1.ª pregunta → recuento de la 2.ª
 };

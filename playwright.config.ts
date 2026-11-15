@@ -6,6 +6,8 @@ export default defineConfig({
   testDir: "e2e",
   timeout: 180_000,
   retries: process.env.CI ? 1 : 0,
+  // Dos a la vez: los mapas se dibujan por CPU (sin tarjeta gráfica) y más en paralelo los ralentiza.
+  workers: 2,
   reporter: process.env.CI ? "github" : "list",
   use: {
     baseURL: "http://localhost:4173",

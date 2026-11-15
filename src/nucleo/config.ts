@@ -15,6 +15,8 @@ export type Playa = {
   estudio?: { descripcion: string; cierreEncuesta?: string; articulo?: string };
   zonasCompuestas?: { id: string; nombre: string; usos: string[] }[];
   encuadreSin?: string[]; // unidades que se salen del encuadre de los mapas pequeños (p. ej. una pista muy larga)
+  // Portada del informe mensual: quién lo firma (también, autor del PDF), logo (ruta en la web) y créditos
+  informe?: { autoria: string; logo?: string; participantes?: string[]; instituciones?: string[] };
   conteos?: { periodos: string[]; franjas: string; picos: Record<string, string[]> };
 };
 

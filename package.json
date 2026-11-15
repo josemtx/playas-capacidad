@@ -17,7 +17,8 @@
     "estudio:sql": "node scripts/migracion/estudio-tfm.ts",
     "datos:exportar": "node scripts/exportar-agregados.ts",
     "e2e": "playwright test",
-    "lighthouse": "lhci autorun"
+    "lighthouse": "lhci autorun",
+    "informe": "node scripts/informe.ts"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.0",
@@ -31,11 +32,13 @@
     "@types/d3-shape": "^3.2.0",
     "@types/node": "^24.19.2",
     "happy-dom": "^21.0.4",
+    "pdf-lib": "^1.17.1",
     "typescript": "^7.0.2",
     "vite": "^8.3.8",
     "vitest": "^5.1.0"
   },
   "dependencies": {
+    "@fontsource/inter": "^5.3.0",
     "d3-hierarchy": "^3.1.3",
     "d3-scale": "^4.0.3",
     "d3-shape": "^3.2.1",
