@@ -3,7 +3,7 @@
 import type { PGlite } from "@electric-sql/pglite";
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
-import { campanaLista } from "../scripts/campana.ts";
+import { campanaLista } from "../scripts/playas.ts";
 import { leerPlaya } from "../scripts/playas.ts";
 import { insertar, sqlCampana, sqlPlaya } from "../scripts/sql.ts";
 import { como, crearBase } from "../scripts/base.ts";

@@ -1,7 +1,7 @@
 // Formulario de encuesta (B-13), sin navegador: qué se pregunta a quién, qué sale del reloj, qué se
 // envía, y la configuración de la que sale (cuestionario, campañas, lugares y plano de zonas).
 import { describe, expect, test } from "vitest";
-import { campanaLista } from "../scripts/campana.ts";
+import { campanaLista } from "../scripts/playas.ts";
 import { svgZonas } from "../scripts/mapa-zonas.ts";
 import { datosEncuesta, paginas } from "../scripts/paginas.ts";
 import { idsCampanas, idsCuestionarios, idsPlayas, leerCampana, leerCuestionario, leerLugares, leerPlaya } from "../scripts/playas.ts";

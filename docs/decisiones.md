@@ -106,3 +106,14 @@ Resumen de las decisiones de la auditoría de noviembre de 2026. Las tres primer
 - La dirección de la base y su clave pública llegan al compilar desde `SUPABASE_URL` y `SUPABASE_CLAVE_PUBLICA` (`plataforma/.env` o los secretos de la CI). Sin ellas, el formulario avisa de que no puede enviar.
 - Las pruebas en el navegador nunca llegan a la base: todo lo externo se corta y la llamada a `responder()` se intercepta.
 - Los registros de acceso de Supabase guardan la IP de cada petición durante un tiempo corto, como cualquier servidor. La base no la guarda. El texto legal debe decirlo (pendiente de B-04); el formulario no afirma que no se trate la IP.
+
+## ADR-014 · Campañas en la configuración y carteles con QR en PDF (#5, 16/11/2026)
+
+**Decisión.** Una campaña es un archivo de la playa (`config/playas/<id>/campanas/<campaña>.json`: fechas, cuestionario, tope diario y canales). De él salen el SQL que la crea en la base (`npm run campana:sql`), lo que el formulario sabe sin conexión (si está abierta y la zona de cada cartel) y los carteles (`npm run campana:carteles`). Aprobado por Jose (decisiones 10 a 12 del 16/11/2026).
+
+**Detalles.**
+- **Canales:** un cartel por zona, uno para quien encuesta y uno para el enlace web (`npm run campana:nueva` los crea). Código: `<prefijo de la playa>-<zona>-<número>-v<versión>`, p. ej. `CF-D-01-v1`; único entre todas las playas (lo comprueba `playa:validar`). Si un cartel se cambia de sitio o de diseño, sube la versión y el antiguo sigue valiendo.
+- **Carteles:** un A4 por zona, impreso con Chrome (con su sandbox) como PDF etiquetado, igual que el informe. Llevan el QR, el nombre de la zona, la frase en español y en inglés y «No pedimos nombre ni correo». Salen con la marca «BORRADOR · no colocar» salvo que se pida la versión definitiva. Si un cartel no cabe en su página, el comando falla en lugar de imprimir algo roto.
+- **QR:** la dirección lleva solo el código del cartel (`…/encuesta/?canal=CF-D-01-v1`): cuanto más corta, menos denso el QR y mejor se lee; la zona la sabe el formulario por el cartel. Nivel de corrección Q (se lee con una cuarta parte dañada) y margen blanco de 4 módulos.
+- **Librerías** (versión fija, sin dependencias, solo para el script y los tests; ninguna va a la web): `qrcode-generator` 2.0.4 dibuja el QR y `jsqr` 1.4.0 comprueba en los tests que se lee, también con una mancha en el centro. *Descartado:* programar el QR a mano (más riesgo de que no se lea) y un servicio web de QR (la dirección saldría fuera).
+- La dirección de la web publicada se pasa al generar los carteles: todavía no hay dominio.

@@ -1,10 +1,10 @@
 // Lectura de la configuración de las playas y de los cuestionarios desde disco (Node). La web la importa con Vite.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import type { Campana } from "../src/nucleo/campana.ts";
+import { validarCampana, type Campana } from "../src/nucleo/campana.ts";
 import { slug, type ConfigPlaya, type Playa } from "../src/nucleo/config.ts";
 import type { Cuestionario } from "../src/nucleo/cuestionario.ts";
-import { lugaresDe } from "../src/nucleo/lugares.ts";
+import { lugaresDe, validarLugares } from "../src/nucleo/lugares.ts";
 
 export const RAIZ_PLAYAS = "config/playas";
 const RAIZ_CUESTIONARIOS = "config/cuestionarios";
@@ -30,3 +30,12 @@ export const leerLugares = (playa: Playa) => {
   const isla = `${slug(playa.isla)}.json`;
   return lugaresDe(playa, existsSync(join(RAIZ_LUGARES, isla)) ? json(RAIZ_LUGARES, isla) : undefined, json(RAIZ_LUGARES, "comun.json"));
 };
+
+// La campaña ya comprobada, con todo lo que hace falta para crearla.
+export function campanaLista(playa: string, id: string) {
+  const config = leerPlaya(playa), campana = leerCampana(playa, id);
+  const lugares = leerLugares(config.playa);
+  const errores = [...validarCampana(campana, config, idsCuestionarios()), ...validarLugares(lugares)];
+  if (errores.length) throw new Error(`La campaña ${id} tiene errores:\n${errores.join("\n")}`);
+  return { config, campana, cuestionario: leerCuestionario(campana.cuestionario), lugares };
+}

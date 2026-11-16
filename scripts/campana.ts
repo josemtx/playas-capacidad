@@ -6,21 +6,14 @@
 //   npm run campana:sql <playa> <campaña> <archivo.sql>
 //       Escribe el SQL que la crea o la pone al día en la base (se ejecuta en el editor SQL del
 //       proveedor: docs/nube.md). No contiene datos personales.
+//   npm run campana:carteles <playa> <campaña> <dirección de la web, https://…/> [definitivo]
+//       Carteles con QR en PDF, un A4 por zona, en carteles/ (scripts/carteles.ts). Llevan la marca
+//       «BORRADOR» salvo que se añada la palabra «definitivo».
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { canalesPorDefecto, validarCampana, type Campana } from "../src/nucleo/campana.ts";
-import { validarLugares } from "../src/nucleo/lugares.ts";
-import { idsCuestionarios, leerCampana, leerCuestionario, leerLugares, leerPlaya, RAIZ_PLAYAS } from "./playas.ts";
+import { campanaLista, idsCuestionarios, leerPlaya, RAIZ_PLAYAS } from "./playas.ts";
 import { sqlCampana } from "./sql.ts";
-
-// La campaña ya comprobada, con todo lo que hace falta para crearla.
-export function campanaLista(playa: string, id: string) {
-  const config = leerPlaya(playa), campana = leerCampana(playa, id);
-  const lugares = leerLugares(config.playa);
-  const errores = [...validarCampana(campana, config, idsCuestionarios()), ...validarLugares(lugares)];
-  if (errores.length) throw new Error(`La campaña ${id} tiene errores:\n${errores.join("\n")}`);
-  return { config, campana, cuestionario: leerCuestionario(campana.cuestionario), lugares };
-}
 
 if (import.meta.main) {
   const [orden, playa, id, ...resto] = process.argv.slice(2);
@@ -38,8 +31,12 @@ if (import.meta.main) {
     const { config, campana, cuestionario, lugares } = campanaLista(playa, id);
     writeFileSync(resto[0], sqlCampana(config, campana, cuestionario, lugares));
     console.log(`${resto[0]}: campaña ${id} (${campana.canales.length} canales). Pégalo en el editor SQL y bórralo después.`);
+  } else if (orden === "carteles" && playa && id && resto[0]) {
+    const { generarCarteles } = await import("./carteles.ts"); // abre Chrome: solo se carga cuando hace falta
+    const r = await generarCarteles(playa, id, resto[0], resto[1] !== "definitivo");
+    console.log(`${r.archivo}: ${r.carteles.length} carteles${resto[1] === "definitivo" ? "" : " (con la marca BORRADOR)"}`);
   } else {
-    console.error("Uso: npm run campana:nueva <playa> <campaña> <inicio AAAA-MM-DD> [nombre]\n     npm run campana:sql <playa> <campaña> <archivo.sql>");
+    console.error("Uso: npm run campana:nueva <playa> <campaña> <inicio AAAA-MM-DD> [nombre]\n     npm run campana:sql <playa> <campaña> <archivo.sql>\n     npm run campana:carteles <playa> <campaña> <https://web/> [definitivo]");
     process.exitCode = 1;
   }
 }

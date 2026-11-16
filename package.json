@@ -16,6 +16,7 @@
     "playa:sql": "node scripts/cargar-playa.ts",
     "campana:nueva": "node scripts/campana.ts nueva",
     "campana:sql": "node scripts/campana.ts sql",
+    "campana:carteles": "node scripts/campana.ts carteles",
     "estudio:sql": "node scripts/migracion/estudio-tfm.ts",
     "datos:exportar": "node scripts/exportar-agregados.ts",
     "datos:nube": "node --env-file-if-exists=.env scripts/exportar-agregados.ts --nube",
@@ -35,7 +36,9 @@
     "@types/d3-shape": "^3.2.0",
     "@types/node": "^24.19.2",
     "happy-dom": "^21.0.4",
+    "jsqr": "1.4.0",
     "pdf-lib": "^1.17.1",
+    "qrcode-generator": "2.0.4",
     "typescript": "^7.0.2",
     "vite": "^8.3.8",
     "vitest": "^5.1.0"
