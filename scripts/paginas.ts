@@ -2,15 +2,19 @@
 // desde la configuración de cada playa (config/playas/<id>/) y las plantillas comunes de
 // src/paginas/, en playas/<id>/ (fuera de git). Añadir una playa = crear su carpeta de
 // configuración: no se toca src/ ni vite.config.ts.
-//   playas/<id>/index.html         su historia (si tiene historia.html) o, si no, su ficha
-//   playas/<id>/datos/index.html   su panel de datos
+//   playas/<id>/index.html            su historia (si tiene historia.html) o, si no, su ficha
+//   playas/<id>/datos/index.html      su panel de datos
+//   playas/<id>/encuesta/index.html   su formulario de encuesta, si tiene una campaña (campanas/)
 // La ficha (src/paginas/ficha/) solo lleva las secciones de las que la playa tiene datos públicos.
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import type { Agregados, DatosPlaya } from "../src/datos/agregados.ts";
 import type { Historia } from "../src/datos/historia.ts";
 import { enFrase, type Playa } from "../src/nucleo/config.ts";
-import { idsPlayas, RAIZ_PLAYAS } from "./playas.ts";
+import type { DatosEncuesta } from "../src/nucleo/encuesta.ts";
+import { isoDe } from "../src/nucleo/lugares.ts";
+import { svgZonas } from "./mapa-zonas.ts";
+import { idsCampanas, idsPlayas, leerCampana, leerCuestionario, leerLugares, leerPlaya, RAIZ_PLAYAS } from "./playas.ts";
 
 export const SALIDA = "playas";
 const leer = (ruta: string) => readFileSync(ruta, "utf-8");
@@ -43,12 +47,38 @@ export function seccionesFicha(id: string, playa: Playa) {
   return { conteos: !!(playa.conteos && playa.zonasCompuestas?.length && publicos?.conteos.length), percepcion: encuesta, conflictos: !!publicos?.conflictos.length };
 }
 
+// La API a la que el formulario envía las respuestas: dirección y clave pública (la que puede ver
+// cualquiera). Llegan de las variables de entorno al compilar (vite.config.ts).
+export type Api = { url: string; clave: string };
+
+// La campaña que anuncia el formulario de una playa: la más reciente que no esté cerrada a mano.
+// Si ha terminado o aún no ha empezado, el formulario lo dice (lo comprueba al abrirse).
+const campanaVigente = (id: string) =>
+  idsCampanas(id).map((c) => leerCampana(id, c)).filter((c) => c.activa !== false).sort((a, b) => b.inicio.localeCompare(a.inicio))[0];
+
+// Los datos del formulario, dentro de la propia página: se escapa «<» para que nada cierre el bloque.
+export function datosEncuesta(id: string, api?: Api): DatosEncuesta | undefined {
+  const campana = campanaVigente(id);
+  if (!campana) return undefined;
+  const { playa, capacidad } = leerPlaya(id);
+  const { id: version, preguntas, formulario } = leerCuestionario(campana.cuestionario);
+  return {
+    playa: { id, nombre: playa.nombre, municipio: playa.municipio, isla: playa.isla, modulos: playa.modulos, idiomas: playa.idiomas },
+    unidades: capacidad.unidades.map(({ codigo, nombre, color }) => ({ codigo, nombre, color })),
+    campana,
+    cuestionario: { id: version, preguntas, formulario },
+    lugares: leerLugares(playa),
+    iso: isoDe(JSON.parse(leer("config/lugares/comun.json"))),
+    api: api?.url && api.clave ? { url: api.url.replace(/\/$/, ""), clave: api.clave } : null,
+  };
+}
+
 // Enlaces del menú, con la sangría de las plantillas.
 const menu = (enlaces: { texto: string; href: string; actual?: boolean }[]) =>
   enlaces.map((e) => `        <a href="${esc(e.href)}"${e.actual ? ' aria-current="page"' : ""}>${esc(e.texto)}</a>`).join("\n");
 
 // Ruta de cada página generada → su HTML.
-export function paginas(): Record<string, string> {
+export function paginas(api?: Api): Record<string, string> {
   const plantilla = (ruta: string) => leer(join("src/paginas", ruta));
   const salida: Record<string, string> = {};
   for (const id of idsPlayas()) {
@@ -89,6 +119,15 @@ export function paginas(): Record<string, string> {
           pie: pie(raiz, true),
         });
 
+    // Su formulario de encuesta (playas/<id>/encuesta/), si tiene una campaña. No se enlaza desde las
+    // demás páginas mientras el texto legal esté pendiente de validar.
+    const encuesta = datosEncuesta(id, api);
+    if (encuesta)
+      salida[`${SALIDA}/${id}/encuesta/index.html`] = rellenar(plantilla("encuesta/pagina.html"), { ...datos, raiz: "../../../", api: encuesta.api ? new URL(encuesta.api.url).origin : "" }, {
+        datos: JSON.stringify(encuesta).replace(/</g, "\\u003c"),
+        plano: svgZonas(leerPlaya(id)),
+      });
+
     // Su panel de datos (playas/<id>/datos/).
     salida[`${SALIDA}/${id}/datos/index.html`] = rellenar(plantilla("panel/pagina.html"), { ...datos, raiz: "../../../" }, {
       menu: menu([...anclas.map((a) => ({ texto: a.texto, href: `../#${a.ancla}` })), { texto: "Panel de datos", href: "./", actual: true }]),
@@ -100,9 +139,9 @@ export function paginas(): Record<string, string> {
 
 // Escribe las páginas (solo las que cambian) y devuelve las entradas de Vite:
 // { confital: "playas/confital/index.html", "confital-datos": "playas/confital/datos/index.html", … }.
-export function escribirPaginas() {
+export function escribirPaginas(api?: Api) {
   const entradas: Record<string, string> = {};
-  for (const [ruta, html] of Object.entries(paginas())) {
+  for (const [ruta, html] of Object.entries(paginas(api))) {
     mkdirSync(dirname(ruta), { recursive: true });
     if (!existsSync(ruta) || leer(ruta) !== html) writeFileSync(ruta, html);
     entradas[ruta.slice(SALIDA.length + 1, -"/index.html".length).replace("/", "-")] = ruta;

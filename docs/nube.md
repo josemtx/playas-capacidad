@@ -82,7 +82,33 @@ Todavía no hay campañas.
 
 Solo escribe las campañas y playas que tienen datos en la nube: los agregados del estudio del TFM, que siguen en la base local hasta validar el texto legal (B-04), no se tocan.
 
+## 7. Poner al día la base cuando hay migraciones nuevas
+
+```
+npx supabase@2.122.0 db push
+```
+
+Enseña solo las que faltan (por ejemplo, `20261116000008_responder.sql`) y pregunta antes de aplicarlas.
+
+## 8. Desactivar el registro de cuentas
+
+Nadie necesita cuenta todavía (el panel de administración, B-21, no existe). En el panel de Supabase: *Authentication → Sign In / Providers* → desactivar *Allow new users to sign up* → *Save*. Aunque estuviera activo, una cuenta nueva no es de ningún municipio y no ve nada (hay un test), pero así no se acumulan cuentas.
+
+## 9. Crear o cambiar una campaña de encuesta
+
+La campaña se define en `config/playas/<id>/campanas/<campaña>.json` (fechas, cuestionario y canales; `npm run campana:nueva` crea una con un cartel por zona). Para llevarla a la base:
+
+```
+npm run campana:sql confital confital-2026 campana-confital.sql
+```
+
+Como en el paso 5: abrir el archivo, copiarlo entero, pegarlo en *SQL Editor → New query* y *Run*. Después, borrarlo. Se puede repetir tras cambiar la configuración (cerrarla con `"activa": false`, ponerle fecha de fin, añadir un cartel…): actualiza lo que ya existe.
+
+Desde ese momento, el formulario de la playa (`/playas/<id>/encuesta/`) puede enviar respuestas, y solo dentro de las fechas de la campaña. **No abrir una campaña al público hasta que el texto legal esté validado (B-04).**
+
 ## Avisos
+
+- **Registros de acceso:** como cualquier servidor, Supabase anota durante un tiempo corto la dirección IP de cada petición en sus registros (no en la base de datos). El texto legal tiene que decirlo.
 
 - **Plan gratuito:** Supabase pausa el proyecto tras una semana sin actividad (avisa antes por correo). Se reactiva desde el panel sin perder nada. Con el formulario en marcha, las respuestas lo mantienen activo.
 - **Security Advisor** del panel: avisa de que las vistas usan los permisos de su dueño (*Security Definer View*). Es a propósito: así aplican las reglas de publicación sin dar acceso a las tablas (ADR-004).

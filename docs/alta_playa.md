@@ -15,4 +15,11 @@
    - **`public/img/<id>/portada.webp`:** la imagen fija de la portada en el móvil;
    - **`geo/`:** capas de procedencia (barrios, municipios, zona destacada y líneas de flujo), cada rasgo **solo con `nombre`** y su geometría: nunca recuentos;
    - **`propuesta.json`** e **`img/`:** si hay una propuesta de actuación con su ruta y sus carteles.
-9. `npm run datos:exportar` cuando haya datos en la base.
+9. **Encuesta** (ver también `docs/nube.md`):
+   - en `playa.json`, un `prefijo` de 2 a 4 letras para los códigos de sus carteles (p. ej. `"CF"`) y los `modulos` que añaden preguntas (`bano_no_recomendado`, `acceso_rodado_cerrado`);
+   - si su isla aún no tiene lista de lugares, crear `config/lugares/<isla>.json` con sus municipios y los barrios del municipio de la playa (lo que no esté en la lista se elige como «Otro»);
+   - `npm run campana:nueva <id> <campaña> <inicio AAAA-MM-DD>` crea `campanas/<campaña>.json` con un cartel por zona, un canal para quien encuesta y otro para el enlace web; se revisa a mano;
+   - `npm run campana:sql <id> <campaña> campana.sql` escribe el SQL que la crea en la base (se pega en el editor SQL);
+   - `npm run campana:carteles <id> <campaña> https://<web>/` genera los carteles con QR en PDF;
+   - `npm run build` crea `playas/<id>/encuesta/`.
+10. `npm run datos:nube` (o `npm run datos:exportar`, con la base local) cuando haya respuestas.

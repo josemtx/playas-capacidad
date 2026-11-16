@@ -4,6 +4,19 @@ import type { Campana, Canal } from "./campana.ts";
 import type { Cuestionario, Modo, Paso, Pregunta } from "./cuestionario.ts";
 import { OTRO } from "./lugares.ts";
 
+// Todo lo que el formulario de una playa necesita, ya preparado al generar su página
+// (scripts/paginas.ts): así carga de una vez y sigue funcionando sin conexión.
+export type DatosEncuesta = {
+  playa: { id: string; nombre: string; municipio: string; isla: string; modulos: string[]; idiomas: string[] };
+  unidades: { codigo: string; nombre: string; color: string }[];
+  campana: Campana;
+  cuestionario: Pick<Cuestionario, "id" | "preguntas" | "formulario">;
+  lugares: Record<string, string[]>; // por respuesta de la pregunta de la que depende el lugar
+  iso: Record<string, string>; // país → código ISO, para mostrarlo en el idioma del formulario
+  // Dónde se envían las respuestas: la API de la base y su clave pública. Sin configurar (pruebas), null.
+  api: { url: string; clave: string } | null;
+};
+
 // en_playa: llega por el QR de un cartel o lo rellena quien encuesta (habla de la visita de ahora);
 // fuera: llega por un enlace y habla de su visita habitual.
 export type Situacion = "en_playa" | "fuera";
@@ -29,6 +42,27 @@ export function pasosDe(c: Cuestionario, modo: Modo, modulos: string[], situacio
   return (c.formulario?.pasos ?? [])
     .map((paso) => ({ paso, preguntas: paso.preguntas.map((id) => porId.get(id)!).filter((p) => aplica(p, modo, modulos) && !(p.reloj && situacion === "en_playa")) }))
     .filter((x) => x.preguntas.length);
+}
+
+// Pantallas del formulario: una pregunta cada vez (en el móvil se responde con un toque, sin
+// desplazarse), salvo las que van juntas: un lugar con la pregunta de la que depende, y las seguidas
+// que son opcionales o un número (la valoración de cada servicio, lo que apunta quien encuesta).
+export type Pantalla = { paso: Paso; primera: boolean; preguntas: Pregunta[] };
+export function pantallasDe(pasos: ReturnType<typeof pasosDe>): Pantalla[] {
+  const juntas = (p: Pregunta) => !p.obligatoria || p.tipo === "numero";
+  const salida: Pantalla[] = [];
+  for (const { paso, preguntas } of pasos) {
+    let primera = true;
+    for (const p of preguntas) {
+      const anterior = salida.at(-1);
+      if (anterior?.paso === paso && ((p.tipo === "lugar" && anterior.preguntas.some((x) => x.id === p.segun)) || (juntas(p) && anterior.preguntas.every(juntas)))) anterior.preguntas.push(p);
+      else {
+        salida.push({ paso, primera, preguntas: [p] });
+        primera = false;
+      }
+    }
+  }
+  return salida;
 }
 
 export type Valores = Record<string, string | undefined>; // lo elegido o escrito, por id de pregunta

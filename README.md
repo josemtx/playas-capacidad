@@ -48,6 +48,18 @@ npm run datos:nube                                             # lo mismo desde 
 - El personal técnico (rol `authenticated`) ve lo de su municipio (`usuario_rol`).
 - La web no consulta la base: incluye al compilar los agregados de `datos/agregados/`, exportados como el público (ADR-008). Si cambian las vistas o los datos, hay que volver a exportar (un test lo comprueba cuando están los datos del piloto).
 
+## Encuesta
+
+Cada playa con una campaña (`config/playas/<id>/campanas/`) tiene su formulario en `playas/<id>/encuesta/` (ADR-013): una pregunta por pantalla, en español y en inglés, que se completa tocando o con el teclado y funciona sin conexión (guarda la respuesta en el dispositivo y la envía al volver la red). Llega con `?canal=<código>`: el QR de un cartel marca su zona y toma la franja y el tipo de día del reloj; un enlace web pregunta los días y la hora habituales; el canal presencial añade lo que apunta quien encuesta.
+
+- Las preguntas, su orden y sus textos salen del cuestionario (`config/cuestionarios/`); las zonas, de la playa; los lugares de procedencia, de `config/lugares/`.
+- Envía a la función `responder()` de la base con la clave pública (ADR-012). La dirección y la clave se leen al compilar de `SUPABASE_URL` y `SUPABASE_CLAVE_PUBLICA` (`.env`).
+- **Borrador:** no se enlaza desde la web ni se indexa hasta que el texto legal esté validado (B-04).
+
+```bash
+npm run campana:carteles confital confital-2026 https://<web>/   # carteles con QR en PDF (un A4 por zona) → carteles/ (fuera de git)
+```
+
 ## Informe mensual
 
 `informe/?playa=<id>&mes=AAAA-MM` es el informe del mes en HTML; `npm run informe` lo imprime con Chrome (con sandbox) como PDF etiquetado y le añade los metadatos de PDF/UA (título visible, autor, idioma y `pdfuaid:part` en el XMP). Lleva el periodo, el n, el margen de error, la versión del cuestionario, la huella SHA-256 de los datos, los cambios frente al mes anterior con su intervalo (Newcombe), avisos si hay menos de 30 respuestas o si cambia mucho el reparto presencial / en línea, y un anexo metodológico. El workflow `informe.yml` lo genera el día 1 de cada mes, lo valida con veraPDF y lo guarda como artefacto.
@@ -58,7 +70,7 @@ npm run datos:nube                                             # lo mismo desde 
 |---|---|
 | `src/nucleo/` | Cálculos sin DOM: capacidad de carga, estadística y validación de la configuración y de los cuestionarios |
 | `src/graficos/` | Gráficos SVG (D3) que crean los nodos con la API del DOM |
-| `src/paginas/` | Páginas de la web (código y plantillas comunes): la historia o la ficha de cada playa, su panel de datos y el informe mensual |
+| `src/paginas/` | Páginas de la web (código y plantillas comunes): la historia o la ficha de cada playa, su panel de datos, su encuesta y el informe mensual |
 | `playas/` | **Generada, fuera de git:** las páginas de cada playa (`playas/<id>/` y `playas/<id>/datos/`), que `scripts/paginas.ts` crea al arrancar `npm run dev` o `npm run build` |
 | `src/web/` | Utilidades de las páginas: plantillas `html` que escapan los datos, scroll y mapas (MapLibre se carga bajo demanda) |
 | `src/datos/` | Forma de los agregados y carga de la configuración y los agregados en la web |
@@ -67,7 +79,7 @@ npm run datos:nube                                             # lo mismo desde 
 | `config/cuestionarios/` | Un cuestionario por versión (`estudio-tfm-2025`, `troncal-1.0`): preguntas con id estable, opciones con código estable (lo que se guarda en la base), textos en español e inglés, orden, colores, iconos e indicadores del informe. El panel y el informe leen el de la campaña |
 | `config/playas/<id>/` | `playa.json`, `capacidad.json`, `taxonomia.json` y `unidades.geojson` de cada playa; sus campañas de encuesta en `campanas/`; para su web, `historia.html` (el texto de su historia), `historia.json`, `geo/`, `propuesta.json` e `img/` |
 | `config/lugares/` | Listas cerradas para el lugar de procedencia: `comun.json` (islas, comunidades y países) y una por isla (municipios y barrios) |
-| `scripts/` | Utilidades de Node: páginas de cada playa, validar la configuración, SQL de alta de una playa y migración del estudio |
+| `scripts/` | Utilidades de Node: páginas de cada playa (con el plano de zonas de la encuesta), validar la configuración, SQL de alta de una playa y de una campaña, carteles con QR, exportación y migración del estudio |
 | `supabase/migrations/` | Esquema, seguridad (RLS) y vistas públicas, en SQL estándar |
 | `tests/` | Tests de Vitest |
 | `e2e/` | Pruebas en el navegador (Playwright + axe) |

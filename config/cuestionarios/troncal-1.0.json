@@ -391,7 +391,6 @@
       {
         "id": "servicios",
         "titulo": { "es": "Los servicios", "en": "Services" },
-        "intro": { "es": "Valora los que conozcas; el resto puedes dejarlo en blanco.", "en": "Rate the ones you know; you can leave the rest blank." },
         "preguntas": ["servicios.suficientes", "servicio.socorrismo", "servicio.limpieza", "servicio.accesibilidad", "servicio.iluminacion", "servicio.seguridad", "servicio.senalizacion"]
       },
       {

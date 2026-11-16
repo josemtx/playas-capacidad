@@ -188,6 +188,13 @@ describe("el público responde solo por responder()", () => {
     for (const tabla of ["respuesta", "reporte", "conflicto", "lugar_propuesto", "usuario_rol"]) expect((await como(db, { usuario: cualquiera }, () => db.query(`select * from ${tabla}`))).rows, tabla).toEqual([]);
   });
 
+  test("ninguna tabla guarda la hora exacta ni la dirección IP: solo fechas", async () => {
+    const r = await db.query<{ columna: string }>(
+      "select table_name || '.' || column_name as columna from information_schema.columns where table_schema in ('public', 'app') and (data_type ~ 'time|inet|cidr|macaddr' or column_name ~* '(^|_)(ip|hora|timestamp|created_at|user_agent)($|_)')",
+    );
+    expect(r.rows).toEqual([]);
+  });
+
   test("todavía no puede reportar conflictos: esa entrada se abre con el reporte ciudadano (B-17)", async () => {
     for (const rol of ["anon", { usuario: TECNICO_A }] as const)
       await expect(como(db, rol, () => db.exec(insertar("reporte", { playa_id: "ejemplo", categoria: "LIM", unidad_codigo: "A", texto: "Basura junto al paseo", dia: hace(0) })))).rejects.toThrow(/permission denied/);

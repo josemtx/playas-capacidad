@@ -4,13 +4,13 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { describe, expect, test } from "vitest";
 import { conBloques, paginas, rellenar, seccionesFicha } from "../scripts/paginas.ts";
-import { idsPlayas, leerPlaya } from "../scripts/playas.ts";
+import { idsCampanas, idsPlayas, leerPlaya } from "../scripts/playas.ts";
 
 const generadas = paginas();
 
 describe("páginas de cada playa", () => {
-  test("cada playa configurada tiene su página y su panel", () => {
-    expect(Object.keys(generadas).sort()).toEqual(idsPlayas().flatMap((id) => [`playas/${id}/datos/index.html`, `playas/${id}/index.html`]).sort());
+  test("cada playa configurada tiene su página y su panel; con una campaña, también su encuesta", () => {
+    expect(Object.keys(generadas).sort()).toEqual(idsPlayas().flatMap((id) => [`playas/${id}/datos/index.html`, `playas/${id}/index.html`, ...(idsCampanas(id).length ? [`playas/${id}/encuesta/index.html`] : [])]).sort());
   });
 
   test("ninguna página deja huecos de la plantilla sin rellenar", () => {

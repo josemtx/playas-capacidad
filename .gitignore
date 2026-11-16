@@ -1,5 +1,6 @@
 node_modules
 dist
+dist-demo
 .DS_Store
 *.local
 .env*
@@ -17,10 +18,15 @@ test-results/
 playwright-report/
 .lighthouseci/
 informes/
+carteles/
+
+# Datos de las campañas de prueba (npm run demo): nunca se versionan
+/datos/agregados/*-prueba.json
 
 # Lo que guarda la herramienta de Supabase al vincular el proyecto (docs/nube.md)
 supabase/.temp/
 /alta-*.sql
+/campana-*.sql
 
 # Páginas de cada playa: se generan al arrancar Vite desde config/playas/ (scripts/paginas.ts)
 /playas/

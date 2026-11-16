@@ -86,3 +86,23 @@ Resumen de las decisiones de la auditoría de noviembre de 2026. Las tres primer
 - La entrada pública de reportes de conflictos queda cerrada hasta que exista el reporte ciudadano (B-17): aceptaba texto libre, una geometría en cualquier sitio y la ruta de una foto.
 - El registro de cuentas de Supabase debe estar desactivado. Aunque no lo esté, una cuenta recién creada no es de ningún municipio y no ve nada (hay un test).
 - **Riesgo conocido, sin resolver (decisión pendiente):** restando al total los grupos publicados se puede deducir el reparto de un grupo oculto. En el estudio del Confital, el total menos las zonas C, D y F da las respuestas de las 7 personas de las zonas no publicadas, pregunta a pregunta. Afecta a lo ya publicado, no solo a la API. La solución habitual es ocultar también el grupo publicado más pequeño o juntarlo con los ocultos («otras zonas»); cambia lo que se ve en el panel.
+
+## ADR-013 · Formulario propio: una pregunta por pantalla, generado para cada playa (B-13, 16/11/2026)
+
+**Decisión.** Cada playa con una campaña tiene su formulario en `/playas/<id>/encuesta/`, generado como sus otras páginas (ADR-010) desde el cuestionario, la campaña, las zonas y los lugares. Sustituye a Google Forms (ADR-003). Aprobado por Jose (decisiones 6 a 10 del 16/11/2026; «que dé ganas de rellenarla»).
+
+**Cómo es.**
+- **Una pregunta por pantalla, que avanza sola al tocar la respuesta.** En el móvil y con una mano no hay que desplazarse. Con el teclado no avanza sola (las flechas cambian la respuesta): se pasa con «Siguiente». Van juntos el lugar con «¿Dónde vives?» y las valoraciones opcionales de los servicios. *Descartado:* seis pasos largos, como estaba al principio: demasiado desplazamiento.
+- **Orden:** la zona y cómo se siente, primero; el perfil (edad, sexo, estudios), al final. Lo fija `formulario.pasos` en el cuestionario, no el código.
+- **Dos situaciones, según el canal.** Con el QR de un cartel o en una encuesta presencial, la franja y el tipo de día salen del reloj del móvil (cortes en el cuestionario: `reloj`, `desde`, `dias`) y la zona del cartel viene marcada. Desde un enlace se preguntan los días y la hora habituales, como en el formulario de Google.
+- **Los datos van dentro de la página** (un bloque JSON que escribe el generador): carga de una vez, sin más peticiones, y sigue funcionando sin conexión. La zona se elige en una lista (el control de verdad) y en un plano esquemático en SVG de unos KB, hecho desde `unidades.geojson`; el mapa 3D pesa 1 MB.
+- **Sin conexión:** cada respuesta se guarda en el dispositivo (IndexedDB) y se borra cuando la base confirma que la tiene; se reintenta al volver la red, al volver a la página y cada 30 s. La base rechaza para siempre solo lo que no cumple el cuestionario o llega a una campaña cerrada; lo demás espera. Límite conocido: solo reintenta con la página abierta.
+- **Borrador de lo respondido** en el dispositivo (12 horas): recargar no pierde nada; al enviar, se borra.
+- **Contra programas:** campo trampa y tiempo mínimo (10 s); se les dan las gracias y no se envía nada. Lo serio lo hace la base (ADR-012).
+- **Privacidad:** se envían el día y la franja, nunca la hora; el texto de «Otro lugar» va aparte. La CSP solo deja conectar con la base. La página no se enlaza ni se indexa mientras el texto legal esté pendiente (B-04), y lo dice en un aviso.
+- **Accesibilidad:** controles nativos (`fieldset`, `legend`, `radio`, `select`), foco en el encabezado de cada pantalla, errores con `role="alert"`; axe sin incumplimientos en todas las pantallas probadas.
+
+**Consecuencias.**
+- La dirección de la base y su clave pública llegan al compilar desde `SUPABASE_URL` y `SUPABASE_CLAVE_PUBLICA` (`plataforma/.env` o los secretos de la CI). Sin ellas, el formulario avisa de que no puede enviar.
+- Las pruebas en el navegador nunca llegan a la base: todo lo externo se corta y la llamada a `responder()` se intercepta.
+- Los registros de acceso de Supabase guardan la IP de cada petición durante un tiempo corto, como cualquier servidor. La base no la guarda. El texto legal debe decirlo (pendiente de B-04); el formulario no afirma que no se trate la IP.
