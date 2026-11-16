@@ -34,12 +34,14 @@ PostgreSQL con PostGIS (ADR-002), en SQL estándar: `supabase/migrations/`. Los 
 
 ```bash
 npm run playa:sql confital alta-confital.sql                   # alta de una playa (sin datos personales)
+npm run campana:nueva confital confital-2027 2027-01-15        # campaña nueva en config/playas/confital/campanas/ (un cartel por zona)
+npm run campana:sql confital confital-2026 campana.sql         # SQL que crea o pone al día una campaña en la base
 npm run estudio:sql > datos_privados/estudio-tfm.sql           # estudio del Confital (CON microdatos: nunca se versiona)
 npm run datos:exportar                                         # agregados públicos de la base local → datos/ (ADR-008)
 npm run datos:nube                                             # lo mismo desde la nube, con la clave pública de .env (ADR-011)
 ```
 
-- El público (rol `anon`) solo **inserta** respuestas y reportes en campañas activas y solo **lee vistas** (`v_indicador`, `v_conflictos_publicos`, `v_conflictos_por_zona`, `v_citas_publicas`, `v_conteos`) y la función `cruce`, que solo responde a los cruces que publica la web (`cruce_publico`).
+- El público (rol `anon`) no escribe en ninguna tabla: responde llamando a `responder()`, que guarda una respuesta cada vez tras comprobarla contra el cuestionario de la campaña, sin texto libre y con un tope diario (ADR-012). Solo **lee vistas** (`v_indicador`, `v_conflictos_publicos`, `v_conflictos_por_zona`, `v_citas_publicas`, `v_conteos`) y la función `cruce`, que solo responde a los cruces que publica la web (`cruce_publico`).
 - `v_indicador` no publica grupos con menos de 10 respuestas y junta en «Otro» los lugares de procedencia con menos de 5 personas.
 - Los conflictos sensibles solo salen como recuento por zona.
 - Un reporte validado no se publica por estarlo: solo las frases que el personal técnico marca como cita (`cita_publica`) salen en `v_citas_publicas`, y nunca las de conflictos sensibles.
@@ -63,7 +65,8 @@ npm run datos:nube                                             # lo mismo desde 
 | `datos/agregados/` | Agregados públicos por campaña (solo recuentos con n ≥ 10; se versionan) |
 | `datos/playas/` | Conteos y conflictos públicos de cada playa (sin los sensibles; citas sin atribución) |
 | `config/cuestionarios/` | Un cuestionario por versión (`estudio-tfm-2025`, `troncal-1.0`): preguntas con id estable, opciones con código estable (lo que se guarda en la base), textos en español e inglés, orden, colores, iconos e indicadores del informe. El panel y el informe leen el de la campaña |
-| `config/playas/<id>/` | `playa.json`, `capacidad.json`, `taxonomia.json` y `unidades.geojson` de cada playa; para su web, `historia.html` (el texto de su historia), `historia.json`, `geo/`, `propuesta.json` e `img/` |
+| `config/playas/<id>/` | `playa.json`, `capacidad.json`, `taxonomia.json` y `unidades.geojson` de cada playa; sus campañas de encuesta en `campanas/`; para su web, `historia.html` (el texto de su historia), `historia.json`, `geo/`, `propuesta.json` e `img/` |
+| `config/lugares/` | Listas cerradas para el lugar de procedencia: `comun.json` (islas, comunidades y países) y una por isla (municipios y barrios) |
 | `scripts/` | Utilidades de Node: páginas de cada playa, validar la configuración, SQL de alta de una playa y migración del estudio |
 | `supabase/migrations/` | Esquema, seguridad (RLS) y vistas públicas, en SQL estándar |
 | `tests/` | Tests de Vitest |

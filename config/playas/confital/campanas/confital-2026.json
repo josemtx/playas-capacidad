@@ -1,0 +1,68 @@
+{
+  "id": "confital-2026",
+  "nombre": "Seguimiento 2026–2027 (borrador)",
+  "cuestionario": "troncal-1.0",
+  "inicio": "2026-11-16",
+  "fin": null,
+  "modo": "mixto",
+  "canales": [
+    {
+      "codigo": "CF-A1-01-v1",
+      "tipo": "cartel",
+      "unidad": "A1",
+      "descripcion": "Zona de surf intermareal"
+    },
+    {
+      "codigo": "CF-A2-01-v1",
+      "tipo": "cartel",
+      "unidad": "A2",
+      "descripcion": "Zona de surf submareal"
+    },
+    {
+      "codigo": "CF-B-01-v1",
+      "tipo": "cartel",
+      "unidad": "B",
+      "descripcion": "Área supramareal"
+    },
+    {
+      "codigo": "CF-C-01-v1",
+      "tipo": "cartel",
+      "unidad": "C",
+      "descripcion": "Área de reposo"
+    },
+    {
+      "codigo": "CF-D-01-v1",
+      "tipo": "cartel",
+      "unidad": "D",
+      "descripcion": "Pasarela de madera"
+    },
+    {
+      "codigo": "CF-E-01-v1",
+      "tipo": "cartel",
+      "unidad": "E",
+      "descripcion": "Depósitos eólicos degradados"
+    },
+    {
+      "codigo": "CF-F-01-v1",
+      "tipo": "cartel",
+      "unidad": "F",
+      "descripcion": "Pista de tierra"
+    },
+    {
+      "codigo": "CF-G-01-v1",
+      "tipo": "cartel",
+      "unidad": "G",
+      "descripcion": "Talud coluvial"
+    },
+    {
+      "codigo": "CF-ENC-v1",
+      "tipo": "presencial",
+      "descripcion": "Encuesta presencial"
+    },
+    {
+      "codigo": "CF-WEB-v1",
+      "tipo": "web",
+      "descripcion": "Enlace desde la web"
+    }
+  ]
+}

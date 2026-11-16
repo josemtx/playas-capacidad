@@ -1,0 +1,18 @@
+{
+  "nota": "Listas comunes a todas las playas para la pregunta del lugar de procedencia, según la respuesta a «¿Dónde vives?» (el código de la opción). Se guarda el nombre tal como está aquí. De cada lista se quita la isla de la propia playa. Los países llevan su código ISO para mostrarlos en el idioma del formulario.",
+  "otra_isla": ["El Hierro", "Fuerteventura", "Gran Canaria", "La Gomera", "La Graciosa", "La Palma", "Lanzarote", "Tenerife"],
+  "turismo_nacional": [
+    "Andalucía", "Aragón", "Asturias", "Cantabria", "Castilla-La Mancha", "Castilla y León", "Cataluña", "Ceuta", "Comunidad de Madrid",
+    "Comunidad Valenciana", "Extremadura", "Galicia", "Islas Baleares", "La Rioja", "Melilla", "Navarra", "País Vasco", "Región de Murcia"
+  ],
+  "turismo_internacional": [
+    { "nombre": "Alemania", "iso": "DE" }, { "nombre": "Argentina", "iso": "AR" }, { "nombre": "Austria", "iso": "AT" }, { "nombre": "Bélgica", "iso": "BE" },
+    { "nombre": "Brasil", "iso": "BR" }, { "nombre": "Canadá", "iso": "CA" }, { "nombre": "Chile", "iso": "CL" }, { "nombre": "China", "iso": "CN" },
+    { "nombre": "Colombia", "iso": "CO" }, { "nombre": "Cuba", "iso": "CU" }, { "nombre": "Dinamarca", "iso": "DK" }, { "nombre": "Estados Unidos", "iso": "US" },
+    { "nombre": "Finlandia", "iso": "FI" }, { "nombre": "Francia", "iso": "FR" }, { "nombre": "Irlanda", "iso": "IE" }, { "nombre": "Islandia", "iso": "IS" },
+    { "nombre": "Italia", "iso": "IT" }, { "nombre": "Marruecos", "iso": "MA" }, { "nombre": "México", "iso": "MX" }, { "nombre": "Noruega", "iso": "NO" },
+    { "nombre": "Países Bajos", "iso": "NL" }, { "nombre": "Polonia", "iso": "PL" }, { "nombre": "Portugal", "iso": "PT" }, { "nombre": "Reino Unido", "iso": "GB" },
+    { "nombre": "República Checa", "iso": "CZ" }, { "nombre": "Rumanía", "iso": "RO" }, { "nombre": "Suecia", "iso": "SE" }, { "nombre": "Suiza", "iso": "CH" },
+    { "nombre": "Ucrania", "iso": "UA" }, { "nombre": "Uruguay", "iso": "UY" }, { "nombre": "Venezuela", "iso": "VE" }
+  ]
+}

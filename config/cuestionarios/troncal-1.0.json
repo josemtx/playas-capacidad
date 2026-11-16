@@ -1,10 +1,11 @@
 {
   "id": "troncal-1.0",
   "nombre": "Cuestionario troncal 1.0",
-  "nota": "BORRADOR. Cuestionario común a todas las playas para las campañas nuevas. Mismas preguntas, códigos e indicadores que el del estudio (estudio-tfm-2025): las campañas nuevas son comparables con la línea de base. Lo propio de cada playa va con plantillas: {playa}, {isla} y {municipio}. Revisado por Jose (15/11/2026): textos de lugares, «concurrida» en todas las respuestas de la situación, inglés, y todas las preguntas en los dos modos salvo lo que apunta quien encuesta (personas contadas y estimadas a su alrededor); la valoración de cada servicio es opcional para no alargar la encuesta en el móvil. Pendiente de Adrián: la escala de frecuencia (mezcla dos escalas) y los enunciados de las preguntas (con el formulario). En la base de datos se guarda el código de cada opción.",
+  "nota": "BORRADOR. Cuestionario común a todas las playas para las campañas nuevas. Mismas preguntas, códigos e indicadores que el del estudio (estudio-tfm-2025): las campañas nuevas son comparables con la línea de base. Lo propio de cada playa va con plantillas: {playa}, {isla} y {municipio}. Revisado por Jose (15 y 16/11/2026): textos de lugares, «concurrida» en todas las respuestas de la situación, inglés, todo se pregunta en los dos modos salvo lo que apunta quien encuesta, trato de tú y perfil al final. Pendiente de Adrián: la escala de frecuencia (el estudio mezcla dos), los enunciados (adaptados del formulario de Google, con «esta playa»), el orden de los pasos, los cortes del reloj (mañana hasta las 12, mediodía hasta las 16; sábado y domingo, día de alta afluencia) y a qué playas se pregunta por el cierre al baño y a los vehículos (módulos).",
   "preguntas": [
     {
       "id": "perfil.edad", "tipo": "unica", "modos": ["presencial", "en_linea"], "obligatoria": true, "color": "tono",
+      "enunciado": { "es": "¿Qué edad tienes?", "en": "How old are you?" },
       "opciones": [
         { "codigo": "18_30", "es": "Entre 18 y 30", "en": "18 to 30" },
         { "codigo": "31_45", "es": "Entre 31 y 45", "en": "31 to 45" },
@@ -14,6 +15,7 @@
     },
     {
       "id": "perfil.sexo", "tipo": "unica", "modos": ["presencial", "en_linea"], "obligatoria": true,
+      "enunciado": { "es": "¿Cuál es tu sexo?", "en": "What is your sex?" },
       "opciones": [
         { "codigo": "hombre", "es": "Hombre", "en": "Man", "color": "#2563eb" },
         { "codigo": "mujer", "es": "Mujer", "en": "Woman", "color": "#ec4899" },
@@ -22,6 +24,7 @@
     },
     {
       "id": "perfil.estudios", "tipo": "unica", "modos": ["presencial", "en_linea"], "obligatoria": true, "color": "tono",
+      "enunciado": { "es": "¿Qué estudios tienes?", "en": "What is your level of education?" },
       "opciones": [
         { "codigo": "primarios", "es": "Primarios", "en": "Primary" },
         { "codigo": "secundarios", "es": "Secundarios", "en": "Secondary" },
@@ -30,17 +33,29 @@
     },
     {
       "id": "perfil.procedencia", "tipo": "unica", "modos": ["presencial", "en_linea"], "obligatoria": true, "color": "tono",
+      "enunciado": { "es": "¿Dónde vives?", "en": "Where do you live?" },
       "opciones": [
-        { "codigo": "mismo_municipio", "es": "Mismo municipio", "en": "Same municipality" },
-        { "codigo": "otro_municipio", "es": "Otro municipio de {isla}", "en": "Another municipality in {isla}" },
-        { "codigo": "otra_isla", "es": "Otra isla canaria", "en": "Another Canary Island", "corto": "Otra isla" },
-        { "codigo": "turismo_nacional", "es": "Turismo nacional", "en": "Visitor from elsewhere in Spain" },
-        { "codigo": "turismo_internacional", "es": "Turismo internacional", "en": "Visitor from abroad" }
+        { "codigo": "mismo_municipio", "es": "Mismo municipio", "en": "Same municipality", "enFormulario": { "es": "En {municipio}", "en": "In {municipio}" } },
+        { "codigo": "otro_municipio", "es": "Otro municipio de {isla}", "en": "Another municipality in {isla}", "enFormulario": { "es": "En otro municipio de {isla}", "en": "In another municipality in {isla}" } },
+        { "codigo": "otra_isla", "es": "Otra isla canaria", "en": "Another Canary Island", "corto": "Otra isla", "enFormulario": { "es": "En otra isla canaria", "en": "On another Canary Island" } },
+        { "codigo": "turismo_nacional", "es": "Turismo nacional", "en": "Visitor from elsewhere in Spain", "enFormulario": { "es": "En otro lugar de España", "en": "Elsewhere in Spain" } },
+        { "codigo": "turismo_internacional", "es": "Turismo internacional", "en": "Visitor from abroad", "enFormulario": { "es": "En otro país", "en": "In another country" } }
       ]
     },
-    { "id": "perfil.lugar", "tipo": "lugar", "modos": ["presencial", "en_linea"], "obligatoria": true, "color": "azul" },
+    {
+      "id": "perfil.lugar", "tipo": "lugar", "modos": ["presencial", "en_linea"], "obligatoria": true, "color": "azul", "segun": "perfil.procedencia",
+      "enunciado": { "es": "¿En qué lugar?", "en": "Where exactly?" },
+      "enunciadoSegun": {
+        "mismo_municipio": { "es": "¿En qué barrio?", "en": "Which neighbourhood?" },
+        "otro_municipio": { "es": "¿En qué municipio?", "en": "Which municipality?" },
+        "otra_isla": { "es": "¿En qué isla?", "en": "Which island?" },
+        "turismo_nacional": { "es": "¿En qué comunidad autónoma?", "en": "Which region of Spain?" },
+        "turismo_internacional": { "es": "¿En qué país?", "en": "Which country?" }
+      }
+    },
     {
       "id": "uso.frecuencia", "tipo": "unica", "modos": ["presencial", "en_linea"], "obligatoria": true, "color": "azul",
+      "enunciado": { "es": "¿Con qué frecuencia vienes a esta playa?", "en": "How often do you come to this beach?" },
       "opciones": [
         { "codigo": "diaria", "es": "Diaria", "en": "Daily" },
         { "codigo": "semanal", "es": "Semanal", "en": "Weekly" },
@@ -54,6 +69,7 @@
     },
     {
       "id": "uso.estancia", "tipo": "unica", "modos": ["presencial", "en_linea"], "obligatoria": true,
+      "enunciado": { "es": "¿Cuánto tiempo sueles quedarte?", "en": "How long do you usually stay?" },
       "opciones": [
         { "codigo": "menos_1h", "es": "Menos de 1 hora", "en": "Less than 1 hour", "color": "#bfdbfe" },
         { "codigo": "1h_2h", "es": "Entre 1 y 2 horas", "en": "1 to 2 hours", "color": "#60a5fa" },
@@ -63,6 +79,7 @@
     },
     {
       "id": "uso.actividad", "tipo": "unica", "modos": ["presencial", "en_linea"], "obligatoria": true, "color": "azul", "porFrecuencia": true,
+      "enunciado": { "es": "¿Qué sueles hacer aquí, sobre todo?", "en": "What do you mainly do here?" },
       "opciones": [
         { "codigo": "pasear", "es": "Pasear", "en": "Walking" },
         { "codigo": "solarium", "es": "Solárium", "en": "Sunbathing" },
@@ -77,6 +94,7 @@
     },
     {
       "id": "uso.medio", "tipo": "unica", "modos": ["presencial", "en_linea"], "obligatoria": true, "color": "semaforo",
+      "enunciado": { "es": "¿Cómo llegas hasta aquí?", "en": "How do you get here?" },
       "opciones": [
         { "codigo": "caminando", "es": "Caminando", "en": "On foot" },
         { "codigo": "bicicleta", "es": "Bicicleta", "en": "Bicycle" },
@@ -87,6 +105,7 @@
     },
     {
       "id": "uso.compania", "tipo": "unica", "modos": ["presencial", "en_linea"], "obligatoria": true, "color": "tono",
+      "enunciado": { "es": "¿Con cuánta gente vienes, contándote a ti?", "en": "Including yourself, how many people are in your group?" },
       "opciones": [
         { "codigo": "solo", "es": "Solo", "en": "Alone", "icono": "🧍" },
         { "codigo": "dos", "es": "2 personas", "en": "2 people", "icono": "👫" },
@@ -96,6 +115,7 @@
     },
     {
       "id": "motivo.conocimiento", "tipo": "unica", "modos": ["presencial", "en_linea"], "obligatoria": true, "color": "tono", "porFrecuencia": true,
+      "enunciado": { "es": "¿Cómo conociste esta playa?", "en": "How did you find out about this beach?" },
       "opciones": [
         { "codigo": "proximidad", "es": "Proximidad a lugar de residencia", "en": "Lives nearby", "icono": "🏠" },
         { "codigo": "recomendacion", "es": "Recomendación de amigos o familia", "en": "Recommended by friends or family", "icono": "👥" },
@@ -109,6 +129,7 @@
     },
     {
       "id": "motivo.valora", "tipo": "unica", "modos": ["presencial", "en_linea"], "obligatoria": true, "color": "tono", "porFrecuencia": true,
+      "enunciado": { "es": "¿Qué es lo que más valoras de esta playa?", "en": "What do you value most about this beach?" },
       "opciones": [
         { "codigo": "tranquilidad", "es": "Tranquilidad", "en": "Tranquillity", "icono": "🧘" },
         { "codigo": "naturalidad", "es": "Naturalidad", "en": "Naturalness", "icono": "🌿" },
@@ -128,6 +149,7 @@
     },
     {
       "id": "espacio", "tipo": "escala", "modos": ["presencial", "en_linea"], "obligatoria": true, "color": "semaforo",
+      "enunciado": { "es": "¿Cómo valoras el espacio disponible?", "en": "How would you rate the space available?" },
       "opciones": [
         { "codigo": "muy_amplio", "es": "Muy amplio", "en": "Very spacious" },
         { "codigo": "amplio", "es": "Amplio", "en": "Spacious" },
@@ -138,6 +160,7 @@
     },
     {
       "id": "saturacion", "tipo": "escala", "modos": ["presencial", "en_linea"], "obligatoria": true, "color": "semaforo",
+      "enunciado": { "es": "¿Cómo ves la cantidad de gente que hay en esta zona?", "en": "How do you find the number of people in this area?" },
       "opciones": [
         { "codigo": "muy_bajo", "es": "Muy bajo", "en": "Very low" },
         { "codigo": "bajo", "es": "Bajo", "en": "Low" },
@@ -148,6 +171,7 @@
     },
     {
       "id": "comodidad", "tipo": "escala", "modos": ["presencial", "en_linea"], "obligatoria": true, "color": "semaforo",
+      "enunciado": { "es": "Con esa cantidad de gente, ¿cómo te sientes?", "en": "With that many people around, how do you feel?" },
       "opciones": [
         { "codigo": "muy_comodo", "es": "Muy cómodo", "en": "Very comfortable" },
         { "codigo": "comodo", "es": "Cómodo", "en": "Comfortable" },
@@ -158,6 +182,7 @@
     },
     {
       "id": "situacion", "tipo": "escala", "modos": ["presencial", "en_linea"], "obligatoria": true,
+      "enunciado": { "es": "En conjunto, la playa está…", "en": "Overall, the beach is…" },
       "opciones": [
         { "codigo": "mucho_menos", "es": "Mucho menos concurrida de lo que desearía", "en": "Much less crowded than I would like", "corto": "Mucha menos gente", "color": "#3b82f6" },
         { "codigo": "algo_menos", "es": "Algo menos concurrida de lo que desearía", "en": "Somewhat less crowded than I would like", "corto": "Algo menos gente", "color": "#93c5fd" },
@@ -168,6 +193,7 @@
     },
     {
       "id": "tolerancia.dejaria", "tipo": "unica", "modos": ["presencial", "en_linea"], "obligatoria": true,
+      "enunciado": { "es": "Si viniera más gente, ¿dejarías de venir?", "en": "If more people came, would you stop coming?" },
       "opciones": [
         { "codigo": "si", "es": "Sí", "en": "Yes", "color": "#dc2626" },
         { "codigo": "no", "es": "No", "en": "No", "color": "#16a34a" },
@@ -176,6 +202,7 @@
     },
     {
       "id": "tolerancia.haria", "tipo": "unica", "modos": ["presencial", "en_linea"], "obligatoria": true, "color": "semaforo",
+      "enunciado": { "es": "Si la playa estuviera demasiado llena, ¿qué harías?", "en": "If the beach were too crowded, what would you do?" },
       "opciones": [
         { "codigo": "quedarse", "es": "Quedarme igualmente", "en": "Stay anyway" },
         { "codigo": "otra_zona", "es": "Ir a otra zona de la playa", "en": "Go to another area of the beach" },
@@ -186,6 +213,7 @@
     },
     {
       "id": "tolerancia.acoger", "tipo": "unica", "modos": ["presencial", "en_linea"], "obligatoria": true,
+      "enunciado": { "es": "¿Crees que esta zona puede acoger a más gente sin que la experiencia empeore?", "en": "Do you think this area can take more people without the experience getting worse?" },
       "opciones": [
         { "codigo": "muchas_mas", "es": "Sí, muchas más", "en": "Yes, many more", "color": "#15803d" },
         { "codigo": "algunas_mas", "es": "Sí, algunas más", "en": "Yes, some more", "color": "#84cc16" },
@@ -195,6 +223,7 @@
     },
     {
       "id": "servicios.suficientes", "tipo": "unica", "modos": ["presencial", "en_linea"], "obligatoria": true, "porFrecuencia": true,
+      "enunciado": { "es": "¿Te parecen suficientes los servicios de esta playa?", "en": "Do you think this beach has enough services?" },
       "opciones": [
         { "codigo": "si", "es": "Sí", "en": "Yes", "color": "#16a34a" },
         { "codigo": "no", "es": "No", "en": "No", "color": "#dc2626" }
@@ -202,6 +231,7 @@
     },
     {
       "id": "servicio.socorrismo", "tipo": "escala", "modos": ["presencial", "en_linea"], "obligatoria": false, "color": "semaforo",
+      "enunciado": { "es": "Socorrismo", "en": "Lifeguards" },
       "opciones": [
         { "codigo": "muy_bueno", "es": "Muy bueno", "en": "Very good" },
         { "codigo": "bueno", "es": "Bueno", "en": "Good" },
@@ -212,6 +242,7 @@
     },
     {
       "id": "servicio.limpieza", "tipo": "escala", "modos": ["presencial", "en_linea"], "obligatoria": false, "color": "semaforo",
+      "enunciado": { "es": "Limpieza", "en": "Cleaning" },
       "opciones": [
         { "codigo": "muy_bueno", "es": "Muy bueno", "en": "Very good" },
         { "codigo": "bueno", "es": "Bueno", "en": "Good" },
@@ -222,6 +253,7 @@
     },
     {
       "id": "servicio.accesibilidad", "tipo": "escala", "modos": ["presencial", "en_linea"], "obligatoria": false, "color": "semaforo",
+      "enunciado": { "es": "Accesibilidad", "en": "Accessibility" },
       "opciones": [
         { "codigo": "muy_bueno", "es": "Muy bueno", "en": "Very good" },
         { "codigo": "bueno", "es": "Bueno", "en": "Good" },
@@ -232,6 +264,7 @@
     },
     {
       "id": "servicio.iluminacion", "tipo": "escala", "modos": ["presencial", "en_linea"], "obligatoria": false, "color": "semaforo",
+      "enunciado": { "es": "Iluminación", "en": "Lighting" },
       "opciones": [
         { "codigo": "muy_bueno", "es": "Muy bueno", "en": "Very good" },
         { "codigo": "bueno", "es": "Bueno", "en": "Good" },
@@ -242,6 +275,7 @@
     },
     {
       "id": "servicio.seguridad", "tipo": "escala", "modos": ["presencial", "en_linea"], "obligatoria": false, "color": "semaforo",
+      "enunciado": { "es": "Seguridad", "en": "Security" },
       "opciones": [
         { "codigo": "muy_bueno", "es": "Muy bueno", "en": "Very good" },
         { "codigo": "bueno", "es": "Bueno", "en": "Good" },
@@ -252,6 +286,7 @@
     },
     {
       "id": "servicio.senalizacion", "tipo": "escala", "modos": ["presencial", "en_linea"], "obligatoria": false, "color": "semaforo",
+      "enunciado": { "es": "Señalización", "en": "Signage" },
       "opciones": [
         { "codigo": "muy_bueno", "es": "Muy bueno", "en": "Very good" },
         { "codigo": "bueno", "es": "Bueno", "en": "Good" },
@@ -261,32 +296,36 @@
       ]
     },
     {
-      "id": "condicionante.cierre_bano", "tipo": "unica", "modos": ["presencial", "en_linea"], "obligatoria": true,
+      "id": "condicionante.cierre_bano", "tipo": "unica", "modos": ["presencial", "en_linea"], "obligatoria": true, "modulo": "bano_no_recomendado",
+      "enunciado": { "es": "¿Te condiciona que la playa esté cerrada al baño?", "en": "Does it matter to you that the beach is closed for swimming?" },
       "opciones": [
         { "codigo": "si", "es": "Sí", "en": "Yes", "color": "#dc2626" },
         { "codigo": "no", "es": "No", "en": "No", "color": "#16a34a" }
       ]
     },
     {
-      "id": "condicionante.cierre_trafico", "tipo": "unica", "modos": ["presencial", "en_linea"], "obligatoria": true,
+      "id": "condicionante.cierre_trafico", "tipo": "unica", "modos": ["presencial", "en_linea"], "obligatoria": true, "modulo": "acceso_rodado_cerrado",
+      "enunciado": { "es": "¿El cierre al paso de vehículos limita tu visita?", "en": "Does the closure of vehicle access limit your visit?" },
       "opciones": [
         { "codigo": "si", "es": "Sí", "en": "Yes", "color": "#dc2626" },
         { "codigo": "no", "es": "No", "en": "No", "color": "#16a34a" }
       ]
     },
     {
-      "id": "contexto.tipo_dia", "tipo": "unica", "modos": ["presencial", "en_linea"], "obligatoria": true,
+      "id": "contexto.tipo_dia", "tipo": "unica", "modos": ["presencial", "en_linea"], "obligatoria": true, "reloj": "dia",
+      "enunciado": { "es": "¿Qué días sueles venir más?", "en": "Which days do you mostly come?" },
       "opciones": [
-        { "codigo": "pico", "es": "Pico", "en": "Peak day", "corto": "Día de alta afluencia", "color": "#ef4444" },
-        { "codigo": "valle", "es": "Valle", "en": "Off-peak day", "corto": "Día de baja afluencia", "color": "#38bdf8" }
+        { "codigo": "pico", "es": "Pico", "en": "Peak day", "corto": "Día de alta afluencia", "color": "#ef4444", "enFormulario": { "es": "Fines de semana o festivos", "en": "Weekends or public holidays" }, "dias": [0, 6] },
+        { "codigo": "valle", "es": "Valle", "en": "Off-peak day", "corto": "Día de baja afluencia", "color": "#38bdf8", "enFormulario": { "es": "Entre semana (de lunes a viernes)", "en": "Weekdays (Monday to Friday)" }, "dias": [1, 2, 3, 4, 5] }
       ]
     },
     {
-      "id": "contexto.franja", "tipo": "contexto", "modos": ["presencial", "en_linea"], "obligatoria": true, "color": "azul",
+      "id": "contexto.franja", "tipo": "contexto", "modos": ["presencial", "en_linea"], "obligatoria": true, "color": "azul", "reloj": "hora",
+      "enunciado": { "es": "¿A qué hora sueles venir?", "en": "What time of day do you usually come?" },
       "opciones": [
-        { "codigo": "manana", "es": "Mañana", "en": "Morning" },
-        { "codigo": "mediodia", "es": "Mediodía", "en": "Midday" },
-        { "codigo": "tarde", "es": "Tarde", "en": "Afternoon" }
+        { "codigo": "manana", "es": "Mañana", "en": "Morning", "enFormulario": { "es": "Por la mañana", "en": "In the morning" }, "desde": 0 },
+        { "codigo": "mediodia", "es": "Mediodía", "en": "Midday", "enFormulario": { "es": "A mediodía", "en": "Around midday" }, "desde": 12 },
+        { "codigo": "tarde", "es": "Tarde", "en": "Afternoon", "enFormulario": { "es": "Por la tarde", "en": "In the afternoon" }, "desde": 16 }
       ]
     },
     {
@@ -296,9 +335,13 @@
         { "codigo": "en_linea", "es": "En línea", "en": "Online" }
       ]
     },
-    { "id": "contexto.zona", "tipo": "zona", "modos": ["presencial", "en_linea"], "obligatoria": true, "color": "azul" },
+    {
+      "id": "contexto.zona", "tipo": "zona", "modos": ["presencial", "en_linea"], "obligatoria": true, "color": "azul",
+      "enunciado": { "es": "¿En qué zona pasas más tiempo?", "en": "Which area do you spend most time in?" }
+    },
     {
       "id": "contexto.personas_estimadas", "tipo": "unica", "modos": ["presencial"], "obligatoria": true,
+      "enunciado": { "es": "Personas alrededor (estimación)", "en": "People around (estimate)" },
       "opciones": [
         { "codigo": "menos_10", "es": "Menos de 10", "en": "Fewer than 10" },
         { "codigo": "10_20", "es": "Entre 10 y 20", "en": "10 to 20" },
@@ -308,7 +351,10 @@
         { "codigo": "50_60", "es": "Entre 50 y 60", "en": "50 to 60" }
       ]
     },
-    { "id": "contexto.personas_contadas", "tipo": "numero", "modos": ["presencial"], "obligatoria": true }
+    {
+      "id": "contexto.personas_contadas", "tipo": "numero", "modos": ["presencial"], "obligatoria": true, "min": 0, "max": 5000,
+      "enunciado": { "es": "Personas contadas en la zona", "en": "People counted in the area" }
+    }
   ],
   "indicadores": [
     { "id": "espacio", "texto": "siente que hay espacio de sobra", "pregunta": "espacio", "opciones": ["muy_amplio", "amplio"] },
@@ -319,5 +365,47 @@
     { "id": "servicios", "texto": "cree que los servicios no son suficientes", "pregunta": "servicios.suficientes", "opciones": ["no"] },
     { "id": "caminando", "texto": "llega caminando", "pregunta": "uso.medio", "opciones": ["caminando"] },
     { "id": "ciudad", "texto": "vive en el propio municipio", "pregunta": "perfil.procedencia", "opciones": ["mismo_municipio"] }
-  ]
+  ],
+  "formulario": {
+    "pasos": [
+      {
+        "id": "visita",
+        "titulo": { "es": "Tu visita", "en": "Your visit" },
+        "preguntas": ["contexto.zona", "contexto.tipo_dia", "contexto.franja", "espacio", "saturacion", "comodidad", "situacion"]
+      },
+      {
+        "id": "mas_gente",
+        "titulo": { "es": "Si viniera más gente", "en": "If more people came" },
+        "preguntas": ["tolerancia.dejaria", "tolerancia.haria", "tolerancia.acoger"]
+      },
+      {
+        "id": "uso",
+        "titulo": { "es": "Cómo usas la playa", "en": "How you use the beach" },
+        "preguntas": ["uso.frecuencia", "uso.estancia", "uso.actividad", "uso.medio", "uso.compania"]
+      },
+      {
+        "id": "motivos",
+        "titulo": { "es": "Por qué vienes", "en": "Why you come" },
+        "preguntas": ["motivo.conocimiento", "motivo.valora", "condicionante.cierre_bano", "condicionante.cierre_trafico"]
+      },
+      {
+        "id": "servicios",
+        "titulo": { "es": "Los servicios", "en": "Services" },
+        "intro": { "es": "Valora los que conozcas; el resto puedes dejarlo en blanco.", "en": "Rate the ones you know; you can leave the rest blank." },
+        "preguntas": ["servicios.suficientes", "servicio.socorrismo", "servicio.limpieza", "servicio.accesibilidad", "servicio.iluminacion", "servicio.seguridad", "servicio.senalizacion"]
+      },
+      {
+        "id": "perfil",
+        "titulo": { "es": "Sobre ti", "en": "About you" },
+        "intro": { "es": "Ya casi está. No te pedimos nombre ni correo.", "en": "Almost done. We do not ask for your name or email." },
+        "preguntas": ["perfil.edad", "perfil.sexo", "perfil.estudios", "perfil.procedencia", "perfil.lugar"]
+      },
+      {
+        "id": "campo",
+        "titulo": { "es": "Datos de campo", "en": "Field data" },
+        "intro": { "es": "Lo rellena quien hace la encuesta.", "en": "Filled in by the interviewer." },
+        "preguntas": ["contexto.personas_estimadas", "contexto.personas_contadas"]
+      }
+    ]
+  }
 }

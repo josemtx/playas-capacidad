@@ -5,7 +5,19 @@
 import { HEX, type Playa } from "./config.ts";
 
 export type Modo = "presencial" | "en_linea";
-export type Opcion = { codigo: string; es: string; en: string; corto?: string; icono?: string; color?: string };
+export type Texto = { es: string; en: string };
+export type Opcion = {
+  codigo: string;
+  es: string;
+  en: string;
+  corto?: string;
+  icono?: string;
+  color?: string;
+  enFormulario?: Texto; // cómo se lee la opción en el formulario, si no es igual que en el panel
+  // Preguntas «de reloj»: la opción que toca desde esa hora (0–23) o en esos días (0 = domingo … 6 = sábado).
+  desde?: number;
+  dias?: number[];
+};
 export type Pregunta = {
   id: string;
   // unica, multiple y escala: las responde la persona; numero y lugar: cifra o lugar (barrio,
@@ -17,10 +29,25 @@ export type Pregunta = {
   color?: "semaforo" | "tono" | "azul"; // si no, el color de cada opción
   porFrecuencia?: boolean; // el panel la ordena de más a menos respuestas, no por el orden de las opciones
   opciones?: Opcion[];
+  // --- Formulario ---
+  enunciado?: Texto; // la pregunta, tal como se lee
+  // lugar: sus listas dependen de la respuesta a otra pregunta (p. ej. barrios si vive en el municipio),
+  // y cada caso puede tener su enunciado («¿En qué barrio?»).
+  segun?: string;
+  enunciadoSegun?: Record<string, Texto>;
+  modulo?: string; // solo se pregunta en las playas que tienen ese módulo (playa.json, «modulos»)
+  // numero: valores admitidos (si no, de 0 a 100 000).
+  min?: number;
+  max?: number;
+  // Con el QR de un cartel o en una encuesta presencial no se pregunta: sale del reloj del móvil
+  // (la hora o el día de la semana). Desde un enlace web, se pregunta por la visita habitual.
+  reloj?: "hora" | "dia";
 };
+// Pasos del formulario: en qué orden y en qué pantallas se pregunta.
+export type Paso = { id: string; titulo: Texto; intro?: Texto; preguntas: string[] };
 // Proporción de quienes eligen alguna de `opciones` (códigos) en una pregunta.
 export type Indicador = { id: string; texto: string; pregunta: string; opciones: string[] };
-export type Cuestionario = { id: string; nombre: string; nota?: string; preguntas: Pregunta[]; indicadores: Indicador[] };
+export type Cuestionario = { id: string; nombre: string; nota?: string; preguntas: Pregunta[]; indicadores: Indicador[]; formulario?: { pasos: Paso[] } };
 
 const TIPOS = ["unica", "multiple", "escala", "numero", "lugar", "zona", "contexto"];
 const CON_OPCIONES = ["unica", "multiple", "escala", "contexto"];
@@ -58,8 +85,40 @@ export function validarCuestionario(c: Cuestionario): string[] {
         error(!textos.has(t), `${qo}: el texto «${t}» es también el de la opción ${textos.get(t)}`);
         textos.set(t, o.codigo);
       }
-      for (const t of [o.es, o.en, o.corto]) for (const [, k] of (t ?? "").matchAll(PLANTILLA)) error(CAMPOS.includes(k), `${qo}: plantilla {${k}} desconocida (playa, isla o municipio)`);
+      for (const t of [o.es, o.en, o.corto, o.enFormulario?.es, o.enFormulario?.en]) for (const [, k] of (t ?? "").matchAll(PLANTILLA)) error(CAMPOS.includes(k), `${qo}: plantilla {${k}} desconocida (playa, isla o municipio)`);
       error(o.color === undefined || HEX.test(o.color), `${qo}: color «${o.color}» no es #rrggbb`);
+      error(o.enFormulario === undefined || esTexto(o.enFormulario), `${qo}: «enFormulario» necesita el texto en es y en en`);
+    }
+    // Formulario
+    error(p.enunciado === undefined || esTexto(p.enunciado), `${q}: el enunciado necesita el texto en es y en en`);
+    for (const t of [p.enunciado, ...Object.values(p.enunciadoSegun ?? {})]) for (const [, k] of `${t?.es} ${t?.en}`.matchAll(PLANTILLA)) error(CAMPOS.includes(k), `${q}: plantilla {${k}} desconocida (playa, isla o municipio)`);
+    error(p.modulo === undefined || /^[a-z_]+$/.test(p.modulo), `${q}: módulo «${p.modulo}» no válido (minúsculas y _)`);
+    if (p.segun !== undefined || p.enunciadoSegun) {
+      const de = (c.preguntas ?? []).find((x) => x.id === p.segun);
+      error(p.tipo === "lugar" && de?.opciones, `${q}: «segun» es solo para lugares y debe ser una pregunta con opciones`);
+      for (const [k, t] of Object.entries(p.enunciadoSegun ?? {})) error(de?.opciones?.some((o) => o.codigo === k) && esTexto(t), `${q}: enunciadoSegun.${k} no es una opción de ${p.segun} o le falta el texto en es o en en`);
+    }
+    if (p.min !== undefined || p.max !== undefined) error(p.tipo === "numero" && Number.isInteger(p.min ?? 0) && Number.isInteger(p.max ?? 0) && (p.min ?? 0) <= (p.max ?? 100000), `${q}: min y max son para números enteros, con min ≤ max`);
+    if (p.reloj === "hora") error(opciones.every((o) => Number.isInteger(o.desde) && o.desde! >= 0 && o.desde! <= 23) && opciones.some((o) => o.desde === 0), `${q}: con reloj «hora», cada opción lleva «desde» (0–23) y una empieza en 0`);
+    else if (p.reloj === "dia") error(opciones.flatMap((o) => o.dias ?? []).sort().join() === "0,1,2,3,4,5,6", `${q}: con reloj «dia», las opciones se reparten los días 0 (domingo) a 6 (sábado)`);
+    else error(p.reloj === undefined, `${q}: reloj «${p.reloj}» desconocido (hora o dia)`);
+  }
+  // Pasos del formulario: cada pregunta que se puede preguntar, en un paso y solo en uno.
+  if (c.formulario) {
+    const pasos = new Set<string>(), vistas = new Set<string>();
+    for (const paso of c.formulario.pasos ?? []) {
+      error(/^[a-z_]+$/.test(paso.id ?? "") && !pasos.has(paso.id), `Paso «${paso.id}»: id no válido o repetido`);
+      pasos.add(paso.id);
+      error(esTexto(paso.titulo) && (paso.intro === undefined || esTexto(paso.intro)), `Paso ${paso.id}: el título (y la introducción, si la hay) necesitan el texto en es y en en`);
+      for (const id of paso.preguntas ?? []) {
+        error(ids.has(id) && !vistas.has(id), `Paso ${paso.id}: la pregunta ${id} no existe o ya está en otro paso`);
+        vistas.add(id);
+      }
+    }
+    for (const p of c.preguntas ?? []) {
+      if (p.tipo === "contexto" && !p.reloj) continue; // lo apunta la plataforma (el modo)
+      error(vistas.has(p.id), `Pregunta ${p.id}: no está en ningún paso del formulario`);
+      error(p.enunciado, `Pregunta ${p.id}: está en el formulario y no tiene enunciado`);
     }
   }
   const indicadores = new Set<string>();
@@ -73,6 +132,8 @@ export function validarCuestionario(c: Cuestionario): string[] {
   }
   return errores;
 }
+
+const esTexto = (t: Texto | undefined) => typeof t?.es === "string" && !!t.es.trim() && typeof t?.en === "string" && !!t.en.trim();
 
 export const pregunta = (c: Cuestionario, id: string) => c.preguntas.find((p) => p.id === id);
 export const opcion = (p: Pregunta | undefined, codigo: string) => p?.opciones?.find((o) => o.codigo === codigo);

@@ -1,0 +1,9 @@
+{
+  "isla": "Isla de ejemplo",
+  "nota": "Lugares ficticios de la playa de ejemplo.",
+  "municipios": {
+    "Municipio de ejemplo": ["Barrio Alto", "Barrio del Puerto", "Centro"],
+    "Municipio vecino": [],
+    "Villa del Norte": []
+  }
+}

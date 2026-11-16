@@ -4,6 +4,7 @@ import { capacidadEfectiva, capacidadFisica, capacidadReal, type Factor } from "
 
 export type Playa = {
   id: string;
+  prefijo?: string; // 2 a 4 letras para los códigos de sus carteles (p. ej. "CF" → CF-D-01-v1)
   nombre: string;
   municipio: string;
   isla: string;
@@ -42,6 +43,9 @@ export type ConfigPlaya = { playa: Playa; capacidad: Capacidad; taxonomia: Taxon
 export type Resultado = { errores: string[]; avisos: string[] };
 
 export const HEX = /^#[0-9a-f]{6}$/i;
+// «Las Palmas de Gran Canaria» → «las-palmas-de-gran-canaria» (ids de municipio y archivos de lugares).
+export const slug = (t: string) =>
+  t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const ID = /^[a-z0-9_-]+$/;
 
 export function validarPlaya(c: ConfigPlaya): Resultado {
@@ -52,6 +56,7 @@ export function validarPlaya(c: ConfigPlaya): Resultado {
 
   // Playa
   error(ID.test(playa.id ?? ""), `playa.id «${playa.id}»: solo minúsculas, números, - y _`);
+  error(playa.prefijo === undefined || /^[A-Z]{2,4}$/.test(playa.prefijo), `playa.prefijo «${playa.prefijo}»: de 2 a 4 letras mayúsculas`);
   for (const campo of ["nombre", "municipio", "isla"] as const) error(typeof playa[campo] === "string" && playa[campo].trim(), `playa.${campo} vacío`);
   const [lon, lat] = playa.centro ?? [];
   error(Math.abs(lon) <= 180 && Math.abs(lat) <= 90, "playa.centro debe ser [lon, lat] en WGS84");

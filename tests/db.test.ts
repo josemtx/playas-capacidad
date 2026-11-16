@@ -1,33 +1,60 @@
-// Base de datos (B-12): permisos, reglas de publicación y alta de una playa desde su configuración.
+// Base de datos (B-12 y ADR-012): permisos, la única puerta del público para responder, reglas de
+// publicación y alta de una playa y de sus campañas desde la configuración.
 import type { PGlite } from "@electric-sql/pglite";
+import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
+import { campanaLista } from "../scripts/campana.ts";
 import { leerPlaya } from "../scripts/playas.ts";
-import { insertar, sqlPlaya } from "../scripts/sql.ts";
+import { insertar, sqlCampana, sqlPlaya } from "../scripts/sql.ts";
 import { como, crearBase } from "../scripts/base.ts";
 import { CRUCES, CRUCES_POR_ZONA } from "../src/datos/agregados.ts";
+import { diaLocal, envioDe, modoDe, pasosDe, situacionDe, type Envio, type Valores } from "../src/nucleo/encuesta.ts";
 
 let db: PGlite;
 const TECNICO_A = "11111111-1111-1111-1111-111111111111";
 const TECNICO_B = "22222222-2222-2222-2222-222222222222";
+// Siembra directa (como dueño de la base, sin pasar por responder): para las reglas de publicación.
 const respuesta = (campana: string, canal: string | null, dia: string, respuestas: object, unidad: string | null = "A") =>
   insertar("respuesta", { campana_id: campana, canal_codigo: canal, unidad_codigo: unidad, dia, franja: "manana", modo: "en_linea", respuestas });
 const punto = (lon: number, lat: number) => `st_setsrid(st_point(${lon}, ${lat}), 4326)`;
+
+// Campañas de la configuración, como las crea `npm run campana:sql`.
+const EJ = campanaLista("ejemplo", "ejemplo-prueba"), CF = campanaLista("confital", "confital-2026");
+const hace = (dias: number) => diaLocal(new Date(Date.now() - dias * 86_400_000));
+
+// Una respuesta completa y válida para un canal (o sin canal): la primera opción de cada pregunta que toca.
+function completa(k: typeof EJ, canal?: string, cambios: Partial<Envio> = {}): Envio {
+  const c = k.campana.canales.find((x) => x.codigo === canal);
+  const valores: Valores = {};
+  for (const { preguntas } of pasosDe(k.cuestionario, modoDe(c), k.config.playa.modulos, situacionDe(c)))
+    for (const p of preguntas)
+      valores[p.id] = p.tipo === "numero" ? "12" : p.tipo === "zona" ? k.config.capacidad.unidades[0].codigo : p.tipo === "lugar" ? k.lugares[valores[p.segun!]!][0] : p.opciones![0].codigo;
+  return { ...envioDe({ campana: k.campana, cuestionario: k.cuestionario, canal: c, modulos: k.config.playa.modulos, valores, cuando: new Date(), envio: randomUUID() }), ...cambios };
+}
+const con = (e: Envio, respuestas: Record<string, unknown>) => ({ ...e, respuestas: { ...e.respuestas, ...respuestas } as Envio["respuestas"] });
+const sin = (e: Envio, pregunta: string) => ({ ...e, respuestas: Object.fromEntries(Object.entries(e.respuestas).filter(([k]) => k !== pregunta)) });
+const responder = (e: Envio) =>
+  como(db, "anon", () => db.query("select responder($1, $2, $3, $4, $5, $6, $7, $8, $9)", [e.campana, e.canal, e.unidad, e.dia, e.franja, e.modo, e.respuestas, e.envio, e.lugar_otro]));
+const cuantas = async (campana: string) => (await db.query<{ n: number }>("select count(*)::int as n from respuesta where campana_id = $1", [campana])).rows[0].n;
 
 beforeAll(async () => {
   db = await crearBase();
   await db.exec(sqlPlaya(leerPlaya("confital")) + sqlPlaya(leerPlaya("ejemplo")));
   await db.exec(
     [
-      insertar("cuestionario_version", { id: "troncal-1.0", preguntas: [], publicada: "2026-11-15" }),
-      insertar("campana", { id: "ej-2026", playa_id: "ejemplo", version_id: "troncal-1.0", nombre: "Campaña de prueba", inicio: "2026-11-01", modo: "en_linea", activa: true }),
-      insertar("campana", { id: "ej-cerrada", playa_id: "ejemplo", version_id: "troncal-1.0", nombre: "Campaña cerrada", inicio: "2026-01-01", modo: "en_linea", activa: false }),
-      insertar("campana", { id: "cf-2026", playa_id: "confital", version_id: "troncal-1.0", nombre: "Confital de prueba", inicio: "2026-11-01", modo: "en_linea", activa: true }),
+      insertar("cuestionario_version", { id: "minimo", preguntas: [], publicada: "2026-11-15" }),
+      insertar("campana", { id: "ej-2026", playa_id: "ejemplo", version_id: "minimo", nombre: "Campaña de prueba", inicio: "2026-11-01", modo: "en_linea", activa: true }),
+      insertar("campana", { id: "cf-2026", playa_id: "confital", version_id: "minimo", nombre: "Confital de prueba", inicio: "2026-11-01", modo: "en_linea", activa: true }),
       insertar("canal", { codigo: "EJ-A01-v1", playa_id: "ejemplo", tipo: "cartel", unidad_codigo: "A" }),
-      insertar("canal", { codigo: "CF-D01-v1", playa_id: "confital", tipo: "cartel", unidad_codigo: "D" }),
       insertar("usuario_rol", { usuario: TECNICO_A, municipio_id: "municipio-de-ejemplo", rol: "tecnico" }),
       insertar("usuario_rol", { usuario: TECNICO_B, municipio_id: "las-palmas-de-gran-canaria", rol: "tecnico" }),
+      insertar("reporte", { playa_id: "ejemplo", categoria: "LIM", unidad_codigo: "A", texto: "Basura junto al paseo", dia: "2026-11-15" }),
     ].join("\n"),
   );
+  await db.exec(sqlCampana(EJ.config, EJ.campana, EJ.cuestionario, EJ.lugares) + sqlCampana(CF.config, CF.campana, CF.cuestionario, CF.lugares));
+  // Variantes de la campaña de ejemplo: cerrada, que aún no ha empezado y con un tope de 2 respuestas al día.
+  for (const cambios of [{ id: "ej-cerrada", activa: false }, { id: "ej-futura", inicio: hace(-30) }, { id: "ej-tope", topeDiario: 2 }])
+    await db.exec(sqlCampana(EJ.config, { ...EJ.campana, ...cambios, canales: [] }, EJ.cuestionario, EJ.lugares));
 }, 120_000);
 afterAll(async () => db?.close());
 
@@ -44,34 +71,135 @@ describe("alta de una playa desde su configuración", () => {
     );
     expect(r.rows[0]).toEqual({ invalidas: 0, fuera: 0 });
   });
+  test("una campaña entra con su cuestionario, sus lugares y sus canales, y se puede volver a cargar", async () => {
+    await db.exec(sqlCampana(CF.config, CF.campana, CF.cuestionario, CF.lugares));
+    const r = await db.query<{ canales: number; barrios: number; modulo: boolean }>(
+      "select (select count(*)::int from canal where playa_id = 'confital') as canales, jsonb_array_length(c.lugares -> 'mismo_municipio') as barrios, p.config -> 'modulos' ? 'acceso_rodado_cerrado' as modulo from campana c join playa p on p.id = c.playa_id where c.id = 'confital-2026'",
+    );
+    expect(r.rows[0]).toEqual({ canales: 10, barrios: CF.lugares.mismo_municipio.length, modulo: true });
+  });
 });
 
-describe("el público", () => {
-  test("puede responder en una campaña activa con un canal de esa playa", async () => {
-    await como(db, "anon", () => db.exec(respuesta("ej-2026", "EJ-A01-v1", "2026-11-15", { espacio: "Amplio" })));
+describe("el público responde solo por responder()", () => {
+  test("una respuesta completa entra: por el QR de un cartel, por un enlace, presencial y sin canal", async () => {
+    const antes = await cuantas("ejemplo-prueba");
+    const cartel = completa(EJ, "EJ-A-01-v1"), enlace = completa(EJ, "EJ-WEB-v1"), presencial = completa(EJ, "EJ-ENC-v1");
+    for (const e of [cartel, enlace, presencial, completa(EJ)]) await responder(e);
+    expect(await cuantas("ejemplo-prueba")).toBe(antes + 4);
+    // Con el QR, la franja y el tipo de día salen del reloj; quien encuesta apunta además las personas contadas.
+    expect(cartel.franja).toMatch(/^(manana|mediodia|tarde)$/);
+    expect(cartel.respuestas["contexto.tipo_dia"]).toMatch(/^(pico|valle)$/);
+    expect([cartel.modo, presencial.modo, presencial.respuestas["contexto.personas_contadas"], cartel.respuestas["contexto.personas_contadas"]]).toEqual(["en_linea", "presencial", 12, undefined]);
+    // El Confital tiene módulos que añaden preguntas (cierre al baño y a los vehículos); la playa de ejemplo, no.
+    await responder(completa(CF, "CF-D-01-v1"));
+    await expect(responder(sin(completa(CF, "CF-D-01-v1"), "condicionante.cierre_bano"))).rejects.toThrow(/respuesta_no_valida/);
+    await expect(responder(con(completa(EJ, "EJ-A-01-v1"), { "condicionante.cierre_bano": "si" }))).rejects.toThrow(/respuesta_no_valida/);
   });
-  test("no puede responder con un canal de otra playa, en una campaña cerrada ni antes de que empiece", async () => {
-    await expect(como(db, "anon", () => db.exec(respuesta("ej-2026", "CF-D01-v1", "2026-11-15", { espacio: "Amplio" })))).rejects.toThrow(/row-level security/);
-    await expect(como(db, "anon", () => db.exec(respuesta("ej-cerrada", null, "2026-11-15", { espacio: "Amplio" })))).rejects.toThrow(/row-level security/);
-    await expect(como(db, "anon", () => db.exec(respuesta("ej-2026", null, "2026-10-01", { espacio: "Amplio" })))).rejects.toThrow(/row-level security/);
+
+  test("un reintento del mismo envío no guarda la respuesta dos veces", async () => {
+    const e = completa(EJ, "EJ-A-01-v1"), antes = await cuantas("ejemplo-prueba");
+    await responder(e);
+    await responder(e);
+    expect(await cuantas("ejemplo-prueba")).toBe(antes + 1);
   });
-  test("no puede leer respuestas individuales, reportes ni conflictos sin publicar", async () => {
-    for (const tabla of ["respuesta", "reporte", "conflicto"]) await expect(como(db, "anon", () => db.query(`select * from ${tabla}`))).rejects.toThrow(/permission denied/);
+
+  test("no entra nada que no sea del cuestionario: ni preguntas ni respuestas inventadas, ni texto libre", async () => {
+    const e = () => completa(EJ, "EJ-ENC-v1"), antes = await cuantas("ejemplo-prueba");
+    const intentos: Envio[] = [
+      con(e(), { inventada: "x" }),
+      con(e(), { espacio: "Enorme, de verdad" }), // texto que no es ningún código
+      con(e(), { espacio: ["muy_amplio"] }),
+      con(e(), { espacio: null }),
+      con(e(), { espacio: 3 }),
+      con(e(), { "perfil.lugar": "Calle Mayor 3, 2.º B" }), // un lugar fuera de la lista
+      con(e(), { "perfil.procedencia": "otro_municipio" }), // el lugar ya no es de la lista de esa respuesta
+      con(e(), { "contexto.personas_contadas": "12" }),
+      con(e(), { "contexto.personas_contadas": 12.5 }),
+      con(e(), { "contexto.personas_contadas": 999_999 }),
+      con(e(), { "contexto.zona": "A" }), // la zona y la franja van en su columna, no aquí
+      con(e(), { "contexto.franja": "manana" }),
+      con(completa(EJ, "EJ-A-01-v1"), { "contexto.personas_contadas": 12 }), // solo la apunta quien encuesta
+      sin(e(), "espacio"), // falta una obligatoria
+      { ...e(), respuestas: [] as unknown as Envio["respuestas"] },
+      { ...e(), franja: "noche" },
+      { ...e(), modo: "telepatia" as Envio["modo"] },
+      { ...e(), lugar_otro: "Mi pueblo" }, // texto de «Otro» sin haber elegido «Otro»
+      { ...e(), envio: null as unknown as string },
+    ];
+    for (const i of intentos) await expect(responder(i), JSON.stringify(i).slice(0, 200)).rejects.toThrow(/respuesta_no_valida/);
+    // La valoración de cada servicio es opcional: sin ella, entra.
+    await responder(sin(e(), "servicio.limpieza"));
+    expect(await cuantas("ejemplo-prueba")).toBe(antes + 1);
   });
-  test("puede reportar un conflicto, que entra como «nuevo»; no puede marcarlo como validado", async () => {
-    await como(db, "anon", () => db.exec(insertar("reporte", { playa_id: "ejemplo", categoria: "LIM", unidad_codigo: "A", texto: "Basura junto al paseo", dia: "2026-11-15" })));
-    await expect(como(db, "anon", () => db.exec(insertar("reporte", { playa_id: "ejemplo", categoria: "LIM", dia: "2026-11-15", estado: "validado" })))).rejects.toThrow(/row-level security/);
-    // tampoco puede proponer su reporte como cita pública
-    await expect(como(db, "anon", () => db.exec(insertar("reporte", { playa_id: "ejemplo", categoria: "LIM", texto: "Hola", dia: "2026-11-15", cita_publica: true })))).rejects.toThrow(/row-level security/);
+
+  test("la zona, el canal, la campaña y el día tienen que ser los suyos", async () => {
+    const e = () => completa(EJ, "EJ-A-01-v1");
+    await expect(responder({ ...e(), unidad: "Z9" })).rejects.toThrow(/zona_no_valida/);
+    await expect(responder({ ...e(), unidad: null })).rejects.toThrow(/zona_no_valida/);
+    await expect(responder({ ...e(), canal: "CF-D-01-v1" })).rejects.toThrow(/canal_no_valido/); // de otra playa
+    await expect(responder({ ...e(), canal: "NO-EXISTE" })).rejects.toThrow(/canal_no_valido/);
+    for (const campana of ["ej-cerrada", "ej-futura", "no-existe"]) await expect(responder({ ...e(), campana })).rejects.toThrow(/campana_cerrada/);
+    await expect(responder({ ...e(), dia: "2026-10-01" })).rejects.toThrow(/campana_cerrada/); // antes de que empiece
+    // La cola sin conexión envía después: vale un día de la última semana, no de hace diez días ni de pasado mañana.
+    await responder({ ...e(), dia: hace(6) });
+    await expect(responder({ ...e(), dia: hace(10) })).rejects.toThrow(/dia_no_valido/);
+    await expect(responder({ ...e(), dia: hace(-3) })).rejects.toThrow(/dia_no_valido/);
+  });
+
+  test("«Otro» lugar: lo escrito va a moderación, recortado, y no llega a lo público", async () => {
+    const otro = con(completa(EJ, "EJ-A-01-v1"), { "perfil.lugar": "Otro" });
+    await responder({ ...otro, lugar_otro: `  Un   caserío\tcon nombre ${"muy ".repeat(30)}largo ` });
+    await responder({ ...otro, envio: randomUUID() }); // «Otro» sin escribir nada también vale
+    const propuestos = await db.query<{ texto: string; estado: string }>("select texto, estado from lugar_propuesto");
+    expect(propuestos.rows).toHaveLength(1);
+    expect(propuestos.rows[0].texto).toHaveLength(60);
+    expect(propuestos.rows[0]).toMatchObject({ estado: "nuevo" });
+    expect(propuestos.rows[0].texto.startsWith("Un   caserío con nombre")).toBe(true);
+    await expect(como(db, "anon", () => db.query("select * from lugar_propuesto"))).rejects.toThrow(/permission denied/);
+    const publico = await como(db, "anon", () => db.query<{ opcion: string }>("select distinct opcion from v_indicador where campana_id = 'ejemplo-prueba' and pregunta = 'perfil.lugar'"));
+    expect(publico.rows.every((x) => [...EJ.lugares.mismo_municipio, "Otro"].includes(x.opcion))).toBe(true);
+    // Solo lo ve el personal técnico de ese municipio.
+    const ve = async (u: string) => (await como(db, { usuario: u }, () => db.query("select id from lugar_propuesto"))).rows.length;
+    expect([await ve(TECNICO_A), await ve(TECNICO_B)]).toEqual([1, 0]);
+  });
+
+  test("tope diario: por encima, la base rechaza; los reintentos no cuentan", async () => {
+    const e = () => completa(EJ, undefined, { campana: "ej-tope" });
+    const primera = e();
+    await responder(primera);
+    await responder(primera);
+    await responder(e());
+    await expect(responder(e())).rejects.toThrow(/tope_diario/);
+    expect(await cuantas("ej-tope")).toBe(2);
+    await responder(primera); // un reintento de algo ya guardado no es un rechazo
+  });
+
+  test("no puede escribir en las tablas, ni una fila ni muchas, ni leer lo que no es público", async () => {
+    const fila = respuesta("ejemplo-prueba", null, hace(0), { espacio: "muy_amplio" });
+    await expect(como(db, "anon", () => db.exec(fila))).rejects.toThrow(/permission denied/);
+    await expect(como(db, "anon", () => db.exec("insert into respuesta (campana_id, dia, franja, modo, respuestas) select 'ejemplo-prueba', current_date, 'manana', 'en_linea', '{}' from generate_series(1, 1000)"))).rejects.toThrow(/permission denied/);
+    await expect(como(db, "anon", () => db.exec("update campana set tope_diario = 1000000"))).rejects.toThrow(/permission denied/);
+    for (const tabla of ["respuesta", "reporte", "conflicto", "usuario_rol", "recepcion_diaria", "lugar_propuesto", "cruce_publico"])
+      await expect(como(db, "anon", () => db.query(`select * from ${tabla}`)), tabla).rejects.toThrow(/permission denied/);
+    await expect(como(db, "anon", () => db.query("select app.rechazar('x')"))).rejects.toThrow(/permission denied/);
+    // Tampoco con una cuenta recién creada (cualquiera puede registrarse si el registro está abierto): no es de ningún municipio.
+    const cualquiera = "33333333-3333-3333-3333-333333333333";
+    await expect(como(db, { usuario: cualquiera }, () => db.exec(fila))).rejects.toThrow(/permission denied/);
+    for (const tabla of ["respuesta", "reporte", "conflicto", "lugar_propuesto", "usuario_rol"]) expect((await como(db, { usuario: cualquiera }, () => db.query(`select * from ${tabla}`))).rows, tabla).toEqual([]);
+  });
+
+  test("todavía no puede reportar conflictos: esa entrada se abre con el reporte ciudadano (B-17)", async () => {
+    for (const rol of ["anon", { usuario: TECNICO_A }] as const)
+      await expect(como(db, rol, () => db.exec(insertar("reporte", { playa_id: "ejemplo", categoria: "LIM", unidad_codigo: "A", texto: "Basura junto al paseo", dia: hace(0) })))).rejects.toThrow(/permission denied/);
   });
 });
 
 describe("reglas de publicación", () => {
   test("un grupo con menos de 10 respuestas no se publica; con 10, sí", async () => {
-    for (let i = 0; i < 8; i++) await db.exec(respuesta("ej-2026", "EJ-A01-v1", "2026-11-15", { espacio: i < 6 ? "Amplio" : "Adecuado" }));
-    const cuantas = async () =>
+    for (let i = 0; i < 9; i++) await db.exec(respuesta("ej-2026", "EJ-A01-v1", "2026-11-15", { espacio: i < 7 ? "Amplio" : "Adecuado" }));
+    const cuantasFilas = async () =>
       (await como(db, "anon", () => db.query<{ n: number }>("select count(*)::int as n from v_indicador where campana_id = 'ej-2026' and pregunta = 'espacio'"))).rows[0].n;
-    expect(await cuantas()).toBe(0); // 9 respuestas
+    expect(await cuantasFilas()).toBe(0); // 9 respuestas
     await db.exec(respuesta("ej-2026", "EJ-A01-v1", "2026-11-16", { espacio: "Amplio" }));
     const filas = await como(db, "anon", () =>
       db.query("select opcion, n_opcion, n_total from v_indicador where campana_id = 'ej-2026' and pregunta = 'espacio' and mes is null and unidad_codigo is null order by opcion"),
@@ -121,8 +249,8 @@ describe("reglas de publicación", () => {
 describe("personal técnico", () => {
   test("cada técnico ve solo las respuestas de su municipio", async () => {
     const campanas = async (u: string) => (await como(db, { usuario: u }, () => db.query<{ campana_id: string }>("select distinct campana_id from respuesta order by 1"))).rows.map((x) => x.campana_id);
-    expect(await campanas(TECNICO_A)).toEqual(["ej-2026"]);
-    expect(await campanas(TECNICO_B)).toEqual(["cf-2026"]);
+    expect(await campanas(TECNICO_A)).toEqual(["ej-2026", "ej-tope", "ejemplo-prueba"]);
+    expect(await campanas(TECNICO_B)).toEqual(["cf-2026", "confital-2026"]);
   });
   test("el técnico modera los reportes de su municipio y no los de otro", async () => {
     const validar = (u: string) => como(db, { usuario: u }, () => db.query("update reporte set estado = 'validado' where playa_id = 'ejemplo' returning id"));

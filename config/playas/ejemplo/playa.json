@@ -1,5 +1,6 @@
 {
   "id": "ejemplo",
+  "prefijo": "EJ",
   "nombre": "Playa de ejemplo (ficticia)",
   "municipio": "Municipio de ejemplo",
   "isla": "Isla de ejemplo",

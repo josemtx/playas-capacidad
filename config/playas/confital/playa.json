@@ -1,5 +1,6 @@
 {
   "id": "confital",
+  "prefijo": "CF",
   "nombre": "El Confital",
   "municipio": "Las Palmas de Gran Canaria",
   "isla": "Gran Canaria",
@@ -19,6 +20,7 @@
   "modulos": [
     "surf",
     "bano_no_recomendado",
+    "acceso_rodado_cerrado",
     "espacio_protegido"
   ],
   "pie": {

@@ -1,0 +1,32 @@
+{
+  "id": "ejemplo-prueba",
+  "nombre": "PRUEBA · Demostración con respuestas ficticias",
+  "cuestionario": "troncal-1.0",
+  "inicio": "2026-11-01",
+  "fin": null,
+  "modo": "mixto",
+  "canales": [
+    {
+      "codigo": "EJ-A-01-v1",
+      "tipo": "cartel",
+      "unidad": "A",
+      "descripcion": "Arena"
+    },
+    {
+      "codigo": "EJ-B-01-v1",
+      "tipo": "cartel",
+      "unidad": "B",
+      "descripcion": "Paseo"
+    },
+    {
+      "codigo": "EJ-ENC-v1",
+      "tipo": "presencial",
+      "descripcion": "Encuesta presencial"
+    },
+    {
+      "codigo": "EJ-WEB-v1",
+      "tipo": "web",
+      "descripcion": "Enlace desde la web"
+    }
+  ]
+}

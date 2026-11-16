@@ -1,0 +1,36 @@
+{
+  "isla": "Gran Canaria",
+  "nota": "BORRADOR para que lo revise Adrián. Municipios de la isla y, de cada uno, sus barrios (vacío = todavía sin lista: se pregunta con texto, que va a moderación). Los nombres del estudio se mantienen tal cual para poder comparar («Santa Catalina - Las Canteras», «San Lázaro»…). La lista de barrios de Las Palmas de Gran Canaria no es la oficial completa.",
+  "municipios": {
+    "Agaete": [],
+    "Agüimes": [],
+    "Artenara": [],
+    "Arucas": [],
+    "Firgas": [],
+    "Gáldar": [],
+    "Ingenio": [],
+    "La Aldea de San Nicolás": [],
+    "Las Palmas de Gran Canaria": [
+      "Alcaravaneras", "Almatriche", "Altavista", "Arenales", "Barrio Atlántico", "Canalejas", "Casablanca", "Casa Ayala", "Ciudad del Campo", "Ciudad Jardín",
+      "Costa Ayala", "Cruz de Piedra", "El Batán", "El Cardón", "El Lasso", "El Polvorín", "El Román", "El Secadero", "El Zardo", "Escaleritas",
+      "Fincas Unidas", "Guanarteme", "Hoya Andrea", "Hoya de la Plata", "Isla Perdida", "Jinámar", "La Feria", "La Galera", "La Isleta", "La Minilla",
+      "La Montañeta", "La Paterna", "Ladera Alta", "Las Chumberas", "Las Coloradas", "Las Mesas", "Las Rehoyas", "Las Torres", "Lomo Apolinario", "Lomo Blanco",
+      "Lomo Los Frailes", "Los Giles", "Los Tarahales", "Lugo", "Marzagán", "Miller Bajo", "Nueva Isleta", "Pedro Hidalgo", "Piletas", "Salto del Negro",
+      "San Antonio", "San Cristóbal", "San Francisco de Paula", "San José", "San Juan", "San Lázaro", "San Lorenzo", "San Nicolás", "San Roque",
+      "Santa Catalina - Las Canteras", "Schamann", "Siete Palmas", "Tafira Alta", "Tafira Baja", "Tamaraceite", "Tenoya", "Tres Palmas", "Triana",
+      "Vega de San José", "Vegueta", "Zárate", "Zurbarán"
+    ],
+    "Mogán": [],
+    "Moya": [],
+    "San Bartolomé de Tirajana": [],
+    "Santa Brígida": [],
+    "Santa Lucía de Tirajana": [],
+    "Santa María de Guía": [],
+    "Tejeda": [],
+    "Telde": [],
+    "Teror": [],
+    "Valleseco": [],
+    "Valsequillo": [],
+    "Vega de San Mateo": []
+  }
+}

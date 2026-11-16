@@ -1,6 +1,8 @@
 // Generación de SQL a partir de datos de confianza (configuración del repositorio y datos del estudio).
 // Todo valor pasa por lit(): nunca se concatena texto sin escapar.
-import type { ConfigPlaya } from "../src/nucleo/config.ts";
+import type { Campana } from "../src/nucleo/campana.ts";
+import { slug, type ConfigPlaya } from "../src/nucleo/config.ts";
+import type { Cuestionario } from "../src/nucleo/cuestionario.ts";
 
 export const lit = (v: unknown): string => {
   if (v === null || v === undefined) return "null";
@@ -19,14 +21,18 @@ export const insertar = (tabla: string, fila: Record<string, unknown>, geo: Reco
   return `insert into ${tabla} (${cols.join(", ")}) values (${vals.join(", ")});`;
 };
 
+// Inserta o, si ya existe (por su clave), actualiza: el SQL se puede ejecutar más de una vez.
+export const upsert = (tabla: string, fila: Record<string, unknown>, clave: string) => {
+  const cols = Object.keys(fila);
+  const resto = cols.filter((c) => c !== clave).map((c) => `${c} = excluded.${c}`);
+  return `insert into ${tabla} (${cols.join(", ")}) values (${Object.values(fila).map(lit).join(", ")}) on conflict (${clave}) do update set ${resto.join(", ")};`;
+};
+
 // Geometría GeoJSON → PostGIS (WGS84, en el esquema «extensions»). `multi` convierte un polígono en multipolígono.
 export const geom = (g: unknown, multi = false) => {
   const s = `extensions.st_setsrid(extensions.st_geomfromgeojson(${lit(JSON.stringify(g))}), 4326)`;
   return multi ? `extensions.st_multi(${s})` : s;
 };
-
-export const slug = (t: string) =>
-  t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 // Alta de una playa en la base de datos a partir de config/playas/<id>/.
 export function sqlPlaya({ playa, capacidad, taxonomia, unidades }: ConfigPlaya) {
@@ -43,4 +49,19 @@ export function sqlPlaya({ playa, capacidad, taxonomia, unidades }: ConfigPlaya)
     ...taxonomia.categorias.map((c) => insertar("categoria", { playa_id: playa.id, codigo: c.codigo, nombre: c.nombre, responsable: c.responsable, sensible: !!c.sensible })),
   ];
   return lineas.join("\n") + "\n";
+}
+
+// Una campaña en la base de datos, desde config/playas/<id>/campanas/<campaña>.json: su cuestionario
+// (con el que responder() comprueba cada respuesta), sus lugares de procedencia y sus canales. Se
+// puede volver a ejecutar tras cambiar la configuración (cerrarla, añadir un cartel…). También pone
+// al día la configuración de la playa en la base (sus módulos deciden qué preguntas se hacen).
+export function sqlCampana({ playa }: ConfigPlaya, c: Campana, cuestionario: Cuestionario, lugares: Record<string, string[]>) {
+  return [
+    "begin;",
+    `update playa set config = ${lit(playa)} where id = ${lit(playa.id)};`,
+    upsert("cuestionario_version", { id: cuestionario.id, preguntas: cuestionario.preguntas, publicada: c.inicio }, "id").replace(", publicada = excluded.publicada", ""),
+    upsert("campana", { id: c.id, playa_id: playa.id, version_id: cuestionario.id, nombre: c.nombre, inicio: c.inicio, fin: c.fin ?? null, modo: c.modo, activa: c.activa !== false, tope_diario: c.topeDiario ?? 300, lugares }, "id"),
+    ...c.canales.map((k) => upsert("canal", { codigo: k.codigo, playa_id: playa.id, tipo: k.tipo, unidad_codigo: k.unidad ?? null, descripcion: k.descripcion ?? null }, "codigo")),
+    "commit;",
+  ].join("\n") + "\n";
 }

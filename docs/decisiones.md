@@ -64,3 +64,25 @@ Resumen de las decisiones de la auditoría de noviembre de 2026. Las tres primer
 - La API devuelve un máximo de filas por petición (1000): el lector pide por tramos. Un test simula la API sobre la base local, con tramos de 100, y comprueba que sale exactamente lo mismo.
 - Las respuestas del TFM no se suben hasta validar el texto legal (B-04): sus agregados siguen saliendo de la base local, y `datos:nube` solo escribe las campañas y playas que tienen datos en la nube.
 - Plan gratuito: el proyecto se pausa tras una semana sin actividad y se reactiva desde el panel.
+
+## ADR-012 · El público responde por una sola puerta, que lo comprueba todo (16/11/2026)
+
+**Decisión.** El público ya no escribe en ninguna tabla. Solo puede llamar a la función `responder()` (migración 0008), que guarda **una** respuesta cada vez después de comprobarla contra el cuestionario de su campaña. Aprobado por Jose (decisiones 1 a 7 del 16/11/2026).
+
+**Por qué.** La clave pública va dentro de la página del formulario, así que cualquiera puede usarla. Antes, `respuesta.respuestas` aceptaba cualquier JSON y cualquier número de filas: con 10 inserciones iguales, un texto inventado habría llegado a `v_indicador` y a la web.
+
+**Qué comprueba `responder()`.**
+- La campaña está activa y el día cae dentro de ella. El día y la franja los pone el móvil al responder; la base acepta como mucho una semana de retraso (la cola sin conexión) y un día de adelanto (husos horarios). *Descartado:* que los ponga la base al recibir: una respuesta guardada sin cobertura quedaría con el día equivocado.
+- El canal, si lo hay, es de esa playa; la zona es una unidad de esa playa.
+- Cada respuesta es de una pregunta del cuestionario que vale en ese modo y en esa playa (sus módulos), y su valor es uno de sus códigos, un entero en su rango o un lugar de la lista de la campaña. **No entra texto libre.**
+- Están todas las obligatorias.
+- «Otro» en el lugar de procedencia: lo que la persona escribe va a `lugar_propuesto`, que solo ve el personal técnico de ese municipio; en los resultados cuenta como «Otro».
+- Tope diario por campaña (300 por defecto, `campana.tope_diario`), contado en `recepcion_diaria` por día de llegada: acota los envíos masivos **sin guardar la IP ni la hora**. Por encima, la API responde 429 y el formulario lo reintenta otro día. *Descartado por ahora:* un captcha (mete a un tercero) y limitar por IP (habría que tratarla).
+- `envio` (un identificador al azar que crea el navegador para cada respuesta) evita duplicados cuando el formulario reintenta.
+
+**Consecuencias.**
+- La campaña vive en la configuración (`config/playas/<id>/campanas/<campaña>.json`) y `npm run campana:sql` escribe el SQL que la crea o la pone al día en la base, con su cuestionario y sus lugares (`config/lugares/`).
+- El cuestionario dice además qué preguntas dependen de un módulo de la playa (cierre al baño, cierre a los vehículos), qué rango admite un número y de qué respuesta dependen las listas de lugares.
+- La entrada pública de reportes de conflictos queda cerrada hasta que exista el reporte ciudadano (B-17): aceptaba texto libre, una geometría en cualquier sitio y la ruta de una foto.
+- El registro de cuentas de Supabase debe estar desactivado. Aunque no lo esté, una cuenta recién creada no es de ningún municipio y no ve nada (hay un test).
+- **Riesgo conocido, sin resolver (decisión pendiente):** restando al total los grupos publicados se puede deducir el reparto de un grupo oculto. En el estudio del Confital, el total menos las zonas C, D y F da las respuestas de las 7 personas de las zonas no publicadas, pregunta a pregunta. Afecta a lo ya publicado, no solo a la API. La solución habitual es ocultar también el grupo publicado más pequeño o juntarlo con los ocultos («otras zonas»); cambia lo que se ve en el panel.

@@ -1,8 +1,10 @@
 // Lectura de la configuración de las playas y de los cuestionarios desde disco (Node). La web la importa con Vite.
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import type { ConfigPlaya } from "../src/nucleo/config.ts";
+import type { Campana } from "../src/nucleo/campana.ts";
+import { slug, type ConfigPlaya, type Playa } from "../src/nucleo/config.ts";
 import type { Cuestionario } from "../src/nucleo/cuestionario.ts";
+import { lugaresDe } from "../src/nucleo/lugares.ts";
 
 export const RAIZ_PLAYAS = "config/playas";
 const RAIZ_CUESTIONARIOS = "config/cuestionarios";
@@ -15,4 +17,16 @@ export const idsPlayas = () => readdirSync(RAIZ_PLAYAS, { withFileTypes: true })
 export const leerPlaya = (id: string): ConfigPlaya => {
   const dir = join(RAIZ_PLAYAS, id);
   return { playa: json(dir, "playa.json"), capacidad: json(dir, "capacidad.json"), taxonomia: json(dir, "taxonomia.json"), unidades: json(dir, "unidades.geojson") };
+};
+
+// Campañas de una playa (config/playas/<id>/campanas/<campaña>.json).
+const dirCampanas = (playa: string) => join(RAIZ_PLAYAS, playa, "campanas");
+export const idsCampanas = (playa: string) => (existsSync(dirCampanas(playa)) ? readdirSync(dirCampanas(playa)).filter((f) => f.endsWith(".json")).map((f) => f.slice(0, -5)).sort() : []);
+export const leerCampana = (playa: string, id: string): Campana => json(dirCampanas(playa), `${id}.json`);
+
+// Lugares de procedencia que admite una playa (config/lugares/): los comunes y los de su isla, si tiene lista.
+const RAIZ_LUGARES = "config/lugares";
+export const leerLugares = (playa: Playa) => {
+  const isla = `${slug(playa.isla)}.json`;
+  return lugaresDe(playa, existsSync(join(RAIZ_LUGARES, isla)) ? json(RAIZ_LUGARES, isla) : undefined, json(RAIZ_LUGARES, "comun.json"));
 };
