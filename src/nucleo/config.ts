@@ -31,7 +31,7 @@ export type Uso = {
   capacidadManejo: number;
   calculo?: { superficie: number; unidadSuperficie: string; espacioPorPersona: number; factores: Factor[] };
 };
-export type Unidad = { codigo: string; nombre: string; color: string; usos: Uso[]; nota?: string };
+export type Unidad = { codigo: string; nombre: string; color: string; usos: Uso[]; nota?: string; articulo?: "el" | "la" }; // artículo: «el área de reposo» (si no, «la»)
 export type Capacidad = { metodo: string; unidades: Unidad[] };
 
 export type Categoria = { codigo: string; nombre: string; responsable: string; sensible?: boolean };
@@ -39,7 +39,9 @@ export type Taxonomia = { categorias: Categoria[]; conflictosEstudio?: { id: str
 
 export type Unidades = { type: "FeatureCollection"; features: { properties: { codigo: string; nombre: string }; geometry: { type: string; coordinates: unknown } }[] };
 
-export type ConfigPlaya = { playa: Playa; capacidad: Capacidad; taxonomia: Taxonomia; unidades: Unidades };
+// Interpretaciones del equipo que el panel muestra junto a las cifras (panel.json): solo valen para esa playa.
+export type TextosPanel = { nota?: string; intros?: Record<string, string>; frases?: Record<string, string> };
+export type ConfigPlaya = { playa: Playa; capacidad: Capacidad; taxonomia: Taxonomia; unidades: Unidades; panel?: TextosPanel };
 export type Resultado = { errores: string[]; avisos: string[] };
 
 export const HEX = /^#[0-9a-f]{6}$/i;

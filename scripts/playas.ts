@@ -16,7 +16,7 @@ export const idsPlayas = () => readdirSync(RAIZ_PLAYAS, { withFileTypes: true })
 
 export const leerPlaya = (id: string): ConfigPlaya => {
   const dir = join(RAIZ_PLAYAS, id);
-  return { playa: json(dir, "playa.json"), capacidad: json(dir, "capacidad.json"), taxonomia: json(dir, "taxonomia.json"), unidades: json(dir, "unidades.geojson") };
+  return { playa: json(dir, "playa.json"), capacidad: json(dir, "capacidad.json"), taxonomia: json(dir, "taxonomia.json"), unidades: json(dir, "unidades.geojson"), panel: existsSync(join(dir, "panel.json")) ? json(dir, "panel.json") : undefined };
 };
 
 // Campañas de una playa (config/playas/<id>/campanas/<campaña>.json).

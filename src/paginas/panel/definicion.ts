@@ -46,8 +46,18 @@ export type Kpi = { valor: string; texto: string; ic?: Intervalo };
 export type Panel = { kpis: Kpi[]; bloques: Bloque[] };
 
 const slug = (t: string) => t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-const bloque = (id: string, sobretitulo: string, titulo: string, intro: string, tarjetas: (Omit<Tarjeta, "id"> & { id?: string })[]): Bloque => ({
-  id, sobretitulo, titulo, intro, tarjetas: tarjetas.map((t) => ({ ...t, id: t.id ?? slug(t.titulo) })),
+// Cada tarjeta se calcula por separado. Si a la playa le falta esa pregunta, o el grupo o el cruce no
+// llegan a 10 respuestas (al empezar una campaña es lo normal), la tarjeta no sale y las demás, sí.
+const bloque = (id: string, sobretitulo: string, titulo: string, intro: string, tarjetas: (() => Omit<Tarjeta, "id"> & { id?: string })[]): Bloque => ({
+  id, sobretitulo, titulo, intro,
+  tarjetas: tarjetas.flatMap((crear) => {
+    try {
+      const t = crear();
+      return t.n > 0 ? [{ ...t, id: t.id ?? slug(t.titulo) }] : [];
+    } catch {
+      return []; // le falta algún dato (p. ej. solo hay una zona con respuestas)
+    }
+  }),
 });
 
 const total = (cs: Cat[]) => cs.reduce((a, c) => a + c.n, 0);
@@ -60,10 +70,7 @@ const enGrupo = (gs: Grupo[], grupo: string, claves: string[]) => {
   return g ? fmtPct(suma(g.cats, claves), total(g.cats)) : "–";
 };
 // El grupo donde más pesan unas respuestas (todos los grupos publicados tienen ya al menos 10).
-const dondeMas = (gs: Grupo[], claves: string[]) => gs.reduce((a, g) => (pct(suma(g.cats, claves), total(g.cats)) > pct(suma(a.cats, claves), total(a.cats)) ? g : a));
-// «Área de reposo» → «el área de reposo» (para los textos).
-const ARTICULO: Record<string, string> = { "Área de reposo": "el", "Talud coluvial": "el" };
-const conArticulo = (u: string) => `${ARTICULO[u] ?? "la"} ${u.charAt(0).toLowerCase()}${u.slice(1)}`;
+const dondeMas = (gs: Grupo[], claves: string[]) => gs.reduce((a, g) => (pct(suma(g.cats, claves), total(g.cats)) > pct(suma(a.cats, claves), total(a.cats)) ? g : a), gs[0]);
 const enHora = (g: Grupo) => (g.clave === "manana" ? "Por la mañana" : g.clave === "tarde" ? "Por la tarde" : "Al mediodía");
 const kpi = (exitos: number, de: number, texto: string): Kpi => ({ valor: fmtPct(exitos, de), texto, ic: de ? wilson(exitos, de) : undefined });
 
@@ -76,6 +83,14 @@ export function definir(ag: Agregados, config: ConfigPlaya, cuestionario: Cuesti
     return o ? rellenar(o.corto ?? o.es, config.playa) : (unidades[k] ?? k);
   };
   const { el: playa, al: aPlaya } = enFrase(config.playa.nombre); // «el Confital», «al Confital»
+  // «Área de reposo» → «el área de reposo»: el artículo de cada unidad lo dice capacidad.json (si no, «la»).
+  const articulos = Object.fromEntries(config.capacidad.unidades.map((u) => [u.nombre, u.articulo ?? "la"]));
+  const conArticulo = (u: string) => `${articulos[u] ?? "la"} ${u.charAt(0).toLowerCase()}${u.slice(1)}`;
+  // Lo que solo se puede decir de una playa (las interpretaciones de su equipo) vive en su
+  // configuración (panel.json). Sin ellas: una introducción neutra y una ayuda para leer el gráfico.
+  const intro = (id: string, neutra: string) => config.panel?.intros?.[id] ?? neutra;
+  const frase = (id: string) => config.panel?.frases?.[id] ?? "Cada barra es un grupo y muestra cómo se reparten sus respuestas.";
+  const cola = (id: string, antes = " ", sinFrase = "") => (config.panel?.frases?.[id] ? `${antes}${config.panel.frases[id]}` : sinFrase);
   // Orden de las respuestas de la pregunta p: el de sus opciones; si va por frecuencia (o no son
   // opciones: zonas y lugares), de más a menos, con «Otro» al final y los empates por su texto.
   const enOrden = (p: string, m: Map<string, number>) => {
@@ -118,40 +133,40 @@ export function definir(ag: Agregados, config: ConfigPlaya, cuestionario: Cuesti
   ];
 
   // 1 · Quién viene
-  const sexo = cats("perfil.sexo");
+  const sexo = cats("perfil.sexo"), hombres = suma(sexo, ["hombre"]), mujeres = suma(sexo, ["mujer"]);
   const edad = cats("perfil.edad"), est = cats("perfil.estudios");
   const lugares = ag.cruces[claveCruce({ a: "perfil.procedencia", b: "perfil.lugar" })] ?? {};
   const barrios = deRecuento("perfil.lugar", lugares.mismo_municipio), munis = deRecuento("perfil.lugar", lugares.otro_municipio);
   const sinOtro = (cs: Cat[]) => cs.filter((c) => c.clave !== "Otro").map((c) => c.etiqueta); // «Otro»: lugares con menos de 5 personas
   const fuera = proc.filter((c) => ["otra_isla", "turismo_nacional", "turismo_internacional"].includes(c.clave!));
   const notaLugar = "Los lugares con menos de 5 personas se agrupan en «Otro».";
-  bloques.push(bloque("quien", "Perfil de quien visita", `¿Quién viene ${aPlaya}?`, "Sobre todo gente de la ciudad, que viene a menudo y a pie.", [
-    { titulo: "Sexo", n: n("perfil.sexo"), destacado: `Responden algo más hombres (${fmtPct(sexo[0].n, total(sexo))}) que mujeres (${fmtPct(sexo[1]?.n ?? 0, total(sexo))}).`, dibujar: (el) => anillo(el, sexo, { titulo: "Sexo", centro: mayor(sexo) }) },
-    { titulo: "Edad", n: n("perfil.edad"), destacado: `El grupo más numeroso tiene ${mayor(edad).etiqueta.toLowerCase()} años (${fmtPct(mayor(edad).n, total(edad))}).`, dibujar: (el) => barras(el, edad, { titulo: "Edad" }) },
-    { titulo: "De dónde vienen", n: n("perfil.procedencia"), destacado: `${fmtPct(suma(proc, ["mismo_municipio"]), total(proc))} vive en el propio municipio de ${config.playa.municipio}.`, dibujar: (el) => barras(el, proc, { titulo: "Procedencia" }) },
-    { titulo: "Nivel de estudios", n: n("perfil.estudios"), destacado: `${fmtPct(mayor(est).n, total(est))} tiene estudios ${mayor(est).etiqueta.toLowerCase()}.`, dibujar: (el) => barras(el, est, { titulo: "Estudios" }) },
-    {
+  bloques.push(bloque("quien", "Perfil de quien visita", `¿Quién viene ${aPlaya}?`, intro("quien", "Quién responde: sexo, edad, estudios y de dónde viene."), [
+    () => ({ titulo: "Sexo", n: n("perfil.sexo"), destacado: hombres >= mujeres ? `Responden algo más hombres (${fmtPct(hombres, total(sexo))}) que mujeres (${fmtPct(mujeres, total(sexo))}).` : `Responden algo más mujeres (${fmtPct(mujeres, total(sexo))}) que hombres (${fmtPct(hombres, total(sexo))}).`, dibujar: (el) => anillo(el, sexo, { titulo: "Sexo", centro: mayor(sexo) }) }),
+    () => ({ titulo: "Edad", n: n("perfil.edad"), destacado: `El grupo más numeroso tiene ${mayor(edad).etiqueta.toLowerCase()} años (${fmtPct(mayor(edad).n, total(edad))}).`, dibujar: (el) => barras(el, edad, { titulo: "Edad" }) }),
+    () => ({ titulo: "De dónde vienen", n: n("perfil.procedencia"), destacado: `${fmtPct(suma(proc, ["mismo_municipio"]), total(proc))} vive en el propio municipio de ${config.playa.municipio}.`, dibujar: (el) => barras(el, proc, { titulo: "Procedencia" }) }),
+    () => ({ titulo: "Nivel de estudios", n: n("perfil.estudios"), destacado: `${fmtPct(mayor(est).n, total(est))} tiene estudios ${mayor(est).etiqueta.toLowerCase()}.`, dibujar: (el) => barras(el, est, { titulo: "Estudios" }) }),
+    () => ({
       titulo: `Barrios de ${config.playa.municipio}`, n: total(barrios), ancha: true, nota: notaLugar,
-      destacado: `${barrios[0].etiqueta} es, con diferencia, el barrio que más visitantes aporta (${barrios[0].n} personas). Los barrios de la Ciudad Baja concentran la mayoría, quizá por su mejor conexión en transporte público.`,
+      destacado: `${barrios[0].etiqueta} es, con diferencia, el barrio que más visitantes aporta (${barrios[0].n} personas).${cola("barrios")}`,
       dibujar: (el) => barras(el, barrios, { titulo: "Barrios", vertical: true, sinPct: true }),
-    },
-    {
+    }),
+    () => ({
       titulo: `Otros municipios de ${config.playa.isla}`, n: total(munis), nota: notaLugar,
       destacado: `${sinOtro(munis).slice(0, -1).join(", ")} y ${sinOtro(munis).at(-1)} son los municipios que más visitantes aportan.`,
       dibujar: (el) => barras(el, munis, { titulo: "Municipios", sinPct: true }),
-    },
-    {
+    }),
+    () => ({
       titulo: `Y más allá de ${config.playa.isla}`, n: total(fuera),
       destacado: `${fmtPct(total(fuera), total(proc))} viene de fuera de ${config.playa.isla}: de otras islas, del resto de España o de otros países.`,
       dibujar: (el) => barras(el, fuera, { titulo: `Procedencia fuera de ${config.playa.isla}`, sinPct: true }),
-    },
+    }),
   ]));
 
   // 2 · Por qué viene
   const conoc = cats("motivo.conocimiento"), valora = cats("motivo.valora");
-  bloques.push(bloque("motivos", "Motivación de la visita", "¿Por qué viene la gente?", "Lo conocen porque viven cerca o se lo recomendaron, y lo que más valoran es la tranquilidad.", [
-    { titulo: `Cómo conocieron ${playa}`, n: n("motivo.conocimiento"), ancha: true, destacado: `«${mayor(conoc).etiqueta}» es la respuesta más común (${fmtPct(mayor(conoc).n, n("motivo.conocimiento"))}).`, dibujar: (el) => mosaico(el, conoc, { titulo: `Cómo conocieron ${playa}` }) },
-    { titulo: "Qué es lo que más valoran", n: n("motivo.valora"), ancha: true, destacado: `La ${mayor(valora).etiqueta.toLowerCase()} lo es todo: ${fmtPct(mayor(valora).n, n("motivo.valora"))} la elige como lo más valioso.`, dibujar: (el) => mosaico(el, valora, { titulo: "Qué valoran" }) },
+  bloques.push(bloque("motivos", "Motivación de la visita", "¿Por qué viene la gente?", intro("motivos", "Cómo conocieron la playa y qué es lo que más valoran de ella."), [
+    () => ({ titulo: `Cómo conocieron ${playa}`, n: n("motivo.conocimiento"), ancha: true, destacado: `«${mayor(conoc).etiqueta}» es la respuesta más común (${fmtPct(mayor(conoc).n, n("motivo.conocimiento"))}).`, dibujar: (el) => mosaico(el, conoc, { titulo: `Cómo conocieron ${playa}` }) }),
+    () => ({ titulo: "Qué es lo que más valoran", n: n("motivo.valora"), ancha: true, destacado: `La ${mayor(valora).etiqueta.toLowerCase()} lo es todo: ${fmtPct(mayor(valora).n, n("motivo.valora"))} la elige como lo más valioso.`, dibujar: (el) => mosaico(el, valora, { titulo: "Qué valoran" }) }),
   ]));
 
   // 3 · Cómo usa el espacio
@@ -159,20 +174,20 @@ export function definir(ag: Agregados, config: ConfigPlaya, cuestionario: Cuesti
   const dia = cats("contexto.tipo_dia"), franja = cats("contexto.franja"), zonas = cats("contexto.zona");
   const tiempo = cats("uso.estancia");
   const procMedio = cruce("perfil.procedencia", "uso.medio"), actTiempo = cruce("uso.actividad", "uso.estancia");
-  bloques.push(bloque("habitos", "Hábitos de uso", `¿Cómo usan ${playa}?`, "Llegan caminando, solos o en pareja, y sobre todo a pasear.", [
-    { titulo: "Cómo llegan", n: n("uso.medio"), destacado: `${fmtPct(suma(medio, ["caminando"]), total(medio))} llega caminando. Los colores van del medio más sostenible (verde) al que más contamina (rojo).`, dibujar: (el) => barras(el, medio, { titulo: "Medio de llegada" }) },
-    { titulo: "Con qué frecuencia vienen", n: n("uso.frecuencia"), destacado: `${fmtPct(suma(frec, ["diaria", "semanal"]), total(frec))} viene cada día o cada semana.`, dibujar: (el) => barras(el, frec, { titulo: "Frecuencia" }) },
-    { titulo: "Cómo llegan, según de dónde vienen", ...deCruce(procMedio, "perfil.procedencia"), ancha: true, destacado: "Quien vive cerca llega a pie; quien viene de otros municipios, en coche.", dibujar: (el) => apiladas(el, procMedio, { titulo: "Procedencia y medio de llegada", leyenda: medio }) },
-    { titulo: `Qué hacen en ${playa}`, n: n("uso.actividad"), destacado: `${fmtPct(act[0].n, total(act))} viene, sobre todo, a ${act[0].etiqueta.toLowerCase()}.`, dibujar: (el) => barras(el, act, { titulo: "Actividad principal", vertical: true }) },
-    { titulo: "Con quién vienen", n: n("uso.compania"), destacado: `${fmtPct(suma(comp, ["solo", "dos"]), total(comp))} viene solo o en pareja.`, dibujar: (el) => barras(el, comp, { titulo: "Compañía" }) },
-    { titulo: "En qué tipo de día vinieron", n: n("contexto.tipo_dia"), destacado: `${fmtPct(suma(dia, ["pico"]), total(dia))} respondió en un día de alta afluencia (fin de semana o festivo).`, dibujar: (el) => anillo(el, dia, { titulo: "Tipo de día", centro: dia[0], centroTexto: "día de alta afluencia" }) },
-    { titulo: "A qué hora vinieron", n: n("contexto.franja"), destacado: `La ${mayor(franja).etiqueta.toLowerCase()} es la franja más visitada: ${fmtPct(mayor(franja).n, total(franja))} de las respuestas.`, dibujar: (el) => barras(el, franja, { titulo: "Franja horaria" }) },
-    { titulo: "Qué zonas usan más", n: n("contexto.zona"), destacado: `${zonas[0].etiqueta} y ${zonas[1].etiqueta.toLowerCase()} reúnen ${fmtPct(zonas[0].n + zonas[1].n, total(zonas))} de las respuestas.`, dibujar: (el) => barras(el, zonas, { titulo: "Unidad ambiental" }) },
-    { titulo: "Cuánto tiempo se quedan", n: n("uso.estancia"), destacado: `Lo más habitual es quedarse ${mayor(tiempo).etiqueta.toLowerCase()}: ${fmtPct(mayor(tiempo).n, total(tiempo))}.`, dibujar: (el) => barras(el, tiempo, { titulo: "Tiempo de estancia" }) },
-    {
-      titulo: "Cuánto tiempo se quedan, según lo que hacen", ...deCruce(actTiempo, "uso.actividad"), ancha: true, destacado: "Quien pasea suele quedarse entre 1 y 2 horas; quien va a tomar el sol, en la mayoría de los casos más de 2.",
+  bloques.push(bloque("habitos", "Hábitos de uso", `¿Cómo usan ${playa}?`, intro("habitos", "Cómo llegan, con quién, cada cuánto, qué hacen y cuánto tiempo se quedan."), [
+    () => ({ titulo: "Cómo llegan", n: n("uso.medio"), destacado: `${fmtPct(suma(medio, ["caminando"]), total(medio))} llega caminando. Los colores van del medio más sostenible (verde) al que más contamina (rojo).`, dibujar: (el) => barras(el, medio, { titulo: "Medio de llegada" }) }),
+    () => ({ titulo: "Con qué frecuencia vienen", n: n("uso.frecuencia"), destacado: `${fmtPct(suma(frec, ["diaria", "semanal"]), total(frec))} viene cada día o cada semana.`, dibujar: (el) => barras(el, frec, { titulo: "Frecuencia" }) }),
+    () => ({ titulo: "Cómo llegan, según de dónde vienen", ...deCruce(procMedio, "perfil.procedencia"), ancha: true, destacado: frase("medio_por_procedencia"), dibujar: (el) => apiladas(el, procMedio, { titulo: "Procedencia y medio de llegada", leyenda: medio }) }),
+    () => ({ titulo: `Qué hacen en ${playa}`, n: n("uso.actividad"), destacado: `${fmtPct(act[0].n, total(act))} viene, sobre todo, a ${act[0].etiqueta.toLowerCase()}.`, dibujar: (el) => barras(el, act, { titulo: "Actividad principal", vertical: true }) }),
+    () => ({ titulo: "Con quién vienen", n: n("uso.compania"), destacado: `${fmtPct(suma(comp, ["solo", "dos"]), total(comp))} viene solo o en pareja.`, dibujar: (el) => barras(el, comp, { titulo: "Compañía" }) }),
+    () => ({ titulo: "En qué tipo de día vinieron", n: n("contexto.tipo_dia"), destacado: `${fmtPct(suma(dia, ["pico"]), total(dia))} respondió en un día de alta afluencia (fin de semana o festivo).`, dibujar: (el) => anillo(el, dia, { titulo: "Tipo de día", centro: dia[0], centroTexto: "día de alta afluencia" }) }),
+    () => ({ titulo: "A qué hora vinieron", n: n("contexto.franja"), destacado: `La ${mayor(franja).etiqueta.toLowerCase()} es la franja más visitada: ${fmtPct(mayor(franja).n, total(franja))} de las respuestas.`, dibujar: (el) => barras(el, franja, { titulo: "Franja horaria" }) }),
+    () => ({ titulo: "Qué zonas usan más", n: n("contexto.zona"), destacado: `${zonas[0].etiqueta} y ${zonas[1].etiqueta.toLowerCase()} reúnen ${fmtPct(zonas[0].n + zonas[1].n, total(zonas))} de las respuestas.`, dibujar: (el) => barras(el, zonas, { titulo: "Unidad ambiental" }) }),
+    () => ({ titulo: "Cuánto tiempo se quedan", n: n("uso.estancia"), destacado: `Lo más habitual es quedarse ${mayor(tiempo).etiqueta.toLowerCase()}: ${fmtPct(mayor(tiempo).n, total(tiempo))}.`, dibujar: (el) => barras(el, tiempo, { titulo: "Tiempo de estancia" }) }),
+    () => ({
+      titulo: "Cuánto tiempo se quedan, según lo que hacen", ...deCruce(actTiempo, "uso.actividad"), ancha: true, destacado: frase("estancia_por_actividad"),
       dibujar: (el) => apiladas(el, actTiempo, { titulo: "Actividad y tiempo de estancia", leyenda: leyenda("uso.estancia") }),
-    },
+    }),
   ]));
 
   // 4 · Cómo se siente
@@ -182,23 +197,23 @@ export function definir(ag: Agregados, config: ConfigPlaya, cuestionario: Cuesti
   const procHaria = cruce("perfil.procedencia", "tolerancia.haria"), zonaSit = cruce("contexto.zona", "situacion");
   const procCap = cruce("perfil.procedencia", "tolerancia.acoger"), frecCap = cruce("uso.frecuencia", "tolerancia.acoger");
   const zonasConDatos = Object.values(ag.zonas).reduce((s, z) => s + (z.saturacion?.n ?? 0), 0);
-  bloques.push(bloque("sensacion", "Percepción", "¿Cómo se siente la gente?", "Aunque a veces se supera la capacidad, la mayoría siente que hay espacio de sobra y está cómoda.", [
-    {
+  bloques.push(bloque("sensacion", "Percepción", "¿Cómo se siente la gente?", intro("sensacion", "Cuánto espacio y cuánta gente perciben, cómo de cómodos están y qué harían si viniera más gente."), [
+    () => ({
       id: "percepcion-zonas", titulo: "Saturación y comodidad, zona por zona", n: zonasConDatos, ancha: true,
       destacado: "Cuánta gente sentían y cómo de cómodos estaban quienes respondieron en cada zona, y en qué franja del día.",
       dibujar: () => {}, especial: (rejilla) => percepcionPorZona(rejilla, ag, config, cuestionario),
-    },
-    { titulo: "Espacio disponible", n: n("espacio"), destacado: `${fmtPct(suma(sup, ["muy_amplio", "amplio"]), total(sup))} siente que el espacio es amplio o muy amplio.`, dibujar: (el) => barras(el, sup, { titulo: "Espacio disponible" }) },
-    { titulo: "Cuánta gente sentían a su alrededor", n: n("saturacion"), destacado: `Solo ${fmtPct(suma(sat, ["alto", "muy_alto"]), total(sat))} percibía mucha o demasiada gente.`, dibujar: (el) => barras(el, sat, { titulo: "Saturación percibida" }) },
-    { titulo: "Cómo de cómodos estaban", n: n("comodidad"), destacado: `${fmtPct(suma(com, ["muy_comodo", "comodo"]), total(com))} estaba cómodo o muy cómodo.`, dibujar: (el) => barras(el, com, { titulo: "Comodidad" }) },
-    { titulo: "¿Dejaría de venir si hubiera más gente?", n: n("tolerancia.dejaria"), destacado: `${fmtPct(suma(aband, ["no"]), total(aband))} seguiría viniendo aunque aumentara la afluencia.`, dibujar: (el) => anillo(el, aband, { titulo: "Abandonaría si hubiera más gente", centro: aband.find((c) => c.clave === "no") ?? aband[0], centroTexto: "no dejaría de venir" }) },
-    { titulo: "Qué haría si hubiera más gente", n: n("tolerancia.haria"), destacado: `${fmtPct(haria[0].n, total(haria))} se quedaría igualmente; solo ${fmtPct(suma(haria, ["no_volver"]), total(haria))} no volvería.`, dibujar: (el) => barras(el, haria, { titulo: "Qué haría" }) },
-    { titulo: "Qué haría, según de dónde viene", ...deCruce(procHaria, "perfil.procedencia"), ancha: true, destacado: "Quien vive en la ciudad es quien más tiende a quedarse igualmente; quien viene de otros municipios de la isla, bastante menos.", dibujar: (el) => apiladas(el, procHaria, { titulo: "Procedencia y decisión", leyenda: haria }) },
-    { titulo: "¿Cómo veían la playa? Frente a la gente que desearían", n: n("situacion"), destacado: `${fmtPct(suma(sit, ["ideal"]), total(sit))} la veía en un nivel ideal; solo ${fmtPct(suma(sit, ["algo_mas", "mucho_mas"]), total(sit))}, con más gente de la que desearía.`, dibujar: (el) => barras(el, sit, { titulo: "Situación de la playa" }) },
-    { titulo: "Cómo veían la playa, según la zona", ...deCruce(zonaSit, "contexto.zona"), ancha: true, destacado: "En todas las zonas predomina el nivel ideal; quien ve más gente de la deseada es minoría en cada una de ellas.", dibujar: (el) => apiladas(el, zonaSit, { titulo: "Unidad ambiental y situación de la playa", leyenda: sit }) },
-    { titulo: `¿Cabe más gente en ${playa}?`, n: n("tolerancia.acoger"), destacado: `${fmtPct(suma(cap, ["muchas_mas", "algunas_mas"]), total(cap))} cree que podría acoger a más personas; ${fmtPct(suma(cap, ["saturada"]), total(cap))} lo ve ya saturado.`, dibujar: (el) => barras(el, cap, { titulo: "Capacidad de acoger más gente" }) },
-    { titulo: "¿Cabe más gente?, según de dónde vienen", ...deCruce(procCap, "perfil.procedencia"), ancha: true, destacado: `Quien viene de fuera de la isla cree que cabe más gente; quienes vienen de otros municipios de ${config.playa.isla} son quienes más lo ven en su límite o saturado.`, dibujar: (el) => apiladas(el, procCap, { titulo: "Procedencia y capacidad de acoger más gente", leyenda: cap }) },
-    { titulo: "¿Cabe más gente?, según la frecuencia de visita", ...deCruce(frecCap, "uso.frecuencia"), ancha: true, destacado: "Quien viene a diario o cada semana cree que cabe más gente; quien viene pocas veces al año lo ve más a menudo en su límite.", dibujar: (el) => apiladas(el, frecCap, { titulo: "Frecuencia de visita y capacidad de acoger más gente", leyenda: cap }) },
+    }),
+    () => ({ titulo: "Espacio disponible", n: n("espacio"), destacado: `${fmtPct(suma(sup, ["muy_amplio", "amplio"]), total(sup))} siente que el espacio es amplio o muy amplio.`, dibujar: (el) => barras(el, sup, { titulo: "Espacio disponible" }) }),
+    () => ({ titulo: "Cuánta gente sentían a su alrededor", n: n("saturacion"), destacado: `Solo ${fmtPct(suma(sat, ["alto", "muy_alto"]), total(sat))} percibía mucha o demasiada gente.`, dibujar: (el) => barras(el, sat, { titulo: "Saturación percibida" }) }),
+    () => ({ titulo: "Cómo de cómodos estaban", n: n("comodidad"), destacado: `${fmtPct(suma(com, ["muy_comodo", "comodo"]), total(com))} estaba cómodo o muy cómodo.`, dibujar: (el) => barras(el, com, { titulo: "Comodidad" }) }),
+    () => ({ titulo: "¿Dejaría de venir si hubiera más gente?", n: n("tolerancia.dejaria"), destacado: `${fmtPct(suma(aband, ["no"]), total(aband))} seguiría viniendo aunque aumentara la afluencia.`, dibujar: (el) => anillo(el, aband, { titulo: "Abandonaría si hubiera más gente", centro: aband.find((c) => c.clave === "no") ?? aband[0], centroTexto: "no dejaría de venir" }) }),
+    () => ({ titulo: "Qué haría si hubiera más gente", n: n("tolerancia.haria"), destacado: `${fmtPct(haria[0].n, total(haria))} se quedaría igualmente; solo ${fmtPct(suma(haria, ["no_volver"]), total(haria))} no volvería.`, dibujar: (el) => barras(el, haria, { titulo: "Qué haría" }) }),
+    () => ({ titulo: "Qué haría, según de dónde viene", ...deCruce(procHaria, "perfil.procedencia"), ancha: true, destacado: frase("decision_por_procedencia"), dibujar: (el) => apiladas(el, procHaria, { titulo: "Procedencia y decisión", leyenda: haria }) }),
+    () => ({ titulo: "¿Cómo veían la playa? Frente a la gente que desearían", n: n("situacion"), destacado: `${fmtPct(suma(sit, ["ideal"]), total(sit))} la veía en un nivel ideal; solo ${fmtPct(suma(sit, ["algo_mas", "mucho_mas"]), total(sit))}, con más gente de la que desearía.`, dibujar: (el) => barras(el, sit, { titulo: "Situación de la playa" }) }),
+    () => ({ titulo: "Cómo veían la playa, según la zona", ...deCruce(zonaSit, "contexto.zona"), ancha: true, destacado: frase("situacion_por_zona"), dibujar: (el) => apiladas(el, zonaSit, { titulo: "Unidad ambiental y situación de la playa", leyenda: sit }) }),
+    () => ({ titulo: `¿Cabe más gente en ${playa}?`, n: n("tolerancia.acoger"), destacado: `${fmtPct(suma(cap, ["muchas_mas", "algunas_mas"]), total(cap))} cree que podría acoger a más personas; ${fmtPct(suma(cap, ["saturada"]), total(cap))} lo ve ya saturado.`, dibujar: (el) => barras(el, cap, { titulo: "Capacidad de acoger más gente" }) }),
+    () => ({ titulo: "¿Cabe más gente?, según de dónde vienen", ...deCruce(procCap, "perfil.procedencia"), ancha: true, destacado: frase("capacidad_por_procedencia"), dibujar: (el) => apiladas(el, procCap, { titulo: "Procedencia y capacidad de acoger más gente", leyenda: cap }) }),
+    () => ({ titulo: "¿Cabe más gente?, según la frecuencia de visita", ...deCruce(frecCap, "uso.frecuencia"), ancha: true, destacado: frase("capacidad_por_frecuencia"), dibujar: (el) => apiladas(el, frecCap, { titulo: "Frecuencia de visita y capacidad de acoger más gente", leyenda: cap }) }),
   ]));
 
   // 5 · Qué hay que mejorar
@@ -209,14 +224,15 @@ export function definir(ag: Agregados, config: ConfigPlaya, cuestionario: Cuesti
     .map((sv) => ({ grupo: nombreServ[sv], cats: cats(`servicio.${sv}`) }))
     .filter((g) => g.cats.length)
     .sort((a, b) => mejorable(b) - mejorable(a));
+  const elPeor = valoracion[0]?.grupo === nombreServ.socorrismo; // «el socorrismo», pero «la limpieza», «la seguridad»…
   const procServ = cruce("perfil.procedencia", "servicios.suficientes"), frecBano = cruce("uso.frecuencia", "condicionante.cierre_bano");
-  bloques.push(bloque("gestion", "Gestión del espacio", "¿Qué habría que mejorar?", "Los servicios son la gran asignatura pendiente, sobre todo el socorrismo y los aseos.", [
-    { titulo: "¿Son suficientes los servicios?", n: n("servicios.suficientes"), destacado: `${fmtPct(suma(serv, ["no"]), total(serv))} cree que no son suficientes.`, dibujar: (el) => anillo(el, serv, { titulo: "Servicios suficientes", centro: serv.find((c) => c.clave === "no") ?? serv[0], centroTexto: "no son suficientes" }) },
-    { titulo: "Cómo valoran cada servicio", n: n("servicio.socorrismo"), destacado: `El ${valoracion[0].grupo.toLowerCase()} es el peor valorado: ${fmtPct(suma(valoracion[0].cats, ["mejorable", "muy_mejorable"]), total(valoracion[0].cats))} lo considera mejorable o muy mejorable.`, dibujar: (el) => apiladas(el, valoracion, { titulo: "Valoración de los servicios", horizontal: true, leyenda: leyenda("servicio.socorrismo") }) },
-    { titulo: "¿Son suficientes, según de dónde vienen?", ...deCruce(procServ, "perfil.procedencia"), ancha: true, destacado: `Quienes viven en ${config.playa.municipio} son quienes más echan en falta servicios; los turistas, mucho menos.`, dibujar: (el) => apiladas(el, procServ, { titulo: "Procedencia y servicios", leyenda: serv }) },
-    { titulo: "¿Le condiciona que no se recomiende el baño?", n: n("condicionante.cierre_bano"), destacado: `A ${fmtPct(suma(bano, ["no"]), total(bano))} no le condiciona: desde 2017 el baño no se recomienda y desde 2021 hay bandera roja permanente.`, dibujar: (el) => anillo(el, bano, { titulo: "Cierre al baño", centro: bano.find((c) => c.clave === "no") ?? bano[0], centroTexto: "no le condiciona" }) },
-    { titulo: "¿Le condiciona el cierre al tráfico?", n: n("condicionante.cierre_trafico"), destacado: `A ${fmtPct(suma(coche, ["no"]), total(coche))} no le condiciona que no se pueda entrar en coche.`, dibujar: (el) => anillo(el, coche, { titulo: "Cierre al tráfico", centro: coche.find((c) => c.clave === "no") ?? coche[0], centroTexto: "no le condiciona" }) },
-    { titulo: "El cierre al baño, según la frecuencia de visita", ...deCruce(frecBano, "uso.frecuencia"), ancha: true, destacado: "A quien viene a diario no le condiciona; a quien viene solo unas pocas veces al año, bastante más.", dibujar: (el) => apiladas(el, frecBano, { titulo: "Frecuencia y cierre al baño", leyenda: bano }) },
+  bloques.push(bloque("gestion", "Gestión del espacio", "¿Qué habría que mejorar?", intro("gestion", "Qué opinan de los servicios y de las limitaciones de la playa."), [
+    () => ({ titulo: "¿Son suficientes los servicios?", n: n("servicios.suficientes"), destacado: `${fmtPct(suma(serv, ["no"]), total(serv))} cree que no son suficientes.`, dibujar: (el) => anillo(el, serv, { titulo: "Servicios suficientes", centro: serv.find((c) => c.clave === "no") ?? serv[0], centroTexto: "no son suficientes" }) }),
+    () => ({ titulo: "Cómo valoran cada servicio", n: n("servicio.socorrismo") || total(valoracion[0].cats), destacado: `${elPeor ? "El" : "La"} ${valoracion[0].grupo.toLowerCase()} es ${elPeor ? "el peor valorado" : "la peor valorada"}: ${fmtPct(suma(valoracion[0].cats, ["mejorable", "muy_mejorable"]), total(valoracion[0].cats))} ${elPeor ? "lo" : "la"} considera mejorable o muy mejorable.`, dibujar: (el) => apiladas(el, valoracion, { titulo: "Valoración de los servicios", horizontal: true, leyenda: leyenda("servicio.socorrismo") }) }),
+    () => ({ titulo: "¿Son suficientes, según de dónde vienen?", ...deCruce(procServ, "perfil.procedencia"), ancha: true, destacado: frase("servicios_por_procedencia"), dibujar: (el) => apiladas(el, procServ, { titulo: "Procedencia y servicios", leyenda: serv }) }),
+    () => ({ titulo: "¿Le condiciona que no se recomiende el baño?", n: n("condicionante.cierre_bano"), destacado: `A ${fmtPct(suma(bano, ["no"]), total(bano))} no le condiciona${cola("cierre_bano", ": ", ".")}`, dibujar: (el) => anillo(el, bano, { titulo: "Cierre al baño", centro: bano.find((c) => c.clave === "no") ?? bano[0], centroTexto: "no le condiciona" }) }),
+    () => ({ titulo: "¿Le condiciona el cierre al tráfico?", n: n("condicionante.cierre_trafico"), destacado: `A ${fmtPct(suma(coche, ["no"]), total(coche))} no le condiciona que no se pueda entrar en coche.`, dibujar: (el) => anillo(el, coche, { titulo: "Cierre al tráfico", centro: coche.find((c) => c.clave === "no") ?? coche[0], centroTexto: "no le condiciona" }) }),
+    () => ({ titulo: "El cierre al baño, según la frecuencia de visita", ...deCruce(frecBano, "uso.frecuencia"), ancha: true, destacado: frase("cierre_bano_por_frecuencia"), dibujar: (el) => apiladas(el, frecBano, { titulo: "Frecuencia y cierre al baño", leyenda: bano }) }),
   ]));
 
   // 6 · Cruces de datos: combinaciones que ayudan a leer el resto.
@@ -233,14 +249,14 @@ export function definir(ag: Agregados, config: ConfigPlaya, cuestionario: Cuesti
   const peorHora = dondeMas(comHora, noComodo), menosEspacio = dondeMas(espZona, noAmplio), masEspacio = dondeMas(espZona, amplio);
   const horaSat = dondeMas(satHora, saturado), edadSensible = dondeMas(abandEdad, ["si"]);
   bloques.push(bloque("cruces", "Cruces de datos", "¿Qué se ve al cruzar las respuestas?", `Combinaciones de preguntas que ayudan a entender cuándo, dónde y para quién cambia la experiencia en ${playa}.`, [
-    { titulo: "Cómo veían la playa, según el tipo de día", ...deCruce(sitDia, "contexto.tipo_dia"), destacado: `En días de alta afluencia, ${enGrupo(sitDia, "pico", masGente)} veía más gente de la deseada; en días de baja afluencia, ${enGrupo(sitDia, "valle", masGente)}.`, dibujar: (el) => apiladas(el, sitDia, { titulo: "Tipo de día y situación de la playa", leyenda: sit }) },
-    { titulo: "Saturación percibida, según la hora", ...deCruce(satHora, "contexto.franja"), destacado: `${enHora(horaSat)} es cuando más gente percibe mucha o demasiada gente: ${enGrupo(satHora, horaSat.clave!, saturado)}.`, dibujar: (el) => apiladas(el, satHora, { titulo: "Franja horaria y saturación percibida", leyenda: sat }) },
-    { titulo: "Comodidad, según la hora", ...deCruce(comHora, "contexto.franja"), destacado: `${enHora(peorHora)} es cuando menos cómodo se está: ${enGrupo(comHora, peorHora.clave!, comodo)} estaba cómodo o muy cómodo.`, dibujar: (el) => apiladas(el, comHora, { titulo: "Franja horaria y comodidad", leyenda: com }) },
-    { titulo: "Espacio disponible, según la zona", ...deCruce(espZona, "contexto.zona"), destacado: `Donde menos espacio se siente es en ${conArticulo(menosEspacio.grupo)}: ${enGrupo(espZona, menosEspacio.clave!, amplio)} lo ve amplio o muy amplio, frente al ${enGrupo(espZona, masEspacio.clave!, amplio)} en ${conArticulo(masEspacio.grupo)}.`, dibujar: (el) => apiladas(el, espZona, { titulo: "Unidad ambiental y espacio disponible", leyenda: sup }) },
-    { titulo: "¿Dejaría de venir?, según la edad", ...deCruce(abandEdad, "perfil.edad"), destacado: `La edad más sensible a la afluencia es «${edadSensible.grupo.toLowerCase()}»: ${enGrupo(abandEdad, edadSensible.clave!, ["si"])} dejaría de venir si hubiera más gente (en total, ${fmtPct(suma(aband, ["si"]), total(aband))}).`, dibujar: (el) => apiladas(el, abandEdad, { titulo: "Edad y abandono si hubiera más gente", leyenda: aband }) },
-    { titulo: "¿Son suficientes los servicios?, según la edad", ...deCruce(servEdad, "perfil.edad"), destacado: `Entre 31 y 45 años, ${enGrupo(servEdad, "31_45", ["no"])} cree que no son suficientes; entre los mayores de 65, ${enGrupo(servEdad, "mas_65", ["no"])}.`, dibujar: (el) => apiladas(el, servEdad, { titulo: "Edad y servicios suficientes", leyenda: serv }) },
-    { titulo: "Cómo llegan, según la frecuencia de visita", ...deCruce(medioFrec, "uso.frecuencia"), ancha: true, destacado: `Quien viene a diario llega a pie en ${enGrupo(medioFrec, "diaria", ["caminando"])} de los casos; quien viene una vez al año o menos, en ${enGrupo(medioFrec, "una_vez_al_ano", ["caminando"])}.`, dibujar: (el) => apiladas(el, medioFrec, { titulo: "Frecuencia de visita y medio de llegada", leyenda: medio }) },
-    { titulo: "Cuánto tiempo se quedan, según de dónde vienen", ...deCruce(tiempoProc, "perfil.procedencia"), ancha: true, destacado: `Entre quienes viven en la ciudad, ${enGrupo(tiempoProc, "mismo_municipio", ["menos_1h"])} se queda menos de una hora y ${enGrupo(tiempoProc, "mismo_municipio", ["mas_4h"])}, más de cuatro; entre los turistas internacionales, ${enGrupo(tiempoProc, "turismo_internacional", ["1h_2h"])} se queda entre 1 y 2 horas.`, dibujar: (el) => apiladas(el, tiempoProc, { titulo: "Procedencia y tiempo de estancia", leyenda: tiempo }) },
+    () => ({ titulo: "Cómo veían la playa, según el tipo de día", ...deCruce(sitDia, "contexto.tipo_dia"), destacado: `En días de alta afluencia, ${enGrupo(sitDia, "pico", masGente)} veía más gente de la deseada; en días de baja afluencia, ${enGrupo(sitDia, "valle", masGente)}.`, dibujar: (el) => apiladas(el, sitDia, { titulo: "Tipo de día y situación de la playa", leyenda: sit }) }),
+    () => ({ titulo: "Saturación percibida, según la hora", ...deCruce(satHora, "contexto.franja"), destacado: `${enHora(horaSat)} es cuando más gente percibe mucha o demasiada gente: ${enGrupo(satHora, horaSat.clave!, saturado)}.`, dibujar: (el) => apiladas(el, satHora, { titulo: "Franja horaria y saturación percibida", leyenda: sat }) }),
+    () => ({ titulo: "Comodidad, según la hora", ...deCruce(comHora, "contexto.franja"), destacado: `${enHora(peorHora)} es cuando menos cómodo se está: ${enGrupo(comHora, peorHora.clave!, comodo)} estaba cómodo o muy cómodo.`, dibujar: (el) => apiladas(el, comHora, { titulo: "Franja horaria y comodidad", leyenda: com }) }),
+    () => ({ titulo: "Espacio disponible, según la zona", ...deCruce(espZona, "contexto.zona"), destacado: `Donde menos espacio se siente es en ${conArticulo(menosEspacio.grupo)}: ${enGrupo(espZona, menosEspacio.clave!, amplio)} lo ve amplio o muy amplio, frente al ${enGrupo(espZona, masEspacio.clave!, amplio)} en ${conArticulo(masEspacio.grupo)}.`, dibujar: (el) => apiladas(el, espZona, { titulo: "Unidad ambiental y espacio disponible", leyenda: sup }) }),
+    () => ({ titulo: "¿Dejaría de venir?, según la edad", ...deCruce(abandEdad, "perfil.edad"), destacado: `La edad más sensible a la afluencia es «${edadSensible.grupo.toLowerCase()}»: ${enGrupo(abandEdad, edadSensible.clave!, ["si"])} dejaría de venir si hubiera más gente (en total, ${fmtPct(suma(aband, ["si"]), total(aband))}).`, dibujar: (el) => apiladas(el, abandEdad, { titulo: "Edad y abandono si hubiera más gente", leyenda: aband }) }),
+    () => ({ titulo: "¿Son suficientes los servicios?, según la edad", ...deCruce(servEdad, "perfil.edad"), destacado: `Entre 31 y 45 años, ${enGrupo(servEdad, "31_45", ["no"])} cree que no son suficientes; entre los mayores de 65, ${enGrupo(servEdad, "mas_65", ["no"])}.`, dibujar: (el) => apiladas(el, servEdad, { titulo: "Edad y servicios suficientes", leyenda: serv }) }),
+    () => ({ titulo: "Cómo llegan, según la frecuencia de visita", ...deCruce(medioFrec, "uso.frecuencia"), ancha: true, destacado: `Quien viene a diario llega a pie en ${enGrupo(medioFrec, "diaria", ["caminando"])} de los casos; quien viene una vez al año o menos, en ${enGrupo(medioFrec, "una_vez_al_ano", ["caminando"])}.`, dibujar: (el) => apiladas(el, medioFrec, { titulo: "Frecuencia de visita y medio de llegada", leyenda: medio }) }),
+    () => ({ titulo: "Cuánto tiempo se quedan, según de dónde vienen", ...deCruce(tiempoProc, "perfil.procedencia"), ancha: true, destacado: `Entre quienes viven en la ciudad, ${enGrupo(tiempoProc, "mismo_municipio", ["menos_1h"])} se queda menos de una hora y ${enGrupo(tiempoProc, "mismo_municipio", ["mas_4h"])}, más de cuatro; entre los turistas internacionales, ${enGrupo(tiempoProc, "turismo_internacional", ["1h_2h"])} se queda entre 1 y 2 horas.`, dibujar: (el) => apiladas(el, tiempoProc, { titulo: "Procedencia y tiempo de estancia", leyenda: tiempo }) }),
   ]));
   return { kpis, bloques };
 }

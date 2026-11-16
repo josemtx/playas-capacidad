@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 // Panel de datos (B-15): se monta solo con agregados, con las mismas cifras que la web del piloto,
 // y los agregados versionados cumplen las reglas de publicación.
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import { CRUCES, type Agregados, type Recuento } from "../src/datos/agregados.ts";
 import { definir } from "../src/paginas/panel/definicion.ts";
@@ -71,3 +71,46 @@ describe("panel", () => {
     expect(rejilla.querySelector(".percepcion__datos h4")?.textContent).toBe("Cuánta gente sentían a su alrededor · Área de reposo");
   });
 });
+
+describe("el panel de una playa que no es el Confital", () => {
+  // Lo mismo que vería una playa nueva: sin sus interpretaciones (panel.json), sin las preguntas de
+  // los módulos que no tiene y, al empezar una campaña, casi sin cruces publicados.
+  const sinTextos = { ...config, panel: undefined };
+  const sinModulos: Agregados = { ...ag, total: Object.fromEntries(Object.entries(ag.total).filter(([k]) => !k.startsWith("condicionante."))), cruces: Object.fromEntries(Object.entries(ag.cruces).filter(([k]) => !k.includes("condicionante."))) };
+  const alEmpezar: Agregados = { ...sinModulos, zonas: {}, cruces: {} };
+
+  test("sin las frases propias de la playa, las introducciones son neutras y no se afirma nada del Confital", () => {
+    const textos = JSON.stringify(definir(ag, sinTextos, cuestionario).bloques.map((b) => [b.intro, b.tarjetas.map((t) => t.destacado)]));
+    for (const frase of [...Object.values(config.panel!.intros!), ...Object.values(config.panel!.frases!)]) expect(textos, frase).not.toContain(frase);
+    expect(textos).toContain("Cada barra es un grupo y muestra cómo se reparten sus respuestas.");
+    // Con ellas (el Confital), el panel las dice.
+    expect(JSON.stringify(definir(ag, config, cuestionario).bloques.map((b) => [b.intro, b.tarjetas.map((t) => t.destacado)]))).toContain("desde 2017 el baño no se recomienda");
+  });
+
+  test("las frases propias de una playa están en su configuración, no en el código", () => {
+    const codigo = readdirSync("src", { recursive: true, encoding: "utf-8" }).filter((f) => f.endsWith(".ts")).map((f) => readFileSync(`src/${f}`, "utf-8")).join(" ");
+    for (const frase of [...Object.values(config.panel!.intros!), ...Object.values(config.panel!.frases!)]) expect(codigo.includes(frase), frase).toBe(false);
+    for (const u of config.capacidad.unidades) expect(codigo.includes(`"${u.nombre}"`), u.nombre).toBe(false);
+  });
+
+  test("sin una pregunta, su tarjeta no sale y las demás, sí; al empezar una campaña, el panel no se rompe", () => {
+    const ids = (a: Agregados) => definir(a, sinTextos, cuestionario).bloques.flatMap((b) => b.tarjetas.map((t) => t.id));
+    const todas = ids(ag), sin = ids(sinModulos);
+    expect(todas.filter((id) => !sin.includes(id))).toEqual(["le-condiciona-que-no-se-recomiende-el-bano", "le-condiciona-el-cierre-al-trafico", "el-cierre-al-bano-segun-la-frecuencia-de-visita"]);
+    const pocas = definir(alEmpezar, sinTextos, cuestionario);
+    expect(pocas.kpis[0]).toMatchObject({ valor: "174" });
+    expect(pocas.bloques.map((b) => b.id)).toEqual(["quien", "motivos", "habitos", "sensacion", "gestion", "cruces"]);
+    expect(pocas.bloques.find((b) => b.id === "cruces")!.tarjetas).toEqual([]);
+    expect(pocas.bloques.flatMap((b) => b.tarjetas).every((t) => t.n > 0)).toBe(true);
+    // Sin ninguna respuesta todavía tampoco falla: no hay tarjetas.
+    expect(definir({ ...ag, total: {}, meses: {}, zonas: {}, cruces: {} }, sinTextos, cuestionario).bloques.flatMap((b) => b.tarjetas)).toEqual([]);
+  });
+
+  test("«la limpieza es la peor valorada», pero «el socorrismo es el peor valorado»", () => {
+    const frase = (a: Agregados) => definir(a, sinTextos, cuestionario).bloques.find((b) => b.id === "gestion")!.tarjetas.find((t) => t.id === "como-valoran-cada-servicio")!.destacado;
+    expect(frase(ag)).toMatch(/^El socorrismo es el peor valorado: \d+ % lo considera/);
+    const sinSocorrismo: Agregados = { ...ag, total: Object.fromEntries(Object.entries(ag.total).filter(([k]) => k !== "servicio.socorrismo")) };
+    expect(frase(sinSocorrismo)).toMatch(/^La [a-zñáéíóú]+ es la peor valorada: \d+ % la considera/);
+  });
+});
+

@@ -1,0 +1,22 @@
+{
+  "nota": "Interpretaciones del equipo sobre los datos del Confital, que el panel muestra junto a las cifras. Son de esta playa y de su estudio: en otra playa no valen. «intros» va bajo el título de cada apartado y «frases», junto al gráfico correspondiente. Si los datos cambian, hay que revisarlas.",
+  "intros": {
+    "quien": "Sobre todo gente de la ciudad, que viene a menudo y a pie.",
+    "motivos": "Lo conocen porque viven cerca o se lo recomendaron, y lo que más valoran es la tranquilidad.",
+    "habitos": "Llegan caminando, solos o en pareja, y sobre todo a pasear.",
+    "sensacion": "Aunque a veces se supera la capacidad, la mayoría siente que hay espacio de sobra y está cómoda.",
+    "gestion": "Los servicios son la gran asignatura pendiente, sobre todo el socorrismo y los aseos."
+  },
+  "frases": {
+    "barrios": "Los barrios de la Ciudad Baja concentran la mayoría, quizá por su mejor conexión en transporte público.",
+    "medio_por_procedencia": "Quien vive cerca llega a pie; quien viene de otros municipios, en coche.",
+    "estancia_por_actividad": "Quien pasea suele quedarse entre 1 y 2 horas; quien va a tomar el sol, en la mayoría de los casos más de 2.",
+    "decision_por_procedencia": "Quien vive en la ciudad es quien más tiende a quedarse igualmente; quien viene de otros municipios de la isla, bastante menos.",
+    "situacion_por_zona": "En todas las zonas predomina el nivel ideal; quien ve más gente de la deseada es minoría en cada una de ellas.",
+    "capacidad_por_procedencia": "Quien viene de fuera de la isla cree que cabe más gente; quienes vienen de otros municipios de Gran Canaria son quienes más lo ven en su límite o saturado.",
+    "capacidad_por_frecuencia": "Quien viene a diario o cada semana cree que cabe más gente; quien viene pocas veces al año lo ve más a menudo en su límite.",
+    "servicios_por_procedencia": "Quienes viven en Las Palmas de Gran Canaria son quienes más echan en falta servicios; los turistas, mucho menos.",
+    "cierre_bano": "desde 2017 el baño no se recomienda y desde 2021 hay bandera roja permanente.",
+    "cierre_bano_por_frecuencia": "A quien viene a diario no le condiciona; a quien viene solo unas pocas veces al año, bastante más."
+  }
+}

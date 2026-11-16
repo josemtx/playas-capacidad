@@ -5,7 +5,7 @@ import type { Cuestionario } from "../nucleo/cuestionario.ts";
 import type { Agregados } from "./agregados.ts";
 
 const cuestionarios = import.meta.glob<Cuestionario>("../../config/cuestionarios/*.json", { eager: true, import: "default" });
-const json =import.meta.glob<unknown>(["../../config/playas/*/playa.json", "../../config/playas/*/capacidad.json", "../../config/playas/*/taxonomia.json"], { eager: true, import: "default" });
+const json =import.meta.glob<unknown>(["../../config/playas/*/playa.json", "../../config/playas/*/capacidad.json", "../../config/playas/*/taxonomia.json", "../../config/playas/*/panel.json"], { eager: true, import: "default" });
 const geojson = import.meta.glob<string>("../../config/playas/*/unidades.geojson", { eager: true, query: "?raw", import: "default" });
 const agregados = Object.values(import.meta.glob<Agregados>("../../datos/agregados/*.json", { eager: true, import: "default" }));
 
@@ -16,6 +16,7 @@ export function configPlaya(id: string): ConfigPlaya {
     playa: json[`${ruta}playa.json`],
     capacidad: json[`${ruta}capacidad.json`],
     taxonomia: json[`${ruta}taxonomia.json`],
+    panel: json[`${ruta}panel.json`], // opcional
     unidades: JSON.parse(geojson[`${ruta}unidades.geojson`]),
   } as ConfigPlaya;
 }

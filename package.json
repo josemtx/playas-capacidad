@@ -17,6 +17,7 @@
     "campana:nueva": "node scripts/campana.ts nueva",
     "campana:sql": "node scripts/campana.ts sql",
     "campana:carteles": "node scripts/campana.ts carteles",
+    "demo": "node scripts/demo.ts",
     "estudio:sql": "node scripts/migracion/estudio-tfm.ts",
     "datos:exportar": "node scripts/exportar-agregados.ts",
     "datos:nube": "node --env-file-if-exists=.env scripts/exportar-agregados.ts --nube",
