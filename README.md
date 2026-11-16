@@ -26,6 +26,7 @@ npm run build              # tipos + build
 npm run e2e                # Playwright + axe sobre el build (escritorio y móvil; usa el Chrome instalado)
 npm run lighthouse         # Lighthouse en móvil con umbrales: rendimiento ≥ 90, accesibilidad ≥ 95
 npm run informe confital 2026-03   # informe mensual en PDF (tras npm run build) → informes/ (fuera de git)
+npm run demo               # demostración de principio a fin con la playa de ejemplo y respuestas ficticias → dist-demo/
 ```
 
 ## Base de datos
@@ -60,6 +61,14 @@ Cada playa con una campaña (`config/playas/<id>/campanas/`) tiene su formulario
 npm run campana:carteles confital confital-2026 https://<web>/   # carteles con QR en PDF (un A4 por zona) → carteles/ (fuera de git)
 ```
 
+## Demostración con una segunda playa
+
+`npm run demo` recorre todo el ciclo en local con la playa de ejemplo y una campaña marcada como PRUEBA: crea la base en memoria, abre el formulario en Chrome y lo rellena 36 veces por sus distintos canales, exporta como el público, pasa la revisión de lo exportado y genera el panel, la ficha, el informe del mes y los carteles. La web resultante queda en `dist-demo/` (`npx vite preview --outDir dist-demo --port 4180`). Nada sale del ordenador y los datos de prueba no se quedan en el repositorio.
+
+## Publicación
+
+`docs/publicar.md`: el flujo `desplegar.yml` exporta cada día de la nube, revisa lo exportado, lo guarda en git y despliega (ADR-015). Preparado, sin ejecutar: falta el repositorio en GitHub.
+
 ## Informe mensual
 
 `informe/?playa=<id>&mes=AAAA-MM` es el informe del mes en HTML; `npm run informe` lo imprime con Chrome (con sandbox) como PDF etiquetado y le añade los metadatos de PDF/UA (título visible, autor, idioma y `pdfuaid:part` en el XMP). Lleva el periodo, el n, el margen de error, la versión del cuestionario, la huella SHA-256 de los datos, los cambios frente al mes anterior con su intervalo (Newcombe), avisos si hay menos de 30 respuestas o si cambia mucho el reparto presencial / en línea, y un anexo metodológico. El workflow `informe.yml` lo genera el día 1 de cada mes, lo valida con veraPDF y lo guarda como artefacto.
@@ -81,7 +90,7 @@ npm run campana:carteles confital confital-2026 https://<web>/   # carteles con 
 | `config/lugares/` | Listas cerradas para el lugar de procedencia: `comun.json` (islas, comunidades y países) y una por isla (municipios y barrios) |
 | `scripts/` | Utilidades de Node: páginas de cada playa (con el plano de zonas de la encuesta), validar la configuración, SQL de alta de una playa y de una campaña, carteles con QR, exportación y migración del estudio |
 | `supabase/migrations/` | Esquema, seguridad (RLS) y vistas públicas, en SQL estándar |
-| `tests/` | Tests de Vitest |
+| `tests/` | Tests de Vitest (`publicado.test.ts` es la última barrera antes de publicar: revisa todo lo exportado) |
 | `e2e/` | Pruebas en el navegador (Playwright + axe) |
 | `herramientas/verapdf/` | Validador de PDF/UA para la CI (se descarga con Maven) |
 | `docs/` | Decisiones de arquitectura y guías |

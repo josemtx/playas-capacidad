@@ -37,7 +37,12 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      # El formulario necesita una dirección a la que enviar: una de mentira. Las pruebas cortan todo
+      # lo externo e interceptan esa llamada; nada llega a ninguna base.
       - run: npm run build
+        env:
+          SUPABASE_URL: https://pruebas.invalid
+          SUPABASE_CLAVE_PUBLICA: sb_publishable_pruebas
       # El informe en PDF lanza Chrome con su sandbox; Ubuntu 24.04 restringe lo que necesita.
       - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - run: npm run e2e

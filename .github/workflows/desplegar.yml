@@ -1,23 +1,68 @@
-# Publica la web en GitHub Pages solo desde main (y solo si pasa la CI).
-# Mientras el piloto no sea comercial; después, otro alojamiento (ADR-005).
+# Publica la web en GitHub Pages (ADR-005 y ADR-015). Cada día exporta de la base los recuentos
+# públicos, guarda en git lo que haya cambiado (cada cifra publicada queda en el historial: ADR-008)
+# y despliega. También despliega al cambiar main, y se puede lanzar a mano.
+# Mientras el piloto no sea comercial; después, otro alojamiento.
+# Todavía no se ha ejecutado nunca: hace falta el repositorio en GitHub (docs/publicar.md).
 name: Desplegar
 on:
   push:
     branches: [main]
+  schedule:
+    - cron: "17 5 * * *" # cada día, a las 05:17 UTC
   workflow_dispatch:
 permissions:
   contents: read
-  pages: write
-  id-token: write
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false # un despliegue a medias no se corta: el siguiente espera
 jobs:
-  construir:
+  datos:
+    # Exporta de la nube con la clave pública (lo mismo que puede leer cualquiera en internet) y
+    # guarda en git lo que cambie. Al cambiar main no se exporta: se publica lo que ya está guardado.
+    if: github.event_name != 'push'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # el único trabajo que escribe: el commit de los datos exportados
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false # el permiso de escritura solo se usa en el último paso
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      # Antes de escribir nada, el script comprueba que con esa clave no se pueden leer respuestas,
+      # reportes, conflictos sin publicar ni roles; si se pudiera, se para.
+      - name: Exportar los recuentos públicos de la base
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_CLAVE_PUBLICA: ${{ secrets.SUPABASE_CLAVE_PUBLICA }}
+        run: npm run datos:nube
+      # Las reglas de publicación, sobre lo que se va a publicar (n ≥ 10, lugares, solo preguntas conocidas).
+      - run: npx vitest run tests/publicado.test.ts
+      - name: Guardar en git lo exportado, si ha cambiado
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          git add datos
+          if git diff --cached --quiet; then
+            echo "Los datos no han cambiado."
+            exit 0
+          fi
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Datos: exportación del $(date -u +%F)"
+          git push "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:${GITHUB_REF_NAME}"
+  construir:
+    needs: datos
+    # También cuando no hubo exportación (al cambiar main).
+    if: ${{ !cancelled() && (needs.datos.result == 'success' || needs.datos.result == 'skipped') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.ref }} # la punta de la rama: incluye el commit de los datos recién exportados
           persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
@@ -26,13 +71,21 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run playa:validar
+      # El formulario de cada playa lleva dentro la dirección de la base y su clave pública.
       - run: npm run build
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_CLAVE_PUBLICA: ${{ secrets.SUPABASE_CLAVE_PUBLICA }}
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: dist
   publicar:
     needs: construir
+    if: ${{ !cancelled() && needs.construir.result == 'success' }}
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.despliegue.outputs.page_url }}

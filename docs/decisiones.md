@@ -117,3 +117,20 @@ Resumen de las decisiones de la auditoría de noviembre de 2026. Las tres primer
 - **QR:** la dirección lleva solo el código del cartel (`…/encuesta/?canal=CF-D-01-v1`): cuanto más corta, menos denso el QR y mejor se lee; la zona la sabe el formulario por el cartel. Nivel de corrección Q (se lee con una cuarta parte dañada) y margen blanco de 4 módulos.
 - **Librerías** (versión fija, sin dependencias, solo para el script y los tests; ninguna va a la web): `qrcode-generator` 2.0.4 dibuja el QR y `jsqr` 1.4.0 comprueba en los tests que se lee, también con una mancha en el centro. *Descartado:* programar el QR a mano (más riesgo de que no se lea) y un servicio web de QR (la dirección saldría fuera).
 - La dirección de la web publicada se pasa al generar los carteles: todavía no hay dominio.
+
+## ADR-015 · Publicación automática: exportar, revisar, guardar en git y desplegar (#4, 16/11/2026)
+
+**Decisión.** Un flujo diario (`desplegar.yml`) exporta de la nube los recuentos públicos, comprueba que cumplen las reglas de publicación, guarda en git los archivos que cambian y despliega la web. Guía: `docs/publicar.md`. **Preparado, sin ejecutar:** no hay repositorio en GitHub. Pendiente de la confirmación expresa de Jose (decisión 13 del 16/11/2026: propuesta, sin respuesta).
+
+**Por qué.** Con la encuesta abierta, las cifras de la web tienen que ponerse al día solas (ADR-008 preveía una exportación programada). Guardar en git lo exportado mantiene la trazabilidad: se puede saber qué cifra se publicó cada día. *Descartado:* exportar al compilar sin guardar, que pierde ese historial.
+
+**Cómo se protege.**
+- La exportación usa la clave pública: solo puede leer lo que ya es público, y antes comprueba que no puede leer lo que no lo es (ADR-011).
+- **Última barrera:** `tests/publicado.test.ts` revisa todo lo exportado (grupos de 10 o más, solo preguntas y códigos del cuestionario, lugares de las listas, solo los cruces que publica la web). Si la base tuviera algo raro, no se publica.
+- Permisos mínimos: solo el trabajo que guarda los datos puede escribir en el repositorio, y la credencial solo existe en su último paso (ni la instalación de paquetes ni la exportación la ven). Acciones fijadas por SHA. Los commits que hace el flujo no lanzan otros flujos.
+- En la CI, el formulario se compila con una dirección de mentira: las pruebas no llegan a ninguna base.
+
+**Consecuencias.**
+- Si `main` exige *pull request* para todo, el commit automático se rechaza: hay que permitírselo al flujo o no poner esa regla todavía.
+- La consulta diaria mantiene activo el proyecto gratuito de Supabase.
+- El informe mensual sigue saliendo de los agregados versionados (ADR-007), ahora al día.
