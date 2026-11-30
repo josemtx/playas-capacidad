@@ -69,8 +69,11 @@ const enGrupo = (gs: Grupo[], grupo: string, claves: string[]) => {
   const g = gs.find((x) => x.clave === grupo);
   return g ? fmtPct(suma(g.cats, claves), total(g.cats)) : "–";
 };
-// El grupo donde más pesan unas respuestas (todos los grupos publicados tienen ya al menos 10).
-const dondeMas = (gs: Grupo[], claves: string[]) => gs.reduce((a, g) => (pct(suma(g.cats, claves), total(g.cats)) > pct(suma(a.cats, claves), total(a.cats)) ? g : a), gs[0]);
+// Grupo que junta los de menos de 10 respuestas (y alguno más pequeño, si hace falta para llegar a
+// 10): así no se pueden deducir restando (ADR-016). «(otras zonas)» si son zonas; si no, «Otro».
+const esCubo = (g: { clave?: string }) => g.clave === "Otro" || g.clave === "(otras zonas)";
+// El grupo donde más pesan unas respuestas (sin contar el que junta a los pequeños).
+const dondeMas = (todos: Grupo[], claves: string[]) => ((gs) => gs.reduce((a, g) => (pct(suma(g.cats, claves), total(g.cats)) > pct(suma(a.cats, claves), total(a.cats)) ? g : a), gs[0]))(todos.filter((g) => !esCubo(g)));
 const enHora = (g: Grupo) => (g.clave === "manana" ? "Por la mañana" : g.clave === "tarde" ? "Por la tarde" : "Al mediodía");
 const kpi = (exitos: number, de: number, texto: string): Kpi => ({ valor: fmtPct(exitos, de), texto, ic: de ? wilson(exitos, de) : undefined });
 
@@ -80,7 +83,7 @@ export function definir(ag: Agregados, config: ConfigPlaya, cuestionario: Cuesti
   // Nombre de una respuesta: el de su opción (el corto, si lo tiene); si no es una opción, la zona o el lugar tal cual.
   const nombre = (p: string, k: string) => {
     const o = opcion(q(p), k);
-    return o ? rellenar(o.corto ?? o.es, config.playa) : (unidades[k] ?? k);
+    return o ? rellenar(o.corto ?? o.es, config.playa) : k === "(otras zonas)" ? "Otras zonas" : k === "(sin zona)" ? "Sin zona" : k === "(sin respuesta)" ? "Sin respuesta" : k === "Otro" && p !== "perfil.lugar" ? "Otros" : (unidades[k] ?? k);
   };
   const { el: playa, al: aPlaya } = enFrase(config.playa.nombre); // «el Confital», «al Confital»
   // «Área de reposo» → «el área de reposo»: el artículo de cada unidad lo dice capacidad.json (si no, «la»).
@@ -97,7 +100,7 @@ export function definir(ag: Agregados, config: ConfigPlaya, cuestionario: Cuesti
     const fijo = orden(q(p)), es = (k: string) => opcion(q(p), k)?.es ?? "";
     return fijo
       ? [...fijo.filter((k) => m.has(k)), ...[...m.keys()].filter((k) => !fijo.includes(k))]
-      : [...m.keys()].sort((a, b) => Number(a === "Otro") - Number(b === "Otro") || m.get(b)! - m.get(a)! || (es(a) < es(b) ? -1 : es(a) > es(b) ? 1 : 0));
+      : [...m.keys()].sort((a, b) => Number(esCubo({ clave: a })) - Number(esCubo({ clave: b })) || m.get(b)! - m.get(a)! || (es(a) < es(b) ? -1 : es(a) > es(b) ? 1 : 0));
   };
   // Respuestas de la pregunta p, con el nombre, el orden, el color y el icono que dice el cuestionario.
   const deRecuento = (p: string, r: Recuento | undefined): Cat[] => {
@@ -117,8 +120,11 @@ export function definir(ag: Agregados, config: ConfigPlaya, cuestionario: Cuesti
   const leyenda = (p: string): Cat[] => (q(p)?.opciones ?? []).map((o, i, ops) => ({ clave: o.codigo, etiqueta: nombre(p, o.codigo), n: 0, color: colorDe(q(p))(o.codigo, i, ops.length, i) }));
   // n de una tarjeta de cruce y aviso de los grupos que no se publican.
   const deCruce = (gs: Grupo[], a: string) => {
-    const ocultos = Object.keys(ag.total[a]?.op ?? {}).length - gs.length;
-    return { n: gs.reduce((s, g) => s + total(g.cats), 0), nMin: Math.min(...gs.map((g) => total(g.cats))), nota: ocultos > 0 ? `No se ${ocultos === 1 ? "muestra 1 grupo" : `muestran ${ocultos} grupos`} con menos de 10 respuestas.` : undefined };
+    const ocultos = Object.keys(ag.total[a]?.op ?? {}).length - gs.length, cubo = gs.find(esCubo);
+    const nota = cubo
+      ? `Los grupos con menos de 10 respuestas van juntos en «${cubo.grupo}», con alguno más pequeño si hace falta para llegar a 10.`
+      : ocultos > 0 ? `No se ${ocultos === 1 ? "muestra 1 grupo" : `muestran ${ocultos} grupos`} con menos de 10 respuestas.` : undefined;
+    return { n: gs.reduce((s, g) => s + total(g.cats), 0), nMin: Math.min(...gs.map((g) => total(g.cats))), nota };
   };
   const bloques: Bloque[] = [];
 

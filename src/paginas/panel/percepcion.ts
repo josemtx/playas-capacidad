@@ -104,7 +104,8 @@ export function percepcionPorZona(rejilla: Element, ag: Agregados, config: Confi
     const total = ag.zonas[zona][p];
     if (!total) return [];
     const porFranja = ag.cruces[claveCruce({ a: "contexto.franja", b: p, zona })] ?? {};
-    const filas: [string, Recuento][] = [["Todo el día", total], ...FRANJAS.filter((f) => porFranja[f.codigo]).map((f): [string, Recuento] => [f.texto, porFranja[f.codigo]])];
+    // Las franjas de menos de 10 respuestas llegan juntas en «Otro» (con alguna más si hace falta para llegar a 10).
+    const filas: [string, Recuento][] = [["Todo el día", total], ...FRANJAS.filter((f) => porFranja[f.codigo]).map((f): [string, Recuento] => [f.texto, porFranja[f.codigo]]), ...(porFranja.Otro ? [["Otras franjas", porFranja.Otro] as [string, Recuento]] : [])];
     const celdas = h("div", "dia__celdas");
     for (const [momento, r] of filas) {
       const celda = h("div", "celda");
@@ -115,7 +116,7 @@ export function percepcionPorZona(rejilla: Element, ag: Agregados, config: Confi
     return [
       h("h4", undefined, `${titulo} · ${nombre}`),
       celdas,
-      ...(filas.length - 1 < FRANJAS.length ? [h("p", "nota", "Las franjas con menos de 10 respuestas no se muestran.")] : []),
+      ...(porFranja.Otro ? [h("p", "nota", "Las franjas con menos de 10 respuestas van juntas en «Otras franjas», con alguna más si hace falta para llegar a 10.")] : filas.length - 1 < FRANJAS.length ? [h("p", "nota", "Las franjas con menos de 10 respuestas no se muestran.")] : []),
       tablaAccesible(`${titulo} · ${nombre}`, ["Momento", ...opciones.map((o) => o.texto), "Respuestas"], filas.map(([m, r]) => [m, ...opciones.map((o) => r.op[o.codigo] ?? 0), r.n])),
     ];
   };

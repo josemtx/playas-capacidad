@@ -120,7 +120,7 @@ Resumen de las decisiones de la auditoría de noviembre de 2026. Las tres primer
 
 ## ADR-015 · Publicación automática: exportar, revisar, guardar en git y desplegar (#4, 16/11/2026)
 
-**Decisión.** Un flujo diario (`desplegar.yml`) exporta de la nube los recuentos públicos, comprueba que cumplen las reglas de publicación, guarda en git los archivos que cambian y despliega la web. Guía: `docs/publicar.md`. **Preparado, sin ejecutar:** no hay repositorio en GitHub. Pendiente de la confirmación expresa de Jose (decisión 13 del 16/11/2026: propuesta, sin respuesta).
+**Decisión.** Un flujo diario (`desplegar.yml`) exporta de la nube los recuentos públicos, comprueba que cumplen las reglas de publicación, guarda en git los archivos que cambian y despliega la web. Guía: `docs/publicar.md`. **Preparado, sin ejecutar:** no hay repositorio en GitHub. Aprobado por Jose (decisión 13, 30/11/2026).
 
 **Por qué.** Con la encuesta abierta, las cifras de la web tienen que ponerse al día solas (ADR-008 preveía una exportación programada). Guardar en git lo exportado mantiene la trazabilidad: se puede saber qué cifra se publicó cada día. *Descartado:* exportar al compilar sin guardar, que pierde ese historial.
 
@@ -134,3 +134,17 @@ Resumen de las decisiones de la auditoría de noviembre de 2026. Las tres primer
 - Si `main` exige *pull request* para todo, el commit automático se rechaza: hay que permitírselo al flujo o no poner esa regla todavía.
 - La consulta diaria mantiene activo el proyecto gratuito de Supabase.
 - El informe mensual sigue saliendo de los agregados versionados (ADR-007), ahora al día.
+
+## ADR-016 · Supresión complementaria: lo pequeño va junto, para que no se deduzca restando (30/11/2026)
+
+**Decisión.** Un grupo con menos de 10 respuestas no se publica, pero se podía deducir restando: el total menos los grupos publicados. En el estudio del Confital, el total menos las zonas C, D y F daba las respuestas de las 7 personas de las demás zonas; y cualquiera podía hacer esa resta por zona y por mes consultando las vistas públicas. Ahora (migración 0009):
+- **Zonas:** las de menos de 10 se juntan en «(otras zonas)»; si juntas no llegan a 10, se les añaden las publicadas más pequeñas hasta llegar. Si al final están todas juntas, no se publica ninguna zona.
+- **Cruces:** lo mismo con las filas, en «Otro» (o «(otras zonas)»). Quien no respondió la primera pregunta cuenta como «(sin respuesta)» o «(sin zona)»: si no, el total de la segunda menos las filas los dejaba al descubierto.
+- La comprobación es por pregunta, sobre las respuestas a esa pregunta.
+
+Aprobado por Jose («otras zonas», 30/11/2026). *Descartado:* tapar también el grupo más pequeño, que pierde más información.
+
+**Consecuencias.**
+- En el Confital, el panel enseña las zonas C, D y «Otras zonas» (la pista, F, va con las pequeñas), y en los cruces aparece una fila «Otros». El total y los meses no cambian. Cambio visible n.º 10 para Adrián.
+- **Queda abierta la misma resta con los meses:** el total de la campaña menos los meses publicados da un mes oculto. En el estudio no pasa (todos los meses llegan a 10), pero con una campaña nueva sí. Solución pendiente: publicar el total solo con los meses publicados, o juntar el mes oculto con el contiguo.
+- También desde el 30/11: el modo presencial (el de quien encuesta) solo se acepta por el canal de la encuesta presencial, y el formulario guarda el borrador una hora y nunca en la encuesta presencial.

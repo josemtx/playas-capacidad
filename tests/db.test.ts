@@ -132,6 +132,12 @@ describe("el público responde solo por responder()", () => {
     expect(await cuantas("ejemplo-prueba")).toBe(antes + 1);
   });
 
+  test("solo quien encuesta (por el canal de la encuesta presencial) responde en modo presencial", async () => {
+    const presencial = completa(EJ, "EJ-ENC-v1");
+    for (const canal of ["EJ-A-01-v1", "EJ-WEB-v1", null]) await expect(responder({ ...presencial, canal, envio: randomUUID() })).rejects.toThrow(/respuesta_no_valida/);
+    await responder(presencial);
+  });
+
   test("la zona, el canal, la campaña y el día tienen que ser los suyos", async () => {
     const e = () => completa(EJ, "EJ-A-01-v1");
     await expect(responder({ ...e(), unidad: "Z9" })).rejects.toThrow(/zona_no_valida/);
@@ -240,6 +246,28 @@ describe("reglas de publicación", () => {
       { categoria: "VUL", unidad_codigo: "G", conflictos: 1 },
     ]);
   });
+  test("un grupo oculto no se puede deducir restando: las zonas pequeñas van juntas en «(otras zonas)»", async () => {
+    await db.exec(insertar("campana", { id: "ej-resta", playa_id: "ejemplo", version_id: "minimo", nombre: "Resta", inicio: "2026-11-01", modo: "en_linea", activa: true }));
+    const sembrar = async (zona: string | null, n: number, espacio: string) => {
+      for (let i = 0; i < n; i++) await db.exec(respuesta("ej-resta", null, "2026-11-15", { espacio, "contexto.tipo_dia": "pico" }, zona));
+    };
+    const zonas = async () =>
+      Object.fromEntries((await como(db, "anon", () => db.query<{ unidad_codigo: string; n_total: number }>("select distinct unidad_codigo, n_total from v_indicador where campana_id = 'ej-resta' and pregunta = 'espacio' and mes is null and unidad_codigo is not null"))).rows.map((x) => [x.unidad_codigo, x.n_total]));
+    // A con 12 y B con 5: si se publicara A, el total (17) menos A daría las 5 de B. No sale ninguna zona.
+    await sembrar("A", 12, "amplio");
+    await sembrar("B", 5, "insuficiente");
+    expect(await zonas()).toEqual({});
+    // Con B en 15 y 4 sin zona: las 4 se juntan con la zona más pequeña (A, 12) y B sale sola.
+    await sembrar("B", 10, "adecuado");
+    await sembrar(null, 4, "muy_insuficiente");
+    expect(await zonas()).toEqual({ B: 15, "(otras zonas)": 16 });
+    // En el cruce por zona, lo mismo; y la resta del total menos lo publicado da cero.
+    const cruce = await como(db, "anon", () => db.query<{ opcion_a: string; n_fila: number }>("select distinct opcion_a, n_fila from cruce('ej-resta', 'contexto.zona', 'espacio') order by 1"));
+    expect(cruce.rows).toEqual([{ opcion_a: "(otras zonas)", n_fila: 16 }, { opcion_a: "B", n_fila: 15 }]);
+    const total = await como(db, "anon", () => db.query<{ n: number }>("select max(n_total)::int as n from v_indicador where campana_id = 'ej-resta' and pregunta = 'espacio' and mes is null and unidad_codigo is null"));
+    expect(total.rows[0].n).toBe(31);
+  });
+
   test("el público solo puede pedir los cruces que publica la web", async () => {
     const lista = await db.query<{ a: string; b: string; por_zona: boolean }>("select a, b, por_zona from cruce_publico");
     const esperada = Object.fromEntries(CRUCES.map((c) => [`${c.a}×${c.b}`, false]));
@@ -256,7 +284,7 @@ describe("reglas de publicación", () => {
 describe("personal técnico", () => {
   test("cada técnico ve solo las respuestas de su municipio", async () => {
     const campanas = async (u: string) => (await como(db, { usuario: u }, () => db.query<{ campana_id: string }>("select distinct campana_id from respuesta order by 1"))).rows.map((x) => x.campana_id);
-    expect(await campanas(TECNICO_A)).toEqual(["ej-2026", "ej-tope", "ejemplo-prueba"]);
+    expect(await campanas(TECNICO_A)).toEqual(["ej-2026", "ej-resta", "ej-tope", "ejemplo-prueba"]);
     expect(await campanas(TECNICO_B)).toEqual(["cf-2026", "confital-2026"]);
   });
   test("el técnico modera los reportes de su municipio y no los de otro", async () => {

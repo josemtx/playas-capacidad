@@ -18,9 +18,9 @@ test("panel de datos del Confital", async ({ page }) => {
   await page.focus('[data-pestana="cruces"]');
   await page.keyboard.press("ArrowRight");
   await expect(page.locator('[role="tab"][aria-selected="true"]')).toHaveAttribute("data-pestana", "quien");
-  // Percepción por zona: solo zonas con al menos 10 respuestas
+  // Percepción por zona: solo zonas con al menos 10 respuestas; la pista va con las pequeñas en «Otras zonas» (ADR-016)
   await page.click('[data-pestana="sensacion"]');
-  await expect(page.locator(".percepcion .chips button")).toHaveText(["Pasarela de madera", "Área de reposo", "Pista de tierra"]);
+  await expect(page.locator(".percepcion .chips button")).toHaveText(["Pasarela de madera", "Área de reposo"]);
   expect(r.errores).toEqual([]);
   expect(r.externos()).toEqual([]);
 });

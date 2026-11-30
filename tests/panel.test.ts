@@ -58,14 +58,15 @@ describe("panel", () => {
   });
   test("los cruces avisan de los grupos que no se publican", () => {
     const t = panel.bloques.flatMap((b) => b.tarjetas).find((x) => x.titulo === "Cómo veían la playa, según la zona")!;
-    expect(t.nota).toBe("No se muestran 3 grupos con menos de 10 respuestas.");
+    // Las zonas de menos de 10 van juntas (y con ellas la pista, la más pequeña, para llegar a 10): no se pueden deducir restando (ADR-016).
+    expect(t.nota).toBe("Los grupos con menos de 10 respuestas van juntos en «Otras zonas», con alguno más pequeño si hace falta para llegar a 10.");
   });
   test("percepción por zona: solo zonas y franjas con al menos 10 respuestas", () => {
     const rejilla = document.createElement("div");
     percepcionPorZona(rejilla, ag, config, cuestionario);
-    expect([...rejilla.querySelectorAll(".chips button")].map((b) => b.textContent)).toEqual(["Pasarela de madera", "Área de reposo", "Pista de tierra"]);
-    // Pasarela: todo el día, mañana y tarde (el mediodía no llega a 10)
-    expect([...rejilla.querySelectorAll(".percepcion__datos .dia__celdas")[0].querySelectorAll(".celda__franja")].map((p) => p.textContent)).toEqual(["Todo el día", "Mañana", "Tarde"]);
+    expect([...rejilla.querySelectorAll(".chips button")].map((b) => b.textContent)).toEqual(["Pasarela de madera", "Área de reposo"]);
+    // Pasarela: todo el día, mañana y las otras franjas juntas (el mediodía no llega a 10 y se le junta la tarde)
+    expect([...rejilla.querySelectorAll(".percepcion__datos .dia__celdas")[0].querySelectorAll(".celda__franja")].map((p) => p.textContent)).toEqual(["Todo el día", "Mañana", "Otras franjas"]);
     expect(rejilla.querySelector(".percepcion__datos .nota")?.textContent).toMatch(/menos de 10/);
     (rejilla.querySelectorAll<HTMLButtonElement>(".chips button")[1]).click();
     expect(rejilla.querySelector(".percepcion__datos h4")?.textContent).toBe("Cuánta gente sentían a su alrededor · Área de reposo");

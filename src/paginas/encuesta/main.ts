@@ -42,15 +42,18 @@ let pantalla = -1; // -1: bienvenida; 0…: preguntas; FIN: gracias
 let empezada = 0;
 let miel = "";
 let ultimo: { envio?: string; estado: Estado | "enviando" } | undefined;
+// El borrador dura una hora, y en la encuesta presencial no se guarda: el móvil de quien encuesta
+// pasa de mano en mano y la siguiente persona no debe ver lo que respondió la anterior.
+const CON_BORRADOR = modoDe(canal) !== "presencial", HORA = 3_600_000;
 try {
-  const b = JSON.parse(localStorage.getItem(BORRADOR) ?? "null");
-  if (b && Date.now() - b.empezada < 12 * 3_600_000) ({ idioma, valores, lugarOtro, empezada } = b), (pantalla = Math.min(b.pantalla, FIN - 1));
+  const b = CON_BORRADOR ? JSON.parse(localStorage.getItem(BORRADOR) ?? "null") : null;
+  if (b && Date.now() - b.empezada < HORA) ({ idioma, valores, lugarOtro, empezada } = b), (pantalla = Math.min(b.pantalla, FIN - 1));
 } catch {
   // sin almacenamiento (modo privado): no hay borrador
 }
 const guardar = () => {
   try {
-    if (pantalla >= 0 && pantalla < FIN) localStorage.setItem(BORRADOR, JSON.stringify({ idioma, valores, lugarOtro, pantalla, empezada }));
+    if (CON_BORRADOR && pantalla >= 0 && pantalla < FIN) localStorage.setItem(BORRADOR, JSON.stringify({ idioma, valores, lugarOtro, pantalla, empezada }));
     else localStorage.removeItem(BORRADOR);
   } catch {
     // sin almacenamiento

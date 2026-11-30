@@ -10,7 +10,7 @@ const exportados = readdirSync("datos/agregados").filter((f) => f.endsWith(".jso
 
 describe.each(exportados)("%s", (_archivo, ag) => {
   const config = leerPlaya(ag.playa), cuestionario = leerCuestionario(ag.campana.cuestionario);
-  const zonas = new Set([...config.capacidad.unidades.map((u) => u.codigo), "(sin zona)"]);
+  const zonas = new Set([...config.capacidad.unidades.map((u) => u.codigo), "(sin zona)", "(otras zonas)"]);
   // Todos los recuentos del archivo, con la pregunta a la que responden.
   const recuentos: [donde: string, pregunta: string, r: Recuento][] = [
     ...Object.entries(ag.total).map(([p, r]): [string, string, Recuento] => ["total", p, r]),
