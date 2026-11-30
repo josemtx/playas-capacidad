@@ -158,3 +158,19 @@ Aprobado por Jose («otras zonas», 30/11/2026). *Descartado:* tapar también el
 **Consecuencias.**
 - Si el código se filtra, se crea otro y se reparte el enlace nuevo. Las respuestas que estén sin enviar en un móvil con el código antiguo se rechazan (el formulario lo dice): cambiarlo cuando no haya trabajo de campo a medias.
 - Si el código está mal, el formulario no lo sabe hasta enviar: probar el enlace antes de cada día de campo.
+
+## ADR-018 · En vivo por tandas de 10, con el total y su reparto al mismo corte (1/12/2026)
+
+**Decisión.** La web se pone al día sola (publicación diaria, ADR-015), pero el público ya no puede leer las cifras en directo: lee una copia publicada (`publicado_indicador` y `publicado_cruce`) que pone al día `publicar()` (migración 0011). Aprobado por Jose («en vivo» y «tandas de 10», 30/11/2026; el arreglo en bloque, 1/12/2026).
+1. **El total de cada pregunta** (toda la playa, toda la campaña: las cifras clave y los gráficos generales) cambia cuando acumula **10 respuestas nuevas** o más.
+2. **Su reparto** (meses, zonas, meses por zona y los cruces en los que es la segunda pregunta) cambia **en bloque, al mismo corte que un total ya publicado**, y solo si cada una de sus cifras ha cambiado en 0 o en 10 o más. Si no, espera.
+
+**Por qué.** Si las cifras cambian con cada respuesta, restar las de dos momentos da quién respondió entre medias. Y si cada cifra se actualiza por su lado, restar el total menos la suma de sus zonas da grupos pequeños: en una campaña simulada, 41 de 52 días. Con el reparto en bloque, esas restas solo pueden dar tandas de 10 que ya son públicas. *Descartado:* redondear las cifras a múltiplos de 5 (dejan de ser exactas) y publicar solo meses cerrados (no sería en vivo).
+
+**Cómo se comprueba.** Un test simula 60 días de campaña y, cada día, publica y resta: dos versiones de la misma cifra, el total menos las zonas, el total menos los meses y el total menos las filas de un cruce. Ninguna resta da entre 1 y 9 personas.
+
+**Consecuencias.**
+- Con una campaña tranquila (unas 4 respuestas al día), los totales se mueven cada 2 o 3 días y el detalle por zona unas 3 veces en dos meses; con más respuestas, antes. Una zona con muy pocas respuestas nuevas retiene el detalle de esa pregunta hasta que llega a 10.
+- El corte es el id de la última respuesta incluida (`publicado_corte`). Las reglas de publicación (n ≥ 10, «Otro», «(otras zonas)») siguen en un solo sitio: `app.indicador` y `app.cruce`, ahora con el corte.
+- `publicar()` la puede llamar cualquiera: llamarla más a menudo no cambia nada. La exportación la llama antes de leer.
+- Pendiente: decir en cada tarjeta del panel hasta cuándo está al día su cifra.

@@ -15,17 +15,14 @@ const hayDatos = existsSync(join(DATOS_PILOTO, "encuestas.json"));
 let db: PGlite;
 
 // Una API de Supabase de mentira sobre la base local: entiende lo que pide lectorNube (select,
-// filtros eq. e is.null, order, offset y las llamadas a cruce) y, como la real, devuelve un máximo
+// filtros eq. e is.null, order, offset y la llamada a publicar) y, como la real, devuelve un máximo
 // de filas por petición (aquí 100, para obligar a pedir por tramos).
 const apiFalsa = (local: Lector): typeof fetch => async (entrada, init) => {
   const url = new URL(String(entrada));
   const ruta = url.pathname.replace("/rest/v1/", "");
   const json = (cuerpo: unknown, status = 200) => new Response(JSON.stringify(cuerpo), { status });
   try {
-    if (ruta === "rpc/cruce") {
-      const p = JSON.parse(String(init?.body));
-      return json(await local.cruce(p.campana, p.pregunta_a, p.pregunta_b, p.en_zona));
-    }
+    if (ruta === "rpc/publicar" && init?.method === "POST") return new Response(null, { status: (await local.publicar(), 204) });
     const q = url.searchParams, filtros: Record<string, string | null> = {};
     for (const [k, v] of q) if (!["select", "order", "offset"].includes(k)) filtros[k] = v === "is.null" ? null : v.replace(/^eq\./, "");
     const desde = Number(q.get("offset") ?? 0);
@@ -38,7 +35,7 @@ const apiFalsa = (local: Lector): typeof fetch => async (entrada, init) => {
 // Recuento publicado de una pregunta (campaña entera, toda la playa).
 const publicado = async (pregunta: string) => {
   const r = await como(db, "anon", () =>
-    db.query<{ opcion: string; n_opcion: number; n_total: number }>("select opcion, n_opcion, n_total from v_indicador where campana_id = $1 and pregunta = $2 and mes is null and unidad_codigo is null", [CAMPANA, pregunta]),
+    db.query<{ opcion: string; n_opcion: number; n_total: number }>("select opcion, n_opcion, n_total from publicado_indicador where campana_id = $1 and pregunta = $2 and mes is null and unidad_codigo is null", [CAMPANA, pregunta]),
   );
   return { total: r.rows[0]?.n_total ?? 0, de: (...ops: string[]) => r.rows.filter((x) => ops.includes(x.opcion)).reduce((s, x) => s + x.n_opcion, 0) };
 };
@@ -48,6 +45,7 @@ describe.skipIf(!hayDatos)("migración del estudio del Confital", () => {
     db = await crearBase();
     await db.exec(sqlPlaya(leerPlaya("confital")));
     await db.exec(sqlEstudio());
+    await db.query("select publicar()"); // el estudio está cerrado: se publica entero de una vez
   }, 180_000);
   afterAll(async () => db?.close());
 
@@ -109,7 +107,7 @@ describe.skipIf(!hayDatos)("migración del estudio del Confital", () => {
 
   test("cruces: procedencia × medio de llegada, solo filas con al menos 10 respuestas", async () => {
     const r = await como(db, "anon", () =>
-      db.query<{ opcion_a: string; opcion_b: string; n: number; n_fila: number }>("select * from cruce($1, 'perfil.procedencia', 'uso.medio')", [CAMPANA]),
+      db.query<{ opcion_a: string; opcion_b: string; n: number; n_fila: number }>("select opcion_a, opcion_b, n, n_fila from publicado_cruce where campana_id = $1 and pregunta_a = 'perfil.procedencia' and pregunta_b = 'uso.medio' and zona is null", [CAMPANA]),
     );
     expect(r.rows.every((x) => x.n_fila >= 10)).toBe(true);
     const mismo = r.rows.filter((x) => x.opcion_a === "mismo_municipio");
@@ -136,6 +134,7 @@ describe.skipIf(!hayDatos)("migración del estudio del Confital", () => {
     try {
       const nube = lectorNube("https://ejemplo.supabase.co/", "sb_publishable_prueba");
       await comprobarCierre(nube);
+      await nube.publicar(); // ya estaba al día: no cambia nada
       expect(await exportar(nube, CAMPANA)).toEqual(await exportar(local, CAMPANA));
       expect(await exportarPlaya(nube, "confital")).toEqual(await exportarPlaya(local, "confital"));
       expect(pedir.mock.calls.some(([u]) => String(u).includes("offset=100"))).toBe(true);

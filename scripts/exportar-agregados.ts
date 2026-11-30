@@ -20,11 +20,12 @@ const SALIDA = new URL("../datos/agregados/", import.meta.url);
 const SALIDA_PLAYAS = new URL("../datos/playas/", import.meta.url);
 
 type FilaCruce = { opcion_a: string; opcion_b: string; n: number; n_fila: number };
-// Lo único que el exportador hace con la base: leer filas de una tabla o vista pública (filtros de
-// igualdad; null = «está vacío») y pedir un cruce. Tablas, columnas y orden son constantes del código.
+// Lo único que el exportador hace con la base: pedirle que ponga al día la copia publicada (por
+// tandas de 10: ADR-018) y leer filas de una tabla o vista pública (filtros de igualdad; null =
+// «está vacío»). Tablas, columnas y orden son constantes del código.
 export type Lector = {
+  publicar(): Promise<void>;
   filas<T>(vista: string, columnas: string, filtros: Record<string, string | null>, orden: string): Promise<T[]>;
-  cruce(campana: string, a: string, b: string, zona: string | null): Promise<FilaCruce[]>;
 };
 
 // Como la API: fechas como texto («2026-11-15») y enteros grandes como números.
@@ -38,15 +39,16 @@ export const lectorLocal = (db: PGlite): Lector => ({
       const sql = `select ${columnas} from ${vista}${donde.length ? ` where ${donde.join(" and ")}` : ""}${orden ? ` order by ${orden}` : ""}`;
       return (await db.query<never>(sql, valores, COMO_LA_API)).rows;
     }),
-  cruce: (campana, a, b, zona) => como(db, "anon", async () => (await db.query<FilaCruce>("select * from cruce($1, $2, $3, $4)", [campana, a, b, zona])).rows),
+  publicar: () => como(db, "anon", async () => void (await db.query("select publicar()"))),
 });
 
 // La API de Supabase con la clave pública (sb_publishable_…), que equivale al rol anon.
 export function lectorNube(url: string, clave: string): Lector {
   const pedir = async (ruta: string, init?: RequestInit) => {
     const r = await fetch(`${url.replace(/\/$/, "")}/rest/v1/${ruta}`, { ...init, headers: { apikey: clave, "content-type": "application/json" } });
-    if (!r.ok) throw new Error(`La API respondió ${r.status} a ${ruta.split("?")[0]}: ${await r.text()}`);
-    return r.json();
+    const texto = await r.text();
+    if (!r.ok) throw new Error(`La API respondió ${r.status} a ${ruta.split("?")[0]}: ${texto}`);
+    return texto ? JSON.parse(texto) : null; // publicar() no devuelve nada
   };
   return {
     async filas(vista, columnas, filtros, orden) {
@@ -62,14 +64,15 @@ export function lectorNube(url: string, clave: string): Lector {
         todas.push(...tramo);
       }
     },
-    cruce: (campana, a, b, zona) => pedir("rpc/cruce", { method: "POST", body: JSON.stringify({ campana, pregunta_a: a, pregunta_b: b, en_zona: zona }) }),
+    publicar: async () => void (await pedir("rpc/publicar", { method: "POST", body: "{}" })),
   };
 }
 
 // Antes de exportar: el público no puede leer respuestas, reportes, conflictos sin publicar ni roles.
 // En la nube, esto comprueba los permisos reales del proyecto.
 export async function comprobarCierre(base: Lector) {
-  for (const tabla of ["respuesta", "reporte", "conflicto", "usuario_rol"]) {
+  // Tampoco las cifras en directo: solo la copia publicada por tandas (ADR-018).
+  for (const tabla of ["respuesta", "reporte", "conflicto", "usuario_rol", "v_indicador"]) {
     const error = await base.filas(tabla, "*", {}, "").then(() => "", (e: Error) => e.message);
     if (!error.includes("permission denied")) throw new Error(`El público puede leer la tabla ${tabla} (${error || "sin error"}): revisa los permisos antes de exportar nada.`);
   }
@@ -89,15 +92,15 @@ export async function exportar(base: Lector, campana: string): Promise<Agregados
   if (!c) throw new Error(`No existe la campaña ${campana}`);
   const ag: Agregados = { playa: c.playa_id, campana: { id: c.id, nombre: c.nombre, inicio: c.inicio, fin: c.fin, cuestionario: c.version_id }, total: {}, meses: {}, zonas: {}, cruces: {} };
 
-  for (const f of await base.filas<Indicador>("v_indicador", INDICADOR, { campana_id: campana, mes: null }, "unidad_codigo, pregunta, opcion"))
+  for (const f of await base.filas<Indicador>("publicado_indicador", INDICADOR, { campana_id: campana, mes: null }, "unidad_codigo, pregunta, opcion"))
     anadir(f.unidad_codigo === null ? ag.total : (ag.zonas[f.unidad_codigo] ??= {}), f.pregunta, f.opcion, f.n_opcion, f.n_total);
   // Cada mes, en toda la playa (para el informe mensual).
-  for (const f of await base.filas<Indicador>("v_indicador", INDICADOR, { campana_id: campana, unidad_codigo: null }, "mes, pregunta, opcion"))
+  for (const f of await base.filas<Indicador>("publicado_indicador", INDICADOR, { campana_id: campana, unidad_codigo: null }, "mes, pregunta, opcion"))
     if (f.mes) anadir((ag.meses[f.mes.slice(0, 7)] ??= {}), f.pregunta, f.opcion, f.n_opcion, f.n_total);
 
   const zonas = (await base.filas<{ codigo: string }>("unidad", "codigo", { playa_id: c.playa_id }, "codigo")).map((z) => z.codigo);
   for (const cruce of [...CRUCES, ...zonas.flatMap((zona) => CRUCES_POR_ZONA.map((x) => ({ ...x, zona })))]) {
-    const filas = await base.cruce(campana, cruce.a, cruce.b, cruce.zona ?? null);
+    const filas = await base.filas<FilaCruce>("publicado_cruce", "opcion_a, opcion_b, n, n_fila", { campana_id: campana, pregunta_a: cruce.a, pregunta_b: cruce.b, zona: cruce.zona ?? null }, "opcion_a, opcion_b");
     if (!filas.length) continue; // ningún grupo llega a 10 respuestas
     const destino: Record<string, Recuento> = (ag.cruces[claveCruce(cruce)] = {});
     for (const f of filas) anadir(destino, f.opcion_a, f.opcion_b, f.n, f.n_fila);
@@ -142,6 +145,7 @@ if (import.meta.main) {
     base = lectorLocal(db);
   }
   await comprobarCierre(base);
+  await base.publicar(); // las cifras que han acumulado 10 respuestas nuevas pasan a la copia publicada
   mkdirSync(SALIDA, { recursive: true });
   mkdirSync(SALIDA_PLAYAS, { recursive: true });
   const playas = await base.filas<{ id: string }>("playa", "id", {}, "id");

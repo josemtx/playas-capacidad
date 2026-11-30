@@ -37,6 +37,9 @@ const con = (e: Envio, respuestas: Record<string, unknown>) => ({ ...e, respuest
 const sin = (e: Envio, pregunta: string) => ({ ...e, respuestas: Object.fromEntries(Object.entries(e.respuestas).filter(([k]) => k !== pregunta)) });
 const responder = (e: Envio) =>
   como(db, "anon", () => db.query("select responder($1, $2, $3, $4, $5, $6, $7, $8, $9)", [e.campana, e.canal, e.unidad, e.dia, e.franja, e.modo, e.respuestas, e.envio, e.lugar_otro]));
+// Las reglas de publicación (n ≥ 10, «Otro», «(otras zonas)») están en v_indicador y en el cruce, que
+// ya no son públicos: los lee publicar() para la copia publicada por tandas (ADR-018).
+const enDirecto = <T>(leer: () => Promise<T>) => leer();
 const cuantas = async (campana: string) => (await db.query<{ n: number }>("select count(*)::int as n from respuesta where campana_id = $1", [campana])).rows[0].n;
 
 beforeAll(async () => {
@@ -169,7 +172,7 @@ describe("el público responde solo por responder()", () => {
     expect(propuestos.rows[0]).toMatchObject({ estado: "nuevo" });
     expect(propuestos.rows[0].texto.startsWith("Un   caserío con nombre")).toBe(true);
     await expect(como(db, "anon", () => db.query("select * from lugar_propuesto"))).rejects.toThrow(/permission denied/);
-    const publico = await como(db, "anon", () => db.query<{ opcion: string }>("select distinct opcion from v_indicador where campana_id = 'ejemplo-prueba' and pregunta = 'perfil.lugar'"));
+    const publico = await enDirecto(() => db.query<{ opcion: string }>("select distinct opcion from v_indicador where campana_id = 'ejemplo-prueba' and pregunta = 'perfil.lugar'"));
     expect(publico.rows.every((x) => [...EJ.lugares.mismo_municipio, "Otro"].includes(x.opcion))).toBe(true);
     // Solo lo ve el personal técnico de ese municipio.
     const ve = async (u: string) => (await como(db, { usuario: u }, () => db.query("select id from lugar_propuesto"))).rows.length;
@@ -218,10 +221,10 @@ describe("reglas de publicación", () => {
   test("un grupo con menos de 10 respuestas no se publica; con 10, sí", async () => {
     for (let i = 0; i < 9; i++) await db.exec(respuesta("ej-2026", "EJ-A01-v1", "2026-11-15", { espacio: i < 7 ? "Amplio" : "Adecuado" }));
     const cuantasFilas = async () =>
-      (await como(db, "anon", () => db.query<{ n: number }>("select count(*)::int as n from v_indicador where campana_id = 'ej-2026' and pregunta = 'espacio'"))).rows[0].n;
+      (await enDirecto(() => db.query<{ n: number }>("select count(*)::int as n from v_indicador where campana_id = 'ej-2026' and pregunta = 'espacio'"))).rows[0].n;
     expect(await cuantasFilas()).toBe(0); // 9 respuestas
     await db.exec(respuesta("ej-2026", "EJ-A01-v1", "2026-11-16", { espacio: "Amplio" }));
-    const filas = await como(db, "anon", () =>
+    const filas = await enDirecto(() =>
       db.query("select opcion, n_opcion, n_total from v_indicador where campana_id = 'ej-2026' and pregunta = 'espacio' and mes is null and unidad_codigo is null order by opcion"),
     );
     expect(filas.rows).toEqual([
@@ -259,7 +262,7 @@ describe("reglas de publicación", () => {
       for (let i = 0; i < n; i++) await db.exec(respuesta("ej-resta", null, "2026-11-15", { espacio, "contexto.tipo_dia": "pico" }, zona));
     };
     const zonas = async () =>
-      Object.fromEntries((await como(db, "anon", () => db.query<{ unidad_codigo: string; n_total: number }>("select distinct unidad_codigo, n_total from v_indicador where campana_id = 'ej-resta' and pregunta = 'espacio' and mes is null and unidad_codigo is not null"))).rows.map((x) => [x.unidad_codigo, x.n_total]));
+      Object.fromEntries((await enDirecto(() => db.query<{ unidad_codigo: string; n_total: number }>("select distinct unidad_codigo, n_total from v_indicador where campana_id = 'ej-resta' and pregunta = 'espacio' and mes is null and unidad_codigo is not null"))).rows.map((x) => [x.unidad_codigo, x.n_total]));
     // A con 12 y B con 5: si se publicara A, el total (17) menos A daría las 5 de B. No sale ninguna zona.
     await sembrar("A", 12, "amplio");
     await sembrar("B", 5, "insuficiente");
@@ -269,9 +272,9 @@ describe("reglas de publicación", () => {
     await sembrar(null, 4, "muy_insuficiente");
     expect(await zonas()).toEqual({ B: 15, "(otras zonas)": 16 });
     // En el cruce por zona, lo mismo; y la resta del total menos lo publicado da cero.
-    const cruce = await como(db, "anon", () => db.query<{ opcion_a: string; n_fila: number }>("select distinct opcion_a, n_fila from cruce('ej-resta', 'contexto.zona', 'espacio') order by 1"));
+    const cruce = await enDirecto(() => db.query<{ opcion_a: string; n_fila: number }>("select distinct opcion_a, n_fila from app.cruce('ej-resta', 'contexto.zona', 'espacio') order by 1"));
     expect(cruce.rows).toEqual([{ opcion_a: "(otras zonas)", n_fila: 16 }, { opcion_a: "B", n_fila: 15 }]);
-    const total = await como(db, "anon", () => db.query<{ n: number }>("select max(n_total)::int as n from v_indicador where campana_id = 'ej-resta' and pregunta = 'espacio' and mes is null and unidad_codigo is null"));
+    const total = await enDirecto(() => db.query<{ n: number }>("select max(n_total)::int as n from v_indicador where campana_id = 'ej-resta' and pregunta = 'espacio' and mes is null and unidad_codigo is null"));
     expect(total.rows[0].n).toBe(31);
   });
 
@@ -280,18 +283,87 @@ describe("reglas de publicación", () => {
     const esperada = Object.fromEntries(CRUCES.map((c) => [`${c.a}×${c.b}`, false]));
     for (const c of CRUCES_POR_ZONA) esperada[`${c.a}×${c.b}`] = true;
     expect(Object.fromEntries(lista.rows.map((x) => [`${x.a}×${x.b}`, x.por_zona]))).toEqual(esperada);
-    // Franja × lugar tiene 12 respuestas, pero la web no lo publica: el público no lo obtiene.
-    const otro = "select * from %s('cf-2026', 'contexto.franja', 'perfil.lugar')";
-    expect((await db.query(otro.replace("%s", "app.cruce"))).rows.length).toBeGreaterThan(0);
-    expect((await como(db, "anon", () => db.query(otro.replace("%s", "cruce")))).rows).toEqual([]);
-    await expect(como(db, "anon", () => db.query(otro.replace("%s", "app.cruce")))).rejects.toThrow(/permission denied/);
+    // Franja × lugar tiene 12 respuestas, pero la web no lo publica: no llega a la copia publicada.
+    expect((await db.query("select * from app.cruce('cf-2026', 'contexto.franja', 'perfil.lugar')")).rows.length).toBeGreaterThan(0);
+    await como(db, "anon", () => db.query("select publicar()"));
+    const publicados = await como(db, "anon", () => db.query<{ par: string }>("select distinct pregunta_a || '×' || pregunta_b as par from publicado_cruce"));
+    expect(publicados.rows.length).toBeGreaterThan(0);
+    expect(publicados.rows.filter((x) => !(x.par in esperada))).toEqual([]);
+    // Lo que va en directo no se puede pedir.
+    for (const sql of ["select * from cruce('cf-2026', 'perfil.procedencia', 'uso.medio')", "select * from app.cruce('cf-2026', 'perfil.procedencia', 'uso.medio')", "select * from v_indicador"])
+      await expect(como(db, "anon", () => db.query(sql)), sql).rejects.toThrow(/permission denied/);
   });
+
+  test("en vivo por tandas: cada cifra publicada solo cambia cuando ha acumulado 10 respuestas nuevas", async () => {
+    await db.exec(insertar("campana", { id: "ej-tandas", playa_id: "ejemplo", version_id: "minimo", nombre: "Tandas", inicio: "2026-11-01", modo: "en_linea", activa: true }));
+    const sembrar = async (n: number, espacio: string) => {
+      for (let i = 0; i < n; i++) await db.exec(respuesta("ej-tandas", null, "2026-11-15", { espacio }, "A"));
+    };
+    const publicar = () => como(db, "anon", () => db.query("select publicar()"));
+    const publicado = async () =>
+      Object.fromEntries((await como(db, "anon", () => db.query<{ opcion: string; n_opcion: number; n_total: number }>("select opcion, n_opcion, n_total from publicado_indicador where campana_id = 'ej-tandas' and pregunta = 'espacio' and mes is null and unidad_codigo is null"))).rows.map((x) => [x.opcion, `${x.n_opcion}/${x.n_total}`]));
+    await sembrar(12, "amplio");
+    await publicar();
+    expect(await publicado()).toEqual({ amplio: "12/12" });
+    await sembrar(5, "insuficiente"); // 5 nuevas: la cifra no cambia, por muchas veces que se publique
+    await publicar();
+    await publicar();
+    expect(await publicado()).toEqual({ amplio: "12/12" });
+    await sembrar(5, "insuficiente"); // 10 nuevas: cambia entera
+    await publicar();
+    expect(await publicado()).toEqual({ amplio: "12/22", insuficiente: "10/22" });
+  });
+
+  test("en vivo por tandas, a lo largo de una campaña: ninguna resta entre lo publicado da un grupo de 1 a 9 personas", async () => {
+    await db.exec(insertar("campana", { id: "ej-vivo", playa_id: "ejemplo", version_id: "minimo", nombre: "Simulada", inicio: "2026-11-01", modo: "en_linea", activa: true }));
+    let semilla = 7;
+    const azar = (n: number) => ((semilla = (semilla * 1103515245 + 12345) % 2147483648), semilla % n);
+    const zonas = ["A", "A", "A", "B", "B", null];
+    const opciones = ["muy_amplio", "amplio", "adecuado", "insuficiente"];
+    const vistas = new Map<string, number[]>(); // cada cifra → sus valores publicados, en orden
+    const apuntar = (clave: string, n: number) => {
+      const v = vistas.get(clave) ?? [];
+      if (v.at(-1) !== n) vistas.set(clave, [...v, n]);
+    };
+    // Lo que se puede restar entre cifras distintas de un mismo momento: el total de una pregunta
+    // menos la suma de sus zonas, de sus meses o de las filas de un cruce en el que es la segunda.
+    const pequena = (d: number) => d !== 0 && Math.abs(d) < 10;
+    const restas: string[] = [];
+    let actualizacionesDetalle = 0, detalleAntes = "";
+    for (let dia = 1; dia <= 60; dia++) {
+      for (let i = azar(9); i > 0; i--)
+        await db.exec(respuesta("ej-vivo", null, new Date(Date.UTC(2026, 10, dia)).toISOString().slice(0, 10), { espacio: opciones[azar(4)], "contexto.tipo_dia": dia % 7 < 2 ? "pico" : "valle" }, zonas[azar(6)]));
+      await como(db, "anon", () => db.query("select publicar()"));
+      for (const f of (await db.query<{ clave: string; n: number }>("select distinct concat_ws('|', mes, unidad_codigo, pregunta) as clave, n_total as n from publicado_indicador where campana_id = 'ej-vivo'")).rows) apuntar(f.clave, f.n);
+      for (const f of (await db.query<{ clave: string; n: number }>("select distinct concat_ws('|', pregunta_a, pregunta_b, zona, opcion_a) as clave, n_fila as n from publicado_cruce where campana_id = 'ej-vivo'")).rows) apuntar(`cruce ${f.clave}`, f.n);
+      const suma = async (sql: string) => (await db.query<{ n: number }>(sql)).rows[0].n;
+      for (const pregunta of ["espacio", "contexto.tipo_dia"]) {
+        const de = `from (select distinct mes, unidad_codigo, n_total from publicado_indicador where campana_id = 'ej-vivo' and pregunta = '${pregunta}')`;
+        const total = await suma(`select coalesce(sum(n_total), 0)::int as n ${de} t where mes is null and unidad_codigo is null`);
+        const zonasPub = await suma(`select coalesce(sum(n_total), 0)::int as n ${de} t where mes is null and unidad_codigo is not null`);
+        const mesesPub = await suma(`select coalesce(sum(n_total), 0)::int as n ${de} t where mes is not null and unidad_codigo is null`);
+        if (zonasPub && pequena(total - zonasPub)) restas.push(`día ${dia}, ${pregunta}: total − zonas = ${total - zonasPub}`);
+        if (mesesPub && pequena(total - mesesPub)) restas.push(`día ${dia}, ${pregunta}: total − meses = ${total - mesesPub}`);
+      }
+      const totalEspacio = await suma("select coalesce(max(n_total), 0)::int as n from publicado_indicador where campana_id = 'ej-vivo' and pregunta = 'espacio' and mes is null and unidad_codigo is null");
+      const filas = await suma("select coalesce(sum(n_fila), 0)::int as n from (select distinct opcion_a, n_fila from publicado_cruce where campana_id = 'ej-vivo' and pregunta_b = 'espacio' and zona is null) f");
+      if (filas && pequena(totalEspacio - filas)) restas.push(`día ${dia}: total − filas del cruce = ${totalEspacio - filas}`);
+      const detalle = JSON.stringify((await db.query("select unidad_codigo, n_total from publicado_indicador where campana_id = 'ej-vivo' and pregunta = 'espacio' and unidad_codigo is not null and mes is null order by 1")).rows);
+      if (detalle !== detalleAntes) [actualizacionesDetalle, detalleAntes] = [actualizacionesDetalle + 1, detalle];
+    }
+    expect(restas).toEqual([]);
+    // El detalle no se queda congelado: en dos meses se pone al día varias veces.
+    expect(actualizacionesDetalle).toBeGreaterThanOrEqual(3);
+    const cambios = [...vistas].flatMap(([clave, v]) => v.slice(1).map((n, i) => [clave, Math.abs(n - v[i])] as const));
+    expect(cambios.length).toBeGreaterThan(5); // la simulación de verdad mueve cifras
+    expect(cambios.filter(([, d]) => d < 10)).toEqual([]);
+  }, 180_000);
 });
 
 describe("personal técnico", () => {
   test("cada técnico ve solo las respuestas de su municipio", async () => {
     const campanas = async (u: string) => (await como(db, { usuario: u }, () => db.query<{ campana_id: string }>("select distinct campana_id from respuesta order by 1"))).rows.map((x) => x.campana_id);
-    expect(await campanas(TECNICO_A)).toEqual(["ej-2026", "ej-resta", "ej-tope", "ejemplo-prueba"]);
+    expect(await campanas(TECNICO_A)).toEqual(["ej-2026", "ej-resta", "ej-tandas", "ej-tope", "ej-vivo", "ejemplo-prueba"]);
     expect(await campanas(TECNICO_B)).toEqual(["cf-2026", "confital-2026"]);
   });
   test("el técnico modera los reportes de su municipio y no los de otro", async () => {

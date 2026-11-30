@@ -105,6 +105,7 @@ try {
   if (rechazadas || guardadas.reduce((s, x) => s + x.n, 0) !== Number(cuantas)) throw new Error("No han entrado todas las respuestas");
 
   paso("Exportación como el público → panel, ficha, informe y carteles");
+  await lectorLocal(db).publicar(); // como la publicación diaria: por tandas de 10 (ADR-018)
   const ag = await exportar(lectorLocal(db), campana);
   writeFileSync(TEMPORAL, JSON.stringify(ag, null, 2) + "\n");
   // Última barrera antes de publicar (ADR-015): lo exportado cumple las reglas, o no se sigue.

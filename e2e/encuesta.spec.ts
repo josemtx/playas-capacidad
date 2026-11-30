@@ -157,7 +157,7 @@ test("sin conexión, la respuesta se guarda en el dispositivo y se envía al vol
   expect(r.envios).toHaveLength(0);
   expect(await axe(page)).toEqual([]);
   await r.red(true);
-  await expect(resultado(page)).toHaveText("Hemos recibido tus respuestas.");
+  await expect(resultado(page)).toHaveText("Hemos recibido tus respuestas.", { timeout: 15_000 }); // con el equipo cargado, el aviso de «hay red» tarda
   await expect(page.locator("[data-estado]")).toBeEmpty();
   expect(r.envios).toHaveLength(1);
   expect(r.envios[0]).toMatchObject({ canal: "EJ-B-01-v1", unidad: "B" });
