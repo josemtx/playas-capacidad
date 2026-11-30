@@ -37,6 +37,7 @@ PostgreSQL con PostGIS (ADR-002), en SQL estándar: `supabase/migrations/`. Los 
 npm run playa:sql confital alta-confital.sql                   # alta de una playa (sin datos personales)
 npm run campana:nueva confital confital-2027 2027-01-15        # campaña nueva en config/playas/confital/campanas/ (un cartel por zona)
 npm run campana:sql confital confital-2026 campana.sql         # SQL que crea o pone al día una campaña en la base
+npm run campana:encuestadores confital enc.sql https://<web>/  # código secreto y enlace para quienes encuestan (ADR-017)
 npm run estudio:sql > datos_privados/estudio-tfm.sql           # estudio del Confital (CON microdatos: nunca se versiona)
 npm run datos:exportar                                         # agregados públicos de la base local → datos/ (ADR-008)
 npm run datos:nube                                             # lo mismo desde la nube, con la clave pública de .env (ADR-011)

@@ -5,9 +5,10 @@ import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { campanaLista } from "../scripts/playas.ts";
 import { leerPlaya } from "../scripts/playas.ts";
-import { insertar, sqlCampana, sqlPlaya } from "../scripts/sql.ts";
+import { insertar, sqlCampana, sqlEncuestadores, sqlPlaya } from "../scripts/sql.ts";
 import { como, crearBase } from "../scripts/base.ts";
 import { CRUCES, CRUCES_POR_ZONA } from "../src/datos/agregados.ts";
+import { canalDe } from "../src/nucleo/campana.ts";
 import { diaLocal, envioDe, modoDe, pasosDe, situacionDe, type Envio, type Valores } from "../src/nucleo/encuesta.ts";
 
 let db: PGlite;
@@ -20,11 +21,12 @@ const punto = (lon: number, lat: number) => `st_setsrid(st_point(${lon}, ${lat})
 
 // Campañas de la configuración, como las crea `npm run campana:sql`.
 const EJ = campanaLista("ejemplo", "ejemplo-prueba"), CF = campanaLista("confital", "confital-2026");
+const ENC = "EJ-ENC-PRUEBA2345"; // el código secreto de quien encuesta en la playa de ejemplo
 const hace = (dias: number) => diaLocal(new Date(Date.now() - dias * 86_400_000));
 
 // Una respuesta completa y válida para un canal (o sin canal): la primera opción de cada pregunta que toca.
 function completa(k: typeof EJ, canal?: string, cambios: Partial<Envio> = {}): Envio {
-  const c = k.campana.canales.find((x) => x.codigo === canal);
+  const c = canalDe(k.campana, canal, canal?.includes("-ENC-") ? "presencial" : null);
   const valores: Valores = {};
   for (const { preguntas } of pasosDe(k.cuestionario, modoDe(c), k.config.playa.modulos, situacionDe(c)))
     for (const p of preguntas)
@@ -52,6 +54,7 @@ beforeAll(async () => {
     ].join("\n"),
   );
   await db.exec(sqlCampana(EJ.config, EJ.campana, EJ.cuestionario, EJ.lugares) + sqlCampana(CF.config, CF.campana, CF.cuestionario, CF.lugares));
+  await db.exec(sqlEncuestadores("ejemplo", "EJ-ENC-RETIRADO22") + sqlEncuestadores("ejemplo", ENC)); // el primero queda retirado
   // Variantes de la campaña de ejemplo: cerrada, que aún no ha empezado y con un tope de 2 respuestas al día.
   for (const cambios of [{ id: "ej-cerrada", activa: false }, { id: "ej-futura", inicio: hace(-30) }, { id: "ej-tope", topeDiario: 2 }])
     await db.exec(sqlCampana(EJ.config, { ...EJ.campana, ...cambios, canales: [] }, EJ.cuestionario, EJ.lugares));
@@ -76,14 +79,14 @@ describe("alta de una playa desde su configuración", () => {
     const r = await db.query<{ canales: number; barrios: number; modulo: boolean }>(
       "select (select count(*)::int from canal where playa_id = 'confital') as canales, jsonb_array_length(c.lugares -> 'mismo_municipio') as barrios, p.config -> 'modulos' ? 'acceso_rodado_cerrado' as modulo from campana c join playa p on p.id = c.playa_id where c.id = 'confital-2026'",
     );
-    expect(r.rows[0]).toEqual({ canales: 10, barrios: CF.lugares.mismo_municipio.length, modulo: true });
+    expect(r.rows[0]).toEqual({ canales: 9, barrios: CF.lugares.mismo_municipio.length, modulo: true });
   });
 });
 
 describe("el público responde solo por responder()", () => {
   test("una respuesta completa entra: por el QR de un cartel, por un enlace, presencial y sin canal", async () => {
     const antes = await cuantas("ejemplo-prueba");
-    const cartel = completa(EJ, "EJ-A-01-v1"), enlace = completa(EJ, "EJ-WEB-v1"), presencial = completa(EJ, "EJ-ENC-v1");
+    const cartel = completa(EJ, "EJ-A-01-v1"), enlace = completa(EJ, "EJ-WEB-v1"), presencial = completa(EJ, ENC);
     for (const e of [cartel, enlace, presencial, completa(EJ)]) await responder(e);
     expect(await cuantas("ejemplo-prueba")).toBe(antes + 4);
     // Con el QR, la franja y el tipo de día salen del reloj; quien encuesta apunta además las personas contadas.
@@ -104,7 +107,7 @@ describe("el público responde solo por responder()", () => {
   });
 
   test("no entra nada que no sea del cuestionario: ni preguntas ni respuestas inventadas, ni texto libre", async () => {
-    const e = () => completa(EJ, "EJ-ENC-v1"), antes = await cuantas("ejemplo-prueba");
+    const e = () => completa(EJ, ENC), antes = await cuantas("ejemplo-prueba");
     const intentos: Envio[] = [
       con(e(), { inventada: "x" }),
       con(e(), { espacio: "Enorme, de verdad" }), // texto que no es ningún código
@@ -132,10 +135,14 @@ describe("el público responde solo por responder()", () => {
     expect(await cuantas("ejemplo-prueba")).toBe(antes + 1);
   });
 
-  test("solo quien encuesta (por el canal de la encuesta presencial) responde en modo presencial", async () => {
-    const presencial = completa(EJ, "EJ-ENC-v1");
+  test("solo quien encuesta (con el código secreto) responde en modo presencial; el código no se ve desde fuera", async () => {
+    const presencial = completa(EJ, ENC);
     for (const canal of ["EJ-A-01-v1", "EJ-WEB-v1", null]) await expect(responder({ ...presencial, canal, envio: randomUUID() })).rejects.toThrow(/respuesta_no_valida/);
+    await expect(responder({ ...presencial, canal: "EJ-ENC-RETIRADO22", envio: randomUUID() })).rejects.toThrow(/respuesta_no_valida/); // el retirado ya no vale
+    await expect(responder({ ...presencial, canal: "EJ-ENC-INVENTADO2", envio: randomUUID() })).rejects.toThrow(/canal_no_valido/);
     await responder(presencial);
+    const visibles = (await como(db, "anon", () => db.query<{ codigo: string }>("select codigo from canal where playa_id = 'ejemplo' order by codigo"))).rows.map((x) => x.codigo);
+    expect(visibles).toEqual(["EJ-A-01-v1", "EJ-A01-v1", "EJ-B-01-v1", "EJ-ENC-RETIRADO22", "EJ-WEB-v1"]);
   });
 
   test("la zona, el canal, la campaña y el día tienen que ser los suyos", async () => {

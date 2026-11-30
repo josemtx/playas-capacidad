@@ -65,3 +65,13 @@ export function sqlCampana({ playa }: ConfigPlaya, c: Campana, cuestionario: Cue
     "commit;",
   ].join("\n") + "\n";
 }
+
+// El canal de quien encuesta en una playa: retira el anterior (deja de valer para responder como
+// encuestador, pero las respuestas que llegaron por él lo conservan) y crea uno nuevo.
+export const sqlEncuestadores = (playa: string, codigo: string) =>
+  [
+    "begin;",
+    `update canal set tipo = 'otro', descripcion = 'Encuestadores (retirado)' where playa_id = ${lit(playa)} and tipo = 'presencial';`,
+    insertar("canal", { codigo, playa_id: playa, tipo: "presencial", descripcion: "Encuestadores" }),
+    "commit;",
+  ].join("\n") + "\n";

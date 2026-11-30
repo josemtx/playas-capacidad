@@ -23,7 +23,8 @@ import { campanaLista } from "./playas.ts";
 import { generarCarteles } from "./carteles.ts";
 import { exportar, lectorLocal } from "./exportar-agregados.ts";
 import { generar } from "./informe.ts";
-import { sqlCampana, sqlPlaya } from "./sql.ts";
+import { sqlCampana, sqlEncuestadores, sqlPlaya } from "./sql.ts";
+import { codigoEncuestadores, type Canal } from "../src/nucleo/campana.ts";
 
 const [playa = "ejemplo", campana = "ejemplo-prueba", cuantas = "36"] = process.argv.slice(2);
 const k = campanaLista(playa, campana);
@@ -38,10 +39,10 @@ const azar = () => ((semilla = (semilla * 1664525 + 1013904223) % 4294967296) / 
 const elegir = (n: number) => Math.min(n - 1, Math.floor(n * azar() ** 1.6));
 
 // Una persona rellena el formulario tocando la pantalla.
-async function rellenar(page: Page, canal: string | undefined) {
-  await page.goto(`http://localhost:4178/playas/${playa}/encuesta/${canal ? `?canal=${canal}` : ""}`, { waitUntil: "load" });
+async function rellenar(page: Page, c: Canal | undefined) {
+  const consulta = c ? `?canal=${c.codigo}${c.tipo === "presencial" ? "&modo=presencial" : ""}` : "";
+  await page.goto(`http://localhost:4178/playas/${playa}/encuesta/${consulta}`, { waitUntil: "load" });
   await page.getByRole("button", { name: "Empezar" }).click();
-  const c = k.campana.canales.find((x) => x.codigo === canal);
   const total = pantallasDe(pasosDe(k.cuestionario, modoDe(c), k.config.playa.modulos, situacionDe(c))).length;
   for (let i = 1; i <= total; i++) {
     await page.locator("#enc-progreso", { hasText: new RegExp(`\\b${i} de ${total}$`) }).waitFor();
@@ -68,7 +69,8 @@ const db = await crearBase();
 const navegador = await chromium.launch({ channel: "chrome", chromiumSandbox: true });
 try {
   paso(`Base local con ${k.config.playa.nombre} y la campaña «${k.campana.nombre}»`);
-  await db.exec(sqlPlaya(k.config) + sqlCampana(k.config, k.campana, k.cuestionario, k.lugares));
+  const encuestadores: Canal = { codigo: codigoEncuestadores(k.config.playa.prefijo!), tipo: "presencial" }; // como `campana:encuestadores`
+  await db.exec(sqlPlaya(k.config) + sqlCampana(k.config, k.campana, k.cuestionario, k.lugares) + sqlEncuestadores(playa, encuestadores.codigo));
 
   paso("Web compilada; formulario abierto en Chrome");
   await build({ logLevel: "warn" });
@@ -91,7 +93,7 @@ try {
   );
   await page.clock.install();
 
-  const canales = [...k.campana.canales.map((c) => c.codigo), undefined]; // y alguien que llega sin código
+  const canales = [...k.campana.canales, encuestadores, undefined]; // y alguien que llega sin código
   paso(`${cuantas} personas ficticias responden por ${canales.length} vías (carteles, enlace, presencial y sin código)`);
   for (let i = 0; i < Number(cuantas); i++) {
     await rellenar(page, canales[i % canales.length]);

@@ -4,7 +4,7 @@
 // (cuestionario, campaña, zonas y lugares) y se escribe con la API del DOM: ningún dato entra como HTML.
 // Lo que se envía lo vuelve a comprobar la base (responder(), migración 0008).
 import "./encuesta.css";
-import { abierta } from "../../nucleo/campana.ts";
+import { abierta, canalDe } from "../../nucleo/campana.ts";
 import { enFrase } from "../../nucleo/config.ts";
 import { rellenar, type Cuestionario, type Pregunta, type Texto } from "../../nucleo/cuestionario.ts";
 import { diaLocal, envioDe, faltan, modoDe, pantallasDe, pasosDe, situacionDe, type DatosEncuesta, type Valores } from "../../nucleo/encuesta.ts";
@@ -27,7 +27,7 @@ const cuestionario = datos.cuestionario as Cuestionario;
 const raiz = document.querySelector<HTMLElement>("[data-encuesta]")!;
 const parametros = new URLSearchParams(location.search);
 // El cartel (o el enlace) por el que llega: dice su zona y si la persona está en la playa.
-const canal = datos.campana.canales.find((k) => k.codigo === parametros.get("canal"));
+const canal = canalDe(datos.campana, parametros.get("canal"), parametros.get("modo"));
 const pantallas = pantallasDe(pasosDe(cuestionario, modoDe(canal), datos.playa.modulos, situacionDe(canal)));
 const zonaInicial = canal?.unidad ?? datos.unidades.find((u) => u.codigo === parametros.get("unidad"))?.codigo;
 const preguntaZona = cuestionario.preguntas.find((p) => p.tipo === "zona")?.id;
@@ -248,7 +248,7 @@ function preguntas(i: number) {
 }
 
 function gracias() {
-  const mensajes = { enviando: t().enviando, enviada: t().enviada, pendiente: t().guardada, rechazada: t().rechazada };
+  const mensajes = { enviando: t().enviando, enviada: t().enviada, pendiente: t().guardada, rechazada: modoDe(canal) === "presencial" ? t().rechazadaEncuestador : t().rechazada };
   const otra = h("button", { type: "button", class: "enc-boton enc-boton--primario" }, t().otra);
   otra.addEventListener("click", () => {
     valores = zonaInicial && preguntaZona ? { [preguntaZona]: zonaInicial } : {};

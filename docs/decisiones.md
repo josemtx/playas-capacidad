@@ -148,3 +148,13 @@ Aprobado por Jose («otras zonas», 30/11/2026). *Descartado:* tapar también el
 - En el Confital, el panel enseña las zonas C, D y «Otras zonas» (la pista, F, va con las pequeñas), y en los cruces aparece una fila «Otros». El total y los meses no cambian. Cambio visible n.º 10 para Adrián.
 - **Queda abierta la misma resta con los meses:** el total de la campaña menos los meses publicados da un mes oculto. En el estudio no pasa (todos los meses llegan a 10), pero con una campaña nueva sí. Solución pendiente: publicar el total solo con los meses publicados, o juntar el mes oculto con el contiguo.
 - También desde el 30/11: el modo presencial (el de quien encuesta) solo se acepta por el canal de la encuesta presencial, y el formulario guarda el borrador una hora y nunca en la encuesta presencial.
+
+## ADR-017 · El enlace de quien encuesta lleva un código secreto (30/11/2026)
+
+**Decisión.** Responder en modo presencial (el de quien encuesta, que apunta las personas contadas) exige un código secreto por playa, `<prefijo>-ENC-<10 caracteres al azar>`. No está en la configuración (el repositorio será público) ni en la página, y la tabla de canales no lo enseña (migración 0010). Se crea con `npm run campana:encuestadores`, que da el enlace para quienes encuestan (`…/encuesta/?canal=<código>&modo=presencial`) y retira el anterior. Aprobado por Jose («arreglo rápido», 30/11/2026).
+
+**Por qué.** Antes, cualquiera podía responder como encuestador y falsear las personas contadas o el reparto presencial / en línea. *Lo bueno de verdad:* que quien encuesta entre con su cuenta; va con el panel de administración (B-21).
+
+**Consecuencias.**
+- Si el código se filtra, se crea otro y se reparte el enlace nuevo. Las respuestas que estén sin enviar en un móvil con el código antiguo se rechazan (el formulario lo dice): cambiarlo cuando no haya trabajo de campo a medias.
+- Si el código está mal, el formulario no lo sabe hasta enviar: probar el enlace antes de cada día de campo.

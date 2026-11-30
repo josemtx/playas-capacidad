@@ -60,8 +60,9 @@ async function intentar(api: Api, e: Envio): Promise<Estado> {
   if (r.status !== 400) return "pendiente";
   const error = (await r.json().catch(() => ({}))) as { code?: string; message?: string };
   if (error.code !== "P0001") return "pendiente";
-  // El código del cartel no vale en la base: la respuesta cuenta igual, sin cartel.
-  if (error.message === "canal_no_valido" && e.canal) return intentar(api, { ...e, canal: null });
+  // El código del cartel no vale en la base: la respuesta cuenta igual, sin cartel. El de quien
+  // encuesta, no: sin él no es una respuesta presencial (se rechaza y se avisa).
+  if (error.message === "canal_no_valido" && e.canal && e.modo !== "presencial") return intentar(api, { ...e, canal: null });
   return "rechazada";
 }
 

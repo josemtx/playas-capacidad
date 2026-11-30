@@ -226,7 +226,7 @@ test("no deja avanzar sin responder y lo dice; un programa que rellena el campo 
 });
 
 test("presencial: quien encuesta apunta las personas contadas y puede empezar otra encuesta; «Otro» lugar se escribe aparte", async ({ page }) => {
-  const r = await abrir(page, "/playas/ejemplo/encuesta/?canal=EJ-ENC-v1");
+  const r = await abrir(page, "/playas/ejemplo/encuesta/?canal=EJ-ENC-PRUEBA2345&modo=presencial");
   const total = await responder(page);
   expect(total).toBe(23); // las 21 de siempre y las 2 de campo, al final
   // En la pantalla del lugar (la anterior a los datos de campo): «Otro» y lo que escribe la persona.
@@ -237,7 +237,7 @@ test("presencial: quien encuesta apunta las personas contadas y puede empezar ot
   for (let i = 0; i < 2; i++) await page.locator("button[type=submit]").click();
   await enviar(page);
   await expect(resultado(page)).toHaveText("Hemos recibido tus respuestas.");
-  expect(r.envios[0]).toMatchObject({ modo: "presencial", canal: "EJ-ENC-v1", lugar_otro: "Caserío de la Punta" });
+  expect(r.envios[0]).toMatchObject({ modo: "presencial", canal: "EJ-ENC-PRUEBA2345", lugar_otro: "Caserío de la Punta" });
   expect(r.envios[0].respuestas).toMatchObject({ "contexto.personas_contadas": 12, "contexto.personas_estimadas": "menos_10", "perfil.lugar": "Otro" });
   expect(JSON.stringify(r.envios[0].respuestas)).not.toContain("Caserío");
   await page.getByRole("button", { name: "Nueva encuesta" }).click();

@@ -19,11 +19,6 @@
       "descripcion": "Paseo"
     },
     {
-      "codigo": "EJ-ENC-v1",
-      "tipo": "presencial",
-      "descripcion": "Encuesta presencial"
-    },
-    {
       "codigo": "EJ-WEB-v1",
       "tipo": "web",
       "descripcion": "Enlace desde la web"

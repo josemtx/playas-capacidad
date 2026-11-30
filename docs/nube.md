@@ -104,6 +104,14 @@ npm run campana:sql confital confital-2026 campana-confital.sql
 
 Como en el paso 5: abrir el archivo, copiarlo entero, pegarlo en *SQL Editor → New query* y *Run*. Después, borrarlo. Se puede repetir tras cambiar la configuración (cerrarla con `"activa": false`, ponerle fecha de fin, añadir un cartel…): actualiza lo que ya existe.
 
+**Enlace para quienes encuestan** (responden en modo presencial):
+
+```
+npm run campana:encuestadores confital encuestadores-confital.sql https://<web>/
+```
+
+Escribe el SQL (pegarlo en el editor SQL, como antes, y borrarlo) y enseña el enlace que hay que dar a quienes encuestan. **No se publica:** con él se responde como encuestador. Si se filtra, se vuelve a ejecutar: el código anterior deja de valer.
+
 Desde ese momento, el formulario de la playa (`/playas/<id>/encuesta/`) puede enviar respuestas, y solo dentro de las fechas de la campaña. **No abrir una campaña al público hasta que el texto legal esté validado (B-04).**
 
 ## Avisos

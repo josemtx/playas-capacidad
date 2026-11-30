@@ -55,11 +55,6 @@
       "descripcion": "Talud coluvial"
     },
     {
-      "codigo": "CF-ENC-v1",
-      "tipo": "presencial",
-      "descripcion": "Encuesta presencial"
-    },
-    {
       "codigo": "CF-WEB-v1",
       "tipo": "web",
       "descripcion": "Enlace desde la web"

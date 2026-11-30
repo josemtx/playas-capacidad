@@ -27,6 +27,7 @@ carteles/
 supabase/.temp/
 /alta-*.sql
 /campana-*.sql
+/encuestadores*.sql
 
 # Páginas de cada playa: se generan al arrancar Vite desde config/playas/ (scripts/paginas.ts)
 /playas/

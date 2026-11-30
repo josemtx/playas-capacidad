@@ -5,14 +5,15 @@ import { campanaLista } from "../scripts/playas.ts";
 import { svgZonas } from "../scripts/mapa-zonas.ts";
 import { datosEncuesta, paginas } from "../scripts/paginas.ts";
 import { idsCampanas, idsCuestionarios, idsPlayas, leerCampana, leerCuestionario, leerLugares, leerPlaya } from "../scripts/playas.ts";
-import { abierta, canalesPorDefecto, validarCampana } from "../src/nucleo/campana.ts";
+import { abierta, canalDe, canalesPorDefecto, CODIGO_ENCUESTADORES, codigoEncuestadores, validarCampana } from "../src/nucleo/campana.ts";
 import { validarCuestionario, type Cuestionario } from "../src/nucleo/cuestionario.ts";
 import { delReloj, envioDe, faltan, modoDe, pantallasDe, pasosDe, situacionDe, type Valores } from "../src/nucleo/encuesta.ts";
 import { validarLugares } from "../src/nucleo/lugares.ts";
 
 const troncal = leerCuestionario("troncal-1.0");
 const EJ = campanaLista("ejemplo", "ejemplo-prueba"), CF = campanaLista("confital", "confital-2026");
-const canal = (k: typeof EJ, codigo: string) => k.campana.canales.find((c) => c.codigo === codigo)!;
+const ENC = "EJ-ENC-PRUEBA2345"; // código de quien encuesta (en la realidad, secreto y solo en la base)
+const canal = (k: typeof EJ, codigo: string) => canalDe(k.campana, codigo, codigo === ENC ? "presencial" : null)!;
 const ids = (k: typeof EJ, codigo?: string) => {
   const c = codigo ? canal(k, codigo) : undefined;
   return pasosDe(k.cuestionario, modoDe(c), k.config.playa.modulos, situacionDe(c)).flatMap((x) => x.preguntas.map((p) => p.id));
@@ -25,7 +26,7 @@ describe("qué se pregunta a quién", () => {
     for (const sin of [ids(EJ, "EJ-WEB-v1"), ids(EJ)]) expect(sin).toEqual(expect.arrayContaining(["contexto.tipo_dia", "contexto.franja"]));
   });
   test("lo que apunta quien encuesta solo sale en el canal presencial", () => {
-    expect(ids(EJ, "EJ-ENC-v1")).toEqual(expect.arrayContaining(["contexto.personas_estimadas", "contexto.personas_contadas"]));
+    expect(ids(EJ, ENC)).toEqual(expect.arrayContaining(["contexto.personas_estimadas", "contexto.personas_contadas"]));
     expect(ids(EJ, "EJ-A-01-v1").filter((x) => x.includes("personas"))).toEqual([]);
   });
   test("el cierre al baño y a los vehículos solo se pregunta en las playas con ese módulo", () => {
@@ -65,7 +66,7 @@ describe("lo que se envía", () => {
   test("por un enlace, el día y la franja habituales son los que dice la persona; presencial, los números van como números", () => {
     const web = envioDe({ campana: EJ.campana, cuestionario: troncal, canal: canal(EJ, "EJ-WEB-v1"), modulos: [], valores: { "contexto.franja": "manana", "contexto.tipo_dia": "valle" }, cuando: new Date("2026-11-14T17:45"), envio: "e2" });
     expect([web.franja, web.respuestas["contexto.tipo_dia"], web.unidad, web.lugar_otro]).toEqual(["manana", "valle", null, null]);
-    const presencial = envioDe({ campana: EJ.campana, cuestionario: troncal, canal: canal(EJ, "EJ-ENC-v1"), modulos: [], valores: { "contexto.personas_contadas": "40" }, lugarOtro: "no cuenta sin «Otro»", cuando: new Date("2026-11-16T09:00"), envio: "e3" });
+    const presencial = envioDe({ campana: EJ.campana, cuestionario: troncal, canal: canal(EJ, ENC), modulos: [], valores: { "contexto.personas_contadas": "40" }, lugarOtro: "no cuenta sin «Otro»", cuando: new Date("2026-11-16T09:00"), envio: "e3" });
     expect([presencial.modo, presencial.franja, presencial.respuestas["contexto.personas_contadas"], presencial.lugar_otro]).toEqual(["presencial", "manana", 40, null]);
   });
 
@@ -103,8 +104,19 @@ describe("configuración del formulario", () => {
         canales.push(...c.canales.map((k) => k.codigo));
       }
     expect(new Set(canales).size).toBe(canales.length);
-    expect(canalesPorDefecto(CF.config).map((k) => k.codigo)).toEqual(["CF-A1-01-v1", "CF-A2-01-v1", "CF-B-01-v1", "CF-C-01-v1", "CF-D-01-v1", "CF-E-01-v1", "CF-F-01-v1", "CF-G-01-v1", "CF-ENC-v1", "CF-WEB-v1"]);
+    expect(canalesPorDefecto(CF.config).map((k) => k.codigo)).toEqual(["CF-A1-01-v1", "CF-A2-01-v1", "CF-B-01-v1", "CF-C-01-v1", "CF-D-01-v1", "CF-E-01-v1", "CF-F-01-v1", "CF-G-01-v1", "CF-WEB-v1"]);
   });
+  test("el canal de quien encuesta: código secreto que no está en la configuración ni en la página", () => {
+    const codigos = new Set(Array.from({ length: 50 }, () => codigoEncuestadores("CF")));
+    expect(codigos.size).toBe(50);
+    for (const c of codigos) expect(c).toMatch(CODIGO_ENCUESTADORES);
+    // Solo con «modo=presencial» y con la forma de un código de encuestador; si no, como sin canal.
+    expect(canalDe(EJ.campana, ENC, "presencial")).toEqual({ codigo: ENC, tipo: "presencial" });
+    expect([canalDe(EJ.campana, ENC, null), canalDe(EJ.campana, "<script>", "presencial"), canalDe(EJ.campana, "EJ-A-01-v1", "presencial")?.tipo]).toEqual([undefined, undefined, "cartel"]);
+    expect(validarCampana({ ...EJ.campana, canales: [...EJ.campana.canales, { codigo: ENC, tipo: "presencial" }] }, EJ.config, idsCuestionarios())).toEqual([`Canal ${ENC}: el de quien encuesta no va en la configuración (sería público); se crea con npm run campana:encuestadores`]);
+    expect(JSON.stringify(datosEncuesta("ejemplo"))).not.toMatch(/-ENC-/);
+  });
+
   test("una campaña mal escrita no pasa", () => {
     const mala = { ...EJ.campana, id: "Con Espacios", cuestionario: "no-existe", fin: "2026-01-01", canales: [{ codigo: "EJ A", tipo: "cartel" as const }, { codigo: "EJ-Z", tipo: "cartel" as const, unidad: "Z9" }] };
     expect(validarCampana(mala, EJ.config, idsCuestionarios())).toHaveLength(6); // id, cuestionario, fin, código del canal, cartel sin zona y zona que no existe
