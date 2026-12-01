@@ -16,7 +16,7 @@ const h = <K extends keyof HTMLElementTagNameMap>(etiqueta: K, atributos: Record
   return el;
 };
 
-type Reporte = { id: number; playa_id: string; categoria: string; categoria_nombre: string; sensible: boolean; unidad_codigo: string | null; unidad_nombre: string | null; texto: string | null; dia: string };
+type Reporte = { id: number; playa_id: string; categoria: string; categoria_nombre: string; sensible: boolean; unidad_codigo: string | null; unidad_nombre: string | null; texto: string | null; dia: string; punto: { coordinates: [number, number] } | null; tiene_foto: boolean };
 type Conflicto = { id: number; playa_id: string; categoria: string; categoria_nombre: string; sensible: boolean; titulo: string; unidad_nombre: string | null; estado: string; responsable: string | null; reportes: number };
 type Lugar = { id: number; playa_id: string; texto: string };
 type Parecido = { id: number; titulo: string; estado: string; unidad_codigo: string | null; distancia_m: number | null };
@@ -128,6 +128,8 @@ function iniciar(sb: SupabaseClient<any>) {
       h("h3", { id: `${id}-t` }, `${r.categoria_nombre} · ${r.unidad_nombre ?? "sin zona"}`),
       h("p", { class: "ges-meta" }, `${fecha(r.dia)} · ${playa(r.playa_id)}${r.sensible ? " · categoría sensible: nunca se publica con su punto ni su texto" : ""}`),
       r.texto ? h("blockquote", {}, r.texto) : h("p", { class: "ges-ayuda" }, "Sin texto."),
+      r.punto && h("p", { class: "ges-meta" }, `Sitio exacto: ${r.punto.coordinates[1].toFixed(5)}, ${r.punto.coordinates[0].toFixed(5)}`),
+      r.tiene_foto && verFoto(r),
       h(
         "fieldset",
         {},
@@ -165,6 +167,19 @@ function iniciar(sb: SupabaseClient<any>) {
       await tras(res, accion === "descartar" ? "Reporte descartado." : "Reporte validado.");
     });
     return form;
+  }
+
+  // La foto del reporte: privada, solo para moderar. Se pide al pulsar, no al cargar el panel.
+  function verFoto(r: Reporte) {
+    const caja = h("div", { class: "ges-foto" });
+    const boton = h("button", { type: "button", class: "ges-boton" }, "Ver la foto");
+    boton.addEventListener("click", async () => {
+      const { data, error } = await sb.rpc("foto_reporte", { reporte: r.id });
+      if (error || !data) return void avisar("No se ha podido cargar la foto.");
+      caja.replaceChildren(h("img", { src: `data:image/jpeg;base64,${data}`, alt: `Foto del reporte: ${r.categoria_nombre}, ${r.unidad_nombre ?? "sin zona"}` }), h("p", { class: "ges-ayuda" }, "Privada: no se publica nunca. Si sale alguien reconocible, no la reenvíes."));
+    });
+    caja.append(boton);
+    return caja;
   }
 
   // --- Conflictos ------------------------------------------------------------------------------

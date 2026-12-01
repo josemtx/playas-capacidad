@@ -189,3 +189,18 @@ Aprobado por Jose («otras zonas», 30/11/2026). *Descartado:* tapar también el
 - «Aceptar» un lugar escrito a mano no lo añade solo a `config/lugares/`: avisa al equipo para que lo incluya.
 - Pendiente de la fase 1: cuentas de encuestador, que sustituirían el código secreto (ADR-017).
 - Fotos (fase 2): se guardarán en privado (solo personal técnico) y nunca se publicarán (Jose, 1/12/2026).
+
+## ADR-020 · Reporte ciudadano: por una sola puerta, con la foto privada dentro de la base (B-17, 1/12/2026)
+
+**Decisión.** Cada playa con `"reportes"` en su `playa.json` tiene `/playas/<id>/reportar/`: qué pasa (categoría), dónde (zona, y si se quiere el sitio exacto tocando el plano), un texto de 280 caracteres y una foto, opcionales. Envía a `reportar()` (migración 0013), que lo comprueba todo; el reporte entra como «nuevo» y no se publica hasta que se modera en el panel (ADR-019). Aprobado por Jose (1/12/2026: foto sí, pero privada).
+- **Foto privada.** Se limpia en el móvil: se vuelve a dibujar en un lienzo, así que sale sin EXIF ni GPS, con 1600 px como mucho y en JPEG de 380 KB o menos. La base lo comprueba otra vez (JPEG, 400 KB y sin bloque EXIF). Solo la ve el personal técnico del municipio en el panel, y nunca se publica.
+- **Dentro de la base** (`reporte_foto`), no en el almacén de archivos de Supabase: el reporte y su foto entran juntos o nada, no quedan fotos sueltas y se comprueba igual en local y en la nube. *Límite:* el plan gratuito tiene 500 MB (unas 3.000 fotos de 150 KB). Al escalar, pasar al almacén de archivos.
+- **El sitio exacto es el del problema, tocado en el plano, nunca el GPS del móvil** (sería la ubicación de quien avisa). Debe caer a menos de 300 m de la playa.
+- **Lo sensible** (p. ej. personas en situación de vulnerabilidad) no admite foto ni sitio exacto: basta la zona.
+- **Abuso:** tope diario por playa (`reportes.topeDiario`, 50 por defecto), campo trampa, tiempo mínimo y sin guardar la IP ni la hora. Un reintento sin conexión no lo duplica.
+- **Canal municipal:** si la playa tiene `reportes.avisos` (p. ej. LPGC Avisa), el formulario lo enlaza para lo urgente.
+
+**Consecuencias.**
+- El Confital no tiene el reporte abierto (`reportes` no está en su `playa.json`): no se abre al público hasta validar el texto legal (B-04). La playa de ejemplo sí, para las pruebas y la demostración.
+- La página no se enlaza ni se indexa todavía. Solo en español por ahora (las categorías no tienen inglés).
+- La cola sin conexión es la misma que la de la encuesta (`crearCola`).

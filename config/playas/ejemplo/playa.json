@@ -24,5 +24,8 @@
         "A.solarium"
       ]
     }
-  ]
+  ],
+  "reportes": {
+    "abierto": true
+  }
 }

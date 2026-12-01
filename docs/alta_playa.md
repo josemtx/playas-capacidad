@@ -22,4 +22,5 @@
    - `npm run campana:sql <id> <campaña> campana.sql` escribe el SQL que la crea en la base (se pega en el editor SQL);
    - `npm run campana:carteles <id> <campaña> https://<web>/` genera los carteles con QR en PDF;
    - `npm run build` crea `playas/<id>/encuesta/`.
-10. `npm run datos:nube` (o `npm run datos:exportar`, con la base local) cuando haya respuestas.
+10. **Reporte de conflictos** (ADR-020): en `playa.json`, `"reportes": { "abierto": true }` crea `playas/<id>/reportar/` (con `topeDiario` y `avisos: { "nombre", "url" }` si hace falta). No abrirlo al público antes de validar el texto legal (B-04).
+11. `npm run datos:nube` (o `npm run datos:exportar`, con la base local) cuando haya respuestas.

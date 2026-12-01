@@ -5,6 +5,7 @@
 //   playas/<id>/index.html            su historia (si tiene historia.html) o, si no, su ficha
 //   playas/<id>/datos/index.html      su panel de datos
 //   playas/<id>/encuesta/index.html   su formulario de encuesta, si tiene una campaña (campanas/)
+//   playas/<id>/reportar/index.html   su formulario para avisar de un problema, si tiene «reportes» en playa.json
 //   gestion/index.html                el panel de gestión del personal técnico (uno para todas)
 // La ficha (src/paginas/ficha/) solo lleva las secciones de las que la playa tiene datos públicos.
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -13,6 +14,7 @@ import type { Agregados, DatosPlaya } from "../src/datos/agregados.ts";
 import type { Historia } from "../src/datos/historia.ts";
 import { enFrase, type Playa } from "../src/nucleo/config.ts";
 import type { DatosEncuesta } from "../src/nucleo/encuesta.ts";
+import type { DatosReporte } from "../src/nucleo/reporte.ts";
 import { isoDe } from "../src/nucleo/lugares.ts";
 import { svgZonas } from "./mapa-zonas.ts";
 import { idsCampanas, idsPlayas, leerCampana, leerCuestionario, leerLugares, leerPlaya, RAIZ_PLAYAS } from "./playas.ts";
@@ -74,6 +76,20 @@ export function datosEncuesta(id: string, api?: Api): DatosEncuesta | undefined 
   };
 }
 
+// Los datos del formulario de reporte de una playa (si tiene «reportes» en playa.json).
+export function datosReporte(id: string, api?: Api): DatosReporte | undefined {
+  const { playa, capacidad, taxonomia } = leerPlaya(id);
+  if (!playa.reportes) return undefined;
+  return {
+    playa: { id, nombre: playa.nombre, municipio: playa.municipio, isla: playa.isla },
+    abierto: playa.reportes.abierto,
+    avisos: playa.reportes.avisos ?? null,
+    categorias: taxonomia.categorias.map(({ codigo, nombre, sensible }) => ({ codigo, nombre, sensible: !!sensible })),
+    unidades: capacidad.unidades.map(({ codigo, nombre, color }) => ({ codigo, nombre, color })),
+    api: api?.url && api.clave ? { url: api.url.replace(/\/$/, ""), clave: api.clave } : null,
+  };
+}
+
 // Enlaces del menú, con la sangría de las plantillas.
 const menu = (enlaces: { texto: string; href: string; actual?: boolean }[]) =>
   enlaces.map((e) => `        <a href="${esc(e.href)}"${e.actual ? ' aria-current="page"' : ""}>${esc(e.texto)}</a>`).join("\n");
@@ -126,6 +142,14 @@ export function paginas(api?: Api): Record<string, string> {
     if (encuesta)
       salida[`${SALIDA}/${id}/encuesta/index.html`] = rellenar(plantilla("encuesta/pagina.html"), { ...datos, raiz: "../../../", api: encuesta.api ? new URL(encuesta.api.url).origin : "" }, {
         datos: JSON.stringify(encuesta).replace(/</g, "\\u003c"),
+        plano: svgZonas(leerPlaya(id)),
+      });
+
+    // Su formulario para avisar de un problema (playas/<id>/reportar/). Tampoco se enlaza aún (B-04).
+    const reporte = datosReporte(id, api);
+    if (reporte)
+      salida[`${SALIDA}/${id}/reportar/index.html`] = rellenar(plantilla("reportar/pagina.html"), { ...datos, raiz: "../../../", api: reporte.api ? new URL(reporte.api.url).origin : "" }, {
+        datos: JSON.stringify(reporte).replace(/</g, "\u003c"),
         plano: svgZonas(leerPlaya(id)),
       });
 

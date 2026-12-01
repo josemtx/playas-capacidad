@@ -369,6 +369,66 @@ describe("personal técnico", () => {
   });
 });
 
+describe("reporte ciudadano (B-17, ADR-020)", () => {
+  // Una foto mínima: JPEG limpio (sin EXIF) y otro igual pero con el bloque EXIF (cámara, GPS…).
+  const JPEG = Buffer.from(`ffd8ffe000104a46494600010100000100010000${"00".repeat(200)}ffd9`, "hex").toString("base64");
+  const CON_EXIF = Buffer.from(`ffd8ffe1001a${Buffer.from("Exif  ").toString("hex")}${"00".repeat(200)}ffd9`, "hex").toString("base64");
+  type Reporte = { playa?: string; categoria?: string; unidad?: string | null; dia?: string; envio?: string; texto?: string | null; lon?: number | null; lat?: number | null; canal?: string | null; foto?: string | null };
+  const reportar = (r: Reporte = {}) => {
+    const x = { playa: "ejemplo", categoria: "LIM", unidad: "A", dia: hace(0), envio: randomUUID(), texto: null, lon: null, lat: null, canal: null, foto: null, ...r };
+    return como(db, "anon", () => db.query("select reportar($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)", [x.playa, x.categoria, x.unidad, x.dia, x.envio, x.texto, x.lon, x.lat, x.canal, x.foto])).then(() => x.envio);
+  };
+  const guardado = async (envio: string) =>
+    (await db.query<{ estado: string; texto: string | null; con_punto: boolean; foto: number | null }>("select r.estado, r.texto, r.geom is not null as con_punto, f.bytes as foto from reporte r left join reporte_foto f on f.reporte_id = r.id where r.envio = $1", [envio])).rows[0];
+
+  test("entra como «nuevo», con su punto y su foto limpia; un reintento no lo duplica; no se ve desde fuera", async () => {
+    const envio = await reportar({ texto: "  Bolsas	de basura junto a la escalera  ", lon: -15.4995, lat: 28.0005, foto: JPEG });
+    await reportar({ envio, texto: "otra vez" });
+    expect(await guardado(envio)).toEqual({ estado: "nuevo", texto: "Bolsas de basura junto a la escalera", con_punto: true, foto: Buffer.from(JPEG, "base64").length });
+    expect((await db.query("select count(*)::int as n from reporte where envio = $1", [envio])).rows[0]).toEqual({ n: 1 });
+    for (const tabla of ["reporte", "reporte_foto", "recepcion_reportes"]) await expect(como(db, "anon", () => db.query(`select * from ${tabla}`)), tabla).rejects.toThrow(/permission denied/);
+    // La ve el personal técnico de ese municipio, no el de otro.
+    const { rows } = await como(db, { usuario: TECNICO_A }, () => db.query<{ id: number; tiene_foto: boolean }>("select id::int, tiene_foto from gestion_reportes where texto = 'Bolsas de basura junto a la escalera'"));
+    expect(rows[0].tiene_foto).toBe(true);
+    expect((await como(db, { usuario: TECNICO_A }, () => db.query<{ f: string }>("select foto_reporte($1) as f", [rows[0].id]))).rows[0].f).toBe(JPEG);
+    expect((await como(db, { usuario: TECNICO_B }, () => db.query<{ f: string | null }>("select foto_reporte($1) as f", [rows[0].id]))).rows[0].f).toBeNull();
+  });
+
+  test("lo sensible no lleva foto ni punto exacto: solo la zona", async () => {
+    await expect(reportar({ categoria: "VUL", foto: JPEG })).rejects.toThrow(/foto_no_valida/);
+    const envio = await reportar({ categoria: "VUL", unidad: "B", lon: -15.4985, lat: 28.0005, texto: "Hay personas durmiendo" });
+    expect(await guardado(envio)).toMatchObject({ con_punto: false, foto: null });
+  });
+
+  test("no entra nada raro: playa cerrada, categoría, zona o canal ajenos, punto fuera, texto largo, foto con EXIF o que no es JPEG", async () => {
+    const intentos: [Reporte, RegExp][] = [
+      [{ playa: "confital", categoria: "LIM", unidad: "D" }, /reportes_cerrados/], // el Confital no tiene el reporte abierto
+      [{ playa: "no-existe" }, /reportes_cerrados/],
+      [{ categoria: "INVENTADA" }, /reporte_no_valido/],
+      [{ unidad: "Z9" }, /zona_no_valida/],
+      [{ unidad: null }, /zona_no_valida/],
+      [{ canal: "CF-D-01-v1" }, /canal_no_valido/],
+      [{ lon: -15.6, lat: 28.0 }, /punto_no_valido/],
+      [{ lon: -15.4995 }, /punto_no_valido/],
+      [{ texto: "x".repeat(281) }, /reporte_no_valido/],
+      [{ foto: CON_EXIF }, /foto_no_valida/],
+      [{ foto: Buffer.from("<svg onload=alert(1)>").toString("base64") }, /foto_no_valida/],
+      [{ foto: "esto no es base64 ¿?" }, /foto_no_valida/],
+      [{ foto: Buffer.concat([Buffer.from("ffd8ff", "hex"), Buffer.alloc(400_001)]).toString("base64") }, /foto_no_valida/],
+      [{ dia: hace(10) }, /dia_no_valido/],
+    ];
+    for (const [r, error] of intentos) await expect(reportar(r), JSON.stringify(r).slice(0, 120)).rejects.toThrow(error);
+  });
+
+  test("tope diario por playa: por encima, se rechaza (y el formulario lo reintenta otro día)", async () => {
+    await db.exec(`update playa set config = jsonb_set(config, '{reportes}', '{"abierto": true, "topeDiario": 4}') where id = 'ejemplo'`);
+    await db.exec("delete from recepcion_reportes where playa_id = 'ejemplo'");
+    for (let i = 0; i < 4; i++) await reportar();
+    await expect(reportar()).rejects.toThrow(/tope_diario/);
+    await db.exec(`update playa set config = jsonb_set(config, '{reportes}', '{"abierto": true}') where id = 'ejemplo'`);
+  });
+});
+
 describe("panel de gestión (B-21, ADR-019)", () => {
   const A = { usuario: TECNICO_A }, B = { usuario: TECNICO_B };
   const nuevo = async (fila: Record<string, unknown>, lon?: number) =>

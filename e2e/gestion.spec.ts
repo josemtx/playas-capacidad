@@ -8,11 +8,13 @@ const b64 = (o: object) => Buffer.from(JSON.stringify(o)).toString("base64url");
 const TOKEN = `${b64({ alg: "HS256", typ: "JWT" })}.${b64({ sub: "11111111-1111-1111-1111-111111111111", role: "authenticated", email: "tecnica@ejemplo.org", exp: 4102444800 })}.firma`;
 const USUARIO = { id: "11111111-1111-1111-1111-111111111111", aud: "authenticated", role: "authenticated", email: "tecnica@ejemplo.org", app_metadata: {}, user_metadata: {}, created_at: "2026-12-01T00:00:00Z" };
 
+// Un PNG de 1 × 1 px (para la prueba vale como foto: solo se comprueba que se ve).
+const FOTO = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==";
 const DATOS: Record<string, unknown> = {
   usuario_rol: [{ municipio_id: "municipio-de-ejemplo", rol: "tecnico" }],
   playa: [{ id: "ejemplo", nombre: "Playa de ejemplo (ficticia)" }],
   gestion_reportes: [
-    { id: 41, playa_id: "ejemplo", categoria: "LIM", categoria_nombre: "Basura", sensible: false, unidad_codigo: "A", unidad_nombre: "Arena", texto: 'Bolsas junto a la escalera <img src=x onerror="alert(1)">', dia: "2026-11-28" },
+    { id: 41, playa_id: "ejemplo", categoria: "LIM", categoria_nombre: "Basura", sensible: false, unidad_codigo: "A", unidad_nombre: "Arena", texto: 'Bolsas junto a la escalera <img src=x onerror="alert(1)">', dia: "2026-11-28", punto: { type: "Point", coordinates: [-15.4995, 28.0005] }, tiene_foto: true },
   ],
   gestion_conflictos: [
     { id: 7, playa_id: "ejemplo", categoria: "LIM", categoria_nombre: "Basura", sensible: false, titulo: "Basura junto al paseo", unidad_nombre: "Arena", estado: "validado", responsable: null, reportes: 3 },
@@ -36,6 +38,7 @@ async function abrir(page: Page) {
       const tabla = u.pathname.replace("/rest/v1/", "");
       if (tabla.startsWith("rpc/")) {
         const funcion = tabla.slice(4);
+        if (funcion === "foto_reporte") return r.fulfill({ contentType: "application/json", body: JSON.stringify(FOTO) });
         if (funcion === "conflictos_parecidos") return r.fulfill({ contentType: "application/json", body: JSON.stringify([{ id: 7, titulo: "Basura junto al paseo", estado: "validado", unidad_codigo: "A", distancia_m: null }]) });
         llamadas.push({ funcion, cuerpo: r.request().postDataJSON() });
         return r.fulfill({ contentType: "application/json", body: funcion === "moderar_reporte" ? "7" : "null" });
@@ -77,6 +80,10 @@ test("se modera un reporte, se cambia el estado de un conflicto y se acepta un l
   // Se sugiere el conflicto parecido, pero no se elige solo.
   await expect(page.getByText("Se parece a: «Basura junto al paseo» (misma zona)")).toBeVisible();
   await expect(page.getByLabel("Validarlo como un conflicto nuevo")).toBeChecked();
+  // La foto, privada, se pide al pulsar; el sitio exacto, como coordenadas.
+  await expect(page.getByText("Sitio exacto: 28.00050, -15.49950")).toBeVisible();
+  await page.getByRole("button", { name: "Ver la foto" }).click();
+  await expect(page.getByRole("img", { name: "Foto del reporte: Basura, Arena" })).toBeVisible();
   expect(await axe(page)).toEqual([]);
 
   await page.getByLabel("Sumarlo a un conflicto abierto").check();

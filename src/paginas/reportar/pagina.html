@@ -1,0 +1,35 @@
+<!doctype html>
+<!-- Reporte de conflictos de {{nombre}}: generado por scripts/paginas.ts con src/paginas/reportar/pagina.html. No editar a mano. -->
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Solo se conecta con la base de datos para enviar el reporte. La foto se limpia en el móvil. -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' {{api}}; object-src 'none'; base-uri 'self'; form-action 'none'" />
+    <meta name="robots" content="noindex" />
+    <title>Avisar de un problema · {{nombre}}</title>
+    <meta name="description" content="Avisa de un problema {{del}}: basura, servicios, señales, daños… No pedimos nombre ni correo." />
+    <meta name="theme-color" content="#0038FF" />
+    <link rel="icon" href="{{raiz}}img/favicon.png" />
+  </head>
+  <body class="pagina-encuesta" data-playa="{{id}}">
+    <a class="saltar" href="#contenido">Saltar al contenido</a>
+    <header class="enc-cabecera">
+      <span class="enc-marca">
+        <img src="{{raiz}}img/logo-128.webp" alt="" width="40" height="36" />
+        <span>GeoLab <strong>{{corto}}</strong></span>
+      </span>
+    </header>
+    <main id="contenido" class="enc">
+      <p class="enc-borrador" data-borrador></p>
+      <div data-reporte>
+        <h1 class="enc-titulo">Avisar de un problema</h1>
+        <noscript><p>Este formulario necesita JavaScript. Actívalo en tu navegador y vuelve a cargar la página.</p></noscript>
+      </div>
+      <p class="enc-estado" data-estado role="status"></p>
+    </main>
+    <template data-plano>{{{plano}}}</template>
+    <script type="application/json" data-datos>{{{datos}}}</script>
+    <script type="module" src="/src/paginas/reportar/main.ts"></script>
+  </body>
+</html>

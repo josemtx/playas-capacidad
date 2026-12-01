@@ -10,7 +10,7 @@ const generadas = paginas();
 
 describe("páginas de cada playa", () => {
   test("cada playa configurada tiene su página y su panel; con una campaña, también su encuesta", () => {
-    expect(Object.keys(generadas).sort()).toEqual([...idsPlayas().flatMap((id) => [`playas/${id}/datos/index.html`, `playas/${id}/index.html`, ...(idsCampanas(id).length ? [`playas/${id}/encuesta/index.html`] : [])]), "gestion/index.html"].sort());
+    expect(Object.keys(generadas).sort()).toEqual([...idsPlayas().flatMap((id) => [`playas/${id}/datos/index.html`, `playas/${id}/index.html`, ...(idsCampanas(id).length ? [`playas/${id}/encuesta/index.html`] : []), ...(leerPlaya(id).playa.reportes ? [`playas/${id}/reportar/index.html`] : [])]), "gestion/index.html"].sort());
   });
 
   test("ninguna página deja huecos de la plantilla sin rellenar", () => {

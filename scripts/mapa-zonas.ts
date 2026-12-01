@@ -65,7 +65,8 @@ export function svgZonas({ playa, capacidad, unidades }: ConfigPlaya): string {
     .sort((a, b) => b.area - a.area); // las pequeñas, encima
 
   return [
-    `<svg class="enc-plano" viewBox="0 0 ${ANCHO} ${alto}" width="${ANCHO}" height="${alto}" aria-hidden="true" focusable="false">`,
+    // data-proyeccion: para pasar un punto tocado en el plano a longitud y latitud (reporte de conflictos).
+    `<svg class="enc-plano" viewBox="0 0 ${ANCHO} ${alto}" width="${ANCHO}" height="${alto}" aria-hidden="true" focusable="false" data-proyeccion="${[kx, x0, y0, escala, MARGEN].join(" ")}">`,
     ...dibujos.map((z) => `<path data-zona="${esc(z.codigo)}" d="${z.d}" fill="${esc(z.color)}" />`),
     ...dibujos.map((z) => `<text x="${n(z.cx)}" y="${n(z.cy)}" data-zona="${esc(z.codigo)}">${esc(z.codigo)}</text>`),
     "</svg>",

@@ -7,9 +7,9 @@ import "./encuesta.css";
 import { abierta, canalDe } from "../../nucleo/campana.ts";
 import { enFrase } from "../../nucleo/config.ts";
 import { rellenar, type Cuestionario, type Pregunta, type Texto } from "../../nucleo/cuestionario.ts";
-import { diaLocal, envioDe, faltan, modoDe, pantallasDe, pasosDe, situacionDe, type DatosEncuesta, type Valores } from "../../nucleo/encuesta.ts";
+import { diaLocal, envioDe, faltan, modoDe, pantallasDe, pasosDe, situacionDe, type DatosEncuesta, type Envio, type Valores } from "../../nucleo/encuesta.ts";
 import { OTRO } from "../../nucleo/lugares.ts";
-import { encolar, pendientes, vaciar, type Estado } from "./cola.ts";
+import { crearCola, type Estado } from "./cola.ts";
 import { TEXTOS, type Idioma } from "./textos.ts";
 
 type Hijo = Node | string | null | undefined | false;
@@ -22,6 +22,7 @@ const h = <K extends keyof HTMLElementTagNameMap>(etiqueta: K, atributos: Record
 };
 const uuid = () => crypto.randomUUID?.() ?? "10000000-1000-4000-8000-100000000000".replace(/[018]/g, (c) => (Number(c) ^ (crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (Number(c) / 4)))).toString(16));
 
+const { encolar, pendientes, vaciar } = crearCola<Envio>("responder", "encuesta");
 const datos: DatosEncuesta = JSON.parse(document.querySelector("[data-datos]")!.textContent!);
 const cuestionario = datos.cuestionario as Cuestionario;
 const raiz = document.querySelector<HTMLElement>("[data-encuesta]")!;

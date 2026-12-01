@@ -20,6 +20,9 @@ export type Playa = {
   informe?: { autoria: string; logo?: string; participantes?: string[]; instituciones?: string[] };
   conteos?: { periodos: string[]; franjas: string; picos: Record<string, string[]> };
   pie?: { equipo?: string[]; fuentes?: string }; // pie de sus páginas: equipo y origen de los datos
+  // Reporte ciudadano de conflictos (ADR-020): si se admite (no abrirlo antes de validar el texto
+  // legal, B-04), cuántos al día como mucho (50 por defecto) y el canal municipal de avisos, si lo hay.
+  reportes?: { abierto: boolean; topeDiario?: number; avisos?: { nombre: string; url: string } };
 };
 
 export type Uso = {
@@ -59,6 +62,12 @@ export function validarPlaya(c: ConfigPlaya): Resultado {
   // Playa
   error(ID.test(playa.id ?? ""), `playa.id «${playa.id}»: solo minúsculas, números, - y _`);
   error(playa.prefijo === undefined || /^[A-Z]{2,4}$/.test(playa.prefijo), `playa.prefijo «${playa.prefijo}»: de 2 a 4 letras mayúsculas`);
+  if (playa.reportes) {
+    const r = playa.reportes;
+    error(typeof r.abierto === "boolean", "playa.reportes.abierto: true o false");
+    error(r.topeDiario === undefined || (Number.isInteger(r.topeDiario) && r.topeDiario > 0), "playa.reportes.topeDiario: un entero mayor que 0");
+    error(!r.avisos || (r.avisos.nombre?.trim() && /^https:\/\/\S+$/.test(r.avisos.url ?? "")), "playa.reportes.avisos: nombre y una dirección https://");
+  }
   for (const campo of ["nombre", "municipio", "isla"] as const) error(typeof playa[campo] === "string" && playa[campo].trim(), `playa.${campo} vacío`);
   const [lon, lat] = playa.centro ?? [];
   error(Math.abs(lon) <= 180 && Math.abs(lat) <= 90, "playa.centro debe ser [lon, lat] en WGS84");
