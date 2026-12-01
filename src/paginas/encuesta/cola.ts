@@ -7,8 +7,10 @@ export type Estado = "enviada" | "pendiente" | "rechazada";
 type Api = { url: string; clave: string };
 type Envio = { envio: string; canal?: string | null; modo?: string };
 
-// funcion: la de la base que recibe el envío (responder, reportar); bd: dónde se guarda en el dispositivo.
-export function crearCola<T extends Envio>(funcion: string, bd: string) {
+// funcion: la de la base que recibe el envío (responder, reportar); bd: dónde se guarda en el
+// dispositivo; cabeceras: las que lleve cada envío (p. ej. la sesión de quien encuesta). Si no se
+// pueden obtener (sin red, sesión caducada), el envío espera.
+export function crearCola<T extends Envio>(funcion: string, bd: string, cabeceras: (e: T) => Promise<Record<string, string>> = async () => ({})) {
   const ALMACEN = "cola";
   let memoria: T[] | undefined; // si el navegador no deja usar IndexedDB (modo privado), la cola vive en memoria
 
@@ -53,7 +55,7 @@ export function crearCola<T extends Envio>(funcion: string, bd: string) {
   async function intentar(api: Api, e: T): Promise<Estado> {
     let r: Response;
     try {
-      r = await fetch(`${api.url}/rest/v1/rpc/${funcion}`, { method: "POST", headers: { apikey: api.clave, "content-type": "application/json" }, body: JSON.stringify(e) });
+      r = await fetch(`${api.url}/rest/v1/rpc/${funcion}`, { method: "POST", headers: { apikey: api.clave, "content-type": "application/json", ...(await cabeceras(e)) }, body: JSON.stringify(e) });
     } catch {
       return "pendiente";
     }

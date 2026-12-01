@@ -71,24 +71,33 @@ function iniciar(sb: SupabaseClient<any>) {
     salir.addEventListener("click", () => void sb.auth.signOut());
     sesion.replaceChildren(h("span", {}, s.user.email ?? ""), " ", salir);
     avisar("Cargando…");
-    const [roles, nombres, reportes, conflictos, lugares] = await Promise.all([
+    const [roles, nombres, campanas, reportes, conflictos, lugares] = await Promise.all([
       sb.from("usuario_rol").select("municipio_id, rol"),
-      sb.from("playa").select("id, nombre"),
+      sb.from("playa").select("id, nombre, municipio_id"),
+      sb.from("campana").select("playa_id").eq("activa", true),
       sb.from("gestion_reportes").select("*").eq("estado", "nuevo").order("dia").order("id"),
       sb.from("gestion_conflictos").select("*").order("id"),
       sb.from("gestion_lugares").select("*").eq("estado", "nuevo").order("id"),
     ]);
-    const fallo = [roles, nombres, reportes, conflictos, lugares].find((r) => r.error);
+    const fallo = [roles, nombres, campanas, reportes, conflictos, lugares].find((r) => r.error);
     if (fallo) return void (panel.replaceChildren(h("p", { class: "ges-error" }, mensajeDe(fallo.error))), avisar(""));
     avisar("");
     playas = Object.fromEntries((nombres.data as { id: string; nombre: string }[]).map((p) => [p.id, p.nombre]));
     if (!roles.data?.length) return void panel.replaceChildren(h("h1", {}, "Tu cuenta no tiene ninguna playa asignada"), h("p", {}, "Pide al equipo que te dé acceso a las playas de tu municipio."));
     const ks = conflictos.data as Conflicto[];
+    // Playas de sus municipios con una campaña abierta: donde puede encuestar en persona.
+    const municipios = new Set((roles.data as { municipio_id: string }[]).map((r) => r.municipio_id));
+    const conCampana = new Set((campanas.data as { playa_id: string }[]).map((c) => c.playa_id));
+    const encuestar = (nombres.data as { id: string; nombre: string; municipio_id: string }[]).filter((p) => municipios.has(p.municipio_id) && conCampana.has(p.id));
+    // Una cuenta de encuestador solo encuesta: no ve ni modera nada (ADR-021).
+    if ((roles.data as { rol: string }[]).every((r) => r.rol === "encuestador"))
+      return void panel.replaceChildren(h("h1", {}, "Encuestar en persona"), seccionEncuestar(encuestar, true), seccionClave());
     panel.replaceChildren(
       h("h1", {}, "Panel de gestión"),
       seccionReportes(reportes.data as Reporte[], ks),
       seccionConflictos(ks),
       seccionLugares(lugares.data as Lugar[]),
+      seccionEncuestar(encuestar, false),
       seccionClave(),
     );
   }
@@ -235,6 +244,19 @@ function iniciar(sb: SupabaseClient<any>) {
       h("h2", { id: "t-lugares" }, `Lugares escritos a mano (${ls.length})`),
       h("p", { class: "ges-ayuda" }, "Lo que la gente escribió en «Otro» al decir dónde vive. Nunca se publica. «Aceptar» indica al equipo que lo añada a la lista de lugares; «Descartar», que no vale."),
       ls.length ? h("ul", { class: "ges-lista" }, ...ls.map(item)) : h("p", {}, "No hay lugares pendientes."),
+    );
+  }
+
+  // --- Encuestar en persona (ADR-021) ----------------------------------------------------------
+  // El formulario de la playa, en modo presencial, con la sesión de esta cuenta (en este dispositivo).
+  function seccionEncuestar(ps: { id: string; nombre: string }[], solo: boolean) {
+    return h(
+      "section",
+      { class: "ges-seccion", "aria-labelledby": solo ? undefined : "t-encuestar" },
+      h(solo ? "p" : "h2", solo ? { class: "ges-ayuda" } : { id: "t-encuestar" }, solo ? "Abre la encuesta de la playa en este mismo dispositivo: las respuestas se envían con tu cuenta y llevan lo que apuntas tú (las personas alrededor y las contadas)." : "Encuestar en persona"),
+      ps.length
+        ? h("ul", { class: "ges-lista" }, ...ps.map((p) => h("li", {}, h("a", { href: `../playas/${encodeURIComponent(p.id)}/encuesta/?modo=presencial`, class: "ges-boton ges-boton--primario ges-enlace" }, `Encuesta presencial · ${p.nombre}`))))
+        : h("p", {}, "Ahora mismo no hay ninguna campaña abierta en tus playas."),
     );
   }
 

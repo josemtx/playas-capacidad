@@ -128,6 +128,8 @@ El panel está en `/gestion/` de la web. Para cada persona del personal técnico
 
 Para quitarle el acceso: borrar su fila de `usuario_rol` (o la cuenta entera en *Authentication → Users*).
 
+**Quien encuesta en la playa** (ADR-021): igual, con el rol `'encuestador'` en lugar de `'tecnico'`. Esa cuenta no ve ni modera nada: entra en el panel, elige «Encuesta presencial» de su playa y responde desde ese mismo móvil. Al terminar, «Salir».
+
 ## Avisos
 
 - **Registros de acceso:** como cualquier servidor, Supabase anota durante un tiempo corto la dirección IP de cada petición en sus registros (no en la base de datos). El texto legal tiene que decirlo.

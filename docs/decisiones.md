@@ -204,3 +204,13 @@ Aprobado por Jose («otras zonas», 30/11/2026). *Descartado:* tapar también el
 - El Confital no tiene el reporte abierto (`reportes` no está en su `playa.json`): no se abre al público hasta validar el texto legal (B-04). La playa de ejemplo sí, para las pruebas y la demostración.
 - La página no se enlaza ni se indexa todavía. Solo en español por ahora (las categorías no tienen inglés).
 - La cola sin conexión es la misma que la de la encuesta (`crearCola`).
+
+## ADR-021 · Cuentas de encuestador (1/12/2026)
+
+**Decisión.** Quien encuesta en la playa tiene una cuenta del panel con el rol `encuestador`. Entra en `/gestion/`, que solo le enseña las playas de su municipio con una campaña abierta, y abre desde allí la encuesta en modo presencial (`…/encuesta/?modo=presencial`). El formulario envía con la sesión de esa cuenta (la que el panel deja en el dispositivo) y la renueva si va a caducar, sin cargar la librería de Supabase en la encuesta. `responder()` acepta el modo presencial sin código si quien llama tiene una cuenta de ese municipio (migración 0014). Aprobado por Jose (plan del 1/12/2026).
+
+**Consecuencias.**
+- Una cuenta de encuestador **no es personal técnico**: no ve respuestas, reportes, lugares ni conflictos, y no modera (`app.municipios_del_usuario()` ya no la cuenta).
+- Sin sesión, el formulario presencial no deja empezar y lleva al panel. Si la sesión no se puede renovar (sin red o caducada), las respuestas esperan en la cola: no llegan sin cuenta ni se pierden.
+- El código secreto (ADR-017) queda **de reserva** hasta probar las cuentas en el campo; después, Jose decide si se quita.
+- La sesión vive en el dispositivo: en un móvil compartido, salir del panel al terminar.

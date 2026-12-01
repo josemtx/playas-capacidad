@@ -12,7 +12,8 @@ const USUARIO = { id: "11111111-1111-1111-1111-111111111111", aud: "authenticate
 const FOTO = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==";
 const DATOS: Record<string, unknown> = {
   usuario_rol: [{ municipio_id: "municipio-de-ejemplo", rol: "tecnico" }],
-  playa: [{ id: "ejemplo", nombre: "Playa de ejemplo (ficticia)" }],
+  playa: [{ id: "ejemplo", nombre: "Playa de ejemplo (ficticia)", municipio_id: "municipio-de-ejemplo" }],
+  campana: [{ playa_id: "ejemplo" }],
   gestion_reportes: [
     { id: 41, playa_id: "ejemplo", categoria: "LIM", categoria_nombre: "Basura", sensible: false, unidad_codigo: "A", unidad_nombre: "Arena", texto: 'Bolsas junto a la escalera <img src=x onerror="alert(1)">', dia: "2026-11-28", punto: { type: "Point", coordinates: [-15.4995, 28.0005] }, tiene_foto: true },
   ],
@@ -22,7 +23,8 @@ const DATOS: Record<string, unknown> = {
   gestion_lugares: [{ id: 3, playa_id: "ejemplo", texto: "Caserío de la Punta" }],
 };
 
-async function abrir(page: Page) {
+async function abrir(page: Page, cambios: Record<string, unknown> = {}) {
+  const datos = { ...DATOS, ...cambios };
   const llamadas: { funcion: string; cuerpo: Record<string, unknown> }[] = [], errores: string[] = [];
   page.on("pageerror", (e) => errores.push(String(e)));
   await page.route(
@@ -43,7 +45,7 @@ async function abrir(page: Page) {
         llamadas.push({ funcion, cuerpo: r.request().postDataJSON() });
         return r.fulfill({ contentType: "application/json", body: funcion === "moderar_reporte" ? "7" : "null" });
       }
-      if (tabla in DATOS) return r.fulfill({ contentType: "application/json", body: JSON.stringify(DATOS[tabla]) });
+      if (tabla in datos) return r.fulfill({ contentType: "application/json", body: JSON.stringify(datos[tabla]) });
       return r.abort();
     },
   );
@@ -97,5 +99,16 @@ test("se modera un reporte, se cambia el estado de un conflicto y se acepta un l
     { funcion: "cambiar_estado", cuerpo: { conflicto: 7, estado: "asignado", responsable: null } },
     { funcion: "moderar_lugar", cuerpo: { lugar: 3, estado: "aceptado" } },
   ]);
+  expect(r.errores).toEqual([]);
+});
+
+test("una cuenta de encuestador solo ve dónde encuestar en persona", async ({ page }) => {
+  const r = await abrir(page, { usuario_rol: [{ municipio_id: "municipio-de-ejemplo", rol: "encuestador" }] });
+  await entrar(page);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Encuestar en persona");
+  const enlace = page.getByRole("link", { name: "Encuesta presencial · Playa de ejemplo (ficticia)" });
+  await expect(enlace).toHaveAttribute("href", "../playas/ejemplo/encuesta/?modo=presencial");
+  await expect(page.getByText(/Reportes por moderar|Conflictos/)).toHaveCount(0);
+  expect(await axe(page)).toEqual([]);
   expect(r.errores).toEqual([]);
 });

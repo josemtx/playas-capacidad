@@ -463,6 +463,21 @@ describe("panel de gestión (B-21, ADR-019)", () => {
     expect(r3).toBeGreaterThan(0);
   });
 
+  test("una cuenta de encuestador responde en modo presencial sin código, pero no ve ni modera nada", async () => {
+    const E = { usuario: "44444444-4444-4444-4444-444444444444" };
+    await db.exec(insertar("usuario_rol", { usuario: E.usuario, municipio_id: "municipio-de-ejemplo", rol: "encuestador" }));
+    const como_ = (quien: typeof E | "anon") => {
+      const e = { ...completa(EJ, ENC), canal: null }; // presencial, sin el código secreto
+      return como(db, quien, () => db.query("select responder($1, $2, $3, $4, $5, $6, $7, $8, $9)", [e.campana, e.canal, e.unidad, e.dia, e.franja, e.modo, e.respuestas, e.envio, e.lugar_otro]));
+    };
+    await como_(E);
+    await como_(A); // el personal técnico de esa playa, también
+    for (const quien of ["anon", B] as const) await expect(como_(quien)).rejects.toThrow(/respuesta_no_valida/);
+    // No es personal técnico: no ve respuestas, reportes ni lugares, y no modera.
+    for (const tabla of ["respuesta", "gestion_reportes", "gestion_lugares", "gestion_conflictos"]) expect((await como(db, E, () => db.query(`select * from ${tabla}`))).rows, tabla).toEqual([]);
+    await expect(moderar(E, await nuevo({ unidad_codigo: "A" }), "descartar")).rejects.toThrow(/sin_permiso/);
+  });
+
   test("el estado de un conflicto sigue su ciclo; si vuelven los reportes, se reabre", async () => {
     const k = await moderar(A, await nuevo({ unidad_codigo: "B", texto: "Papeleras llenas" }), "validar_nuevo", { titulo: "Papeleras llenas" });
     await expect(estado(A, k, "resuelto")).rejects.toThrow(/estado_no_valido/);

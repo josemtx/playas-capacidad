@@ -110,5 +110,5 @@ export function envioDe(o: { campana: Campana; cuestionario: Cuestionario; canal
       if (p.tipo === "lugar" && v === OTRO) lugarOtro = o.lugarOtro?.trim() || null;
     }
   }
-  return { campana: o.campana.id, canal: o.canal?.codigo ?? null, unidad, dia: diaLocal(o.cuando), franja, modo, respuestas, envio: o.envio, lugar_otro: lugarOtro };
+  return { campana: o.campana.id, canal: o.canal?.codigo || null, unidad, dia: diaLocal(o.cuando), franja, modo, respuestas, envio: o.envio, lugar_otro: lugarOtro };
 }

@@ -10,6 +10,7 @@ import { rellenar, type Cuestionario, type Pregunta, type Texto } from "../../nu
 import { diaLocal, envioDe, faltan, modoDe, pantallasDe, pasosDe, situacionDe, type DatosEncuesta, type Envio, type Valores } from "../../nucleo/encuesta.ts";
 import { OTRO } from "../../nucleo/lugares.ts";
 import { crearCola, type Estado } from "./cola.ts";
+import { cabeceraSesion, haySesion } from "./sesion.ts";
 import { TEXTOS, type Idioma } from "./textos.ts";
 
 type Hijo = Node | string | null | undefined | false;
@@ -22,13 +23,18 @@ const h = <K extends keyof HTMLElementTagNameMap>(etiqueta: K, atributos: Record
 };
 const uuid = () => crypto.randomUUID?.() ?? "10000000-1000-4000-8000-100000000000".replace(/[018]/g, (c) => (Number(c) ^ (crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (Number(c) / 4)))).toString(16));
 
-const { encolar, pendientes, vaciar } = crearCola<Envio>("responder", "encuesta");
+// Lo presencial sin código va con la sesión de la cuenta de quien encuesta (ADR-021).
+const { encolar, pendientes, vaciar } = crearCola<Envio>("responder", "encuesta", (e) => (e.modo === "presencial" && !e.canal && datos.api ? cabeceraSesion(datos.api) : Promise.resolve({})));
 const datos: DatosEncuesta = JSON.parse(document.querySelector("[data-datos]")!.textContent!);
 const cuestionario = datos.cuestionario as Cuestionario;
 const raiz = document.querySelector<HTMLElement>("[data-encuesta]")!;
 const parametros = new URLSearchParams(location.search);
 // El cartel (o el enlace) por el que llega: dice su zona y si la persona está en la playa.
-const canal = canalDe(datos.campana, parametros.get("canal"), parametros.get("modo"));
+// El canal: un cartel, el enlace web, el código secreto de quien encuesta (de reserva) o, en modo
+// presencial y con la sesión del panel abierta en este dispositivo, la cuenta de quien encuesta.
+const presencialPedido = parametros.get("modo") === "presencial";
+const canal = canalDe(datos.campana, parametros.get("canal"), parametros.get("modo")) ?? (presencialPedido && haySesion(datos.api) ? { codigo: "", tipo: "presencial" as const } : undefined);
+const faltaCuenta = presencialPedido && !canal;
 const pantallas = pantallasDe(pasosDe(cuestionario, modoDe(canal), datos.playa.modulos, situacionDe(canal)));
 const zonaInicial = canal?.unidad ?? datos.unidades.find((u) => u.codigo === parametros.get("unidad"))?.codigo;
 const preguntaZona = cuestionario.preguntas.find((p) => p.tipo === "zona")?.id;
@@ -74,6 +80,8 @@ function bienvenida() {
   const resultados = h("a", { href: "../datos/", class: "enc-enlace" }, t().resultados);
   const titulo = h("h1", { class: "enc-titulo", tabindex: "-1" }, t().titulo(idioma === "es" ? enFrase(datos.playa.nombre).el : datos.playa.nombre));
   if (!abierta(c, hoy)) return h("section", { class: "enc-bienvenida" }, titulo, h("p", { class: "enc-entradilla" }, hoy < c.inicio ? t().aunNo(fecha(c.inicio)) : t().cerrada), h("p", {}, resultados));
+  if (faltaCuenta)
+    return h("section", { class: "enc-bienvenida" }, titulo, h("p", { class: "enc-entradilla" }, t().faltaCuenta), h("p", {}, h("a", { href: "../../../gestion/", class: "enc-enlace" }, t().entrarPanel)));
   const zona = datos.unidades.find((u) => u.codigo === canal?.unidad);
   const empezar = h("button", { type: "button", class: "enc-boton enc-boton--primario" }, t().empezar);
   empezar.addEventListener("click", () => {

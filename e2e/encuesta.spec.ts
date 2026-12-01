@@ -244,3 +244,26 @@ test("presencial: quien encuesta apunta las personas contadas y puede empezar ot
   await expect(page.locator("#enc-progreso")).toHaveText(progreso(1, 23));
   await expect(page.locator(".enc-paso input:checked")).toHaveCount(0);
 });
+
+// Presencial con cuenta (ADR-021): la sesión que deja el panel en el dispositivo; se renueva si va a caducar.
+test("presencial con la cuenta de quien encuesta: sin código, con su sesión, que se renueva si caduca", async ({ page }) => {
+  const sesiones: string[] = [];
+  const r = await abrir(page, "/playas/ejemplo/encuesta/?modo=presencial");
+  // Sin la sesión del panel en el dispositivo: no deja empezar y lleva al panel.
+  await expect(page.getByText("Para encuestar en persona, entra antes en el panel")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Entrar en el panel" })).toHaveAttribute("href", "../../../gestion/");
+  const api = JSON.parse((await page.locator("[data-datos]").textContent())!).api as { url: string };
+  test.skip(!api, "sin la dirección de la base al compilar");
+  await page.route(`${api.url}/auth/v1/token?grant_type=refresh_token`, (x) => x.fulfill({ contentType: "application/json", body: JSON.stringify({ access_token: "nuevo", refresh_token: "r2", expires_in: 3600 }) }));
+  page.on("request", (q) => q.url().endsWith("/rpc/responder") && sesiones.push(q.headers().authorization ?? "ninguna"));
+  // Una sesión caducada hace un minuto, como la dejaría el panel.
+  await page.evaluate(([clave, caduca]) => localStorage.setItem(clave as string, JSON.stringify({ access_token: "viejo", refresh_token: "r1", expires_at: caduca })), [`sb-${new URL(api.url).hostname.split(".")[0]}-auth-token`, Math.floor(Date.now() / 1000) - 60]);
+  await page.reload({ waitUntil: "networkidle" });
+  const total = await responder(page);
+  expect(total).toBe(23); // con las dos preguntas de campo
+  await enviar(page);
+  await expect(resultado(page)).toHaveText("Hemos recibido tus respuestas.");
+  expect(r.envios[0]).toMatchObject({ modo: "presencial", canal: null });
+  expect(sesiones).toEqual(["Bearer nuevo"]);
+});
+
