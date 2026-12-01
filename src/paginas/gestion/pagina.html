@@ -1,0 +1,28 @@
+<!doctype html>
+<!-- Panel de gestión: generado por scripts/paginas.ts con src/paginas/gestion/pagina.html. No editar a mano. -->
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Solo se conecta con la base de datos. -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: {{api}}; font-src 'self'; connect-src 'self' {{api}}; object-src 'none'; base-uri 'self'; form-action 'none'" />
+    <meta name="robots" content="noindex" />
+    <title>Gestión · GeoLab</title>
+    <meta name="theme-color" content="#0038FF" />
+    <link rel="icon" href="{{raiz}}img/favicon.png" />
+  </head>
+  <body class="pagina-gestion">
+    <a class="saltar" href="#contenido">Saltar al contenido</a>
+    <header class="ges-cabecera">
+      <span class="ges-marca"><img src="{{raiz}}img/logo-128.webp" alt="" width="40" height="36" /> GeoLab · <strong>Gestión</strong></span>
+      <span class="ges-sesion" data-sesion></span>
+    </header>
+    <main id="contenido" class="ges">
+      <noscript><p>El panel necesita JavaScript.</p></noscript>
+      <div data-panel></div>
+      <p class="ges-estado" data-estado role="status"></p>
+    </main>
+    <script type="application/json" data-api>{{{api_json}}}</script>
+    <script type="module" src="/src/paginas/gestion/main.ts"></script>
+  </body>
+</html>

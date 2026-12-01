@@ -6,6 +6,12 @@
       "responsable": "Limpieza"
     },
     {
+      "codigo": "VUL",
+      "nombre": "Personas en situación de vulnerabilidad",
+      "responsable": "Servicios sociales",
+      "sensible": true
+    },
+    {
       "codigo": "OTR",
       "nombre": "Otro",
       "responsable": "Moderación"

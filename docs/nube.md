@@ -114,6 +114,20 @@ Escribe el SQL (pegarlo en el editor SQL, como antes, y borrarlo) y enseña el e
 
 Desde ese momento, el formulario de la playa (`/playas/<id>/encuesta/`) puede enviar respuestas, y solo dentro de las fechas de la campaña. **No abrir una campaña al público hasta que el texto legal esté validado (B-04).**
 
+## 10. Dar acceso al panel de gestión
+
+El panel está en `/gestion/` de la web. Para cada persona del personal técnico:
+
+1. En el panel de Supabase, *Authentication → Users → Add user → Create new user*: su correo y una contraseña provisional (12 caracteres o más), con *Auto Confirm User* marcado. Dásela por un canal privado; la cambia ella en el panel («Cambiar tu contraseña»).
+2. En *SQL Editor → New query*, dale las playas de su municipio (cambia el correo y el municipio, que es el id de `municipio`, p. ej. `las-palmas-de-gran-canaria`):
+
+   ```sql
+   insert into usuario_rol (usuario, municipio_id, rol)
+   select id, 'las-palmas-de-gran-canaria', 'tecnico' from auth.users where email = 'persona@ejemplo.org';
+   ```
+
+Para quitarle el acceso: borrar su fila de `usuario_rol` (o la cuenta entera en *Authentication → Users*).
+
 ## Avisos
 
 - **Registros de acceso:** como cualquier servidor, Supabase anota durante un tiempo corto la dirección IP de cada petición en sus registros (no en la base de datos). El texto legal tiene que decirlo.

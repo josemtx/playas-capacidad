@@ -5,6 +5,7 @@
 //   playas/<id>/index.html            su historia (si tiene historia.html) o, si no, su ficha
 //   playas/<id>/datos/index.html      su panel de datos
 //   playas/<id>/encuesta/index.html   su formulario de encuesta, si tiene una campaña (campanas/)
+//   gestion/index.html                el panel de gestión del personal técnico (uno para todas)
 // La ficha (src/paginas/ficha/) solo lleva las secciones de las que la playa tiene datos públicos.
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -134,6 +135,11 @@ export function paginas(api?: Api): Record<string, string> {
       pie: pie("../../../", false),
     });
   }
+  // El panel de gestión (uno para todas las playas): sin datos de ninguna, solo dónde está la base.
+  const conApi = api?.url && api.clave ? { url: api.url.replace(/\/$/, ""), clave: api.clave } : null;
+  salida["gestion/index.html"] = rellenar(plantilla("gestion/pagina.html"), { raiz: "../", api: conApi ? new URL(conApi.url).origin : "" }, {
+    api_json: JSON.stringify(conApi).replace(/</g, "\u003c"),
+  });
   return salida;
 }
 
@@ -144,7 +150,7 @@ export function escribirPaginas(api?: Api) {
   for (const [ruta, html] of Object.entries(paginas(api))) {
     mkdirSync(dirname(ruta), { recursive: true });
     if (!existsSync(ruta) || leer(ruta) !== html) writeFileSync(ruta, html);
-    entradas[ruta.slice(SALIDA.length + 1, -"/index.html".length).replace("/", "-")] = ruta;
+    entradas[ruta.startsWith(`${SALIDA}/`) ? ruta.slice(SALIDA.length + 1, -"/index.html".length).replace("/", "-") : ruta.split("/")[0]] = ruta;
   }
   return entradas;
 }

@@ -174,3 +174,18 @@ Aprobado por Jose («otras zonas», 30/11/2026). *Descartado:* tapar también el
 - El corte es el id de la última respuesta incluida (`publicado_corte`). Las reglas de publicación (n ≥ 10, «Otro», «(otras zonas)») siguen en un solo sitio: `app.indicador` y `app.cruce`, ahora con el corte.
 - `publicar()` la puede llamar cualquiera: llamarla más a menudo no cambia nada. La exportación la llama antes de leer.
 - Pendiente: decir en cada tarjeta del panel hasta cuándo está al día su cifra.
+
+## ADR-019 · Panel de gestión: cuentas por invitación y todo por funciones de la base (B-21, fase 1, 1/12/2026)
+
+**Decisión.** El personal técnico entra en `/gestion/` con correo y contraseña (Supabase Auth). Las cuentas las crea el equipo: el registro sigue cerrado. Desde el panel modera los reportes de las playas de su municipio, lleva el estado de sus conflictos y revisa los lugares escritos a mano. Aprobado por Jose (1/12/2026).
+- **Sin doble factor por ahora** (decisión de Jose). Queda apuntado para cuando haya financiación.
+- **Cada reporte se modera de uno en uno.** Nada se junta automáticamente: el panel sugiere conflictos parecidos (misma categoría, y misma zona o a menos de 25 m) y quien modera elige. Jose: «ahí la atomicidad apremia».
+- **Todo cambio pasa por funciones de la base** (`moderar_reporte`, `cambiar_estado`, `moderar_lugar`; migración 0012). Comprueban que la playa es del municipio de quien llama, que un reporte no se modera dos veces y que el estado sigue el ciclo de la auditoría (05b §5). El personal técnico ya no puede escribir directamente en las tablas.
+- **Registro** (`registro_gestion`): quién hizo qué y cuándo. Cada municipio ve el suyo.
+- **Librería oficial de Supabase** (`@supabase/supabase-js` 2.119.0, versión fija), solo en la página del panel. *Descartado:* programar a mano el inicio de sesión y la renovación de la sesión, que es la parte delicada.
+
+**Consecuencias.**
+- Una cuenta sin fila en `usuario_rol` entra pero no ve nada.
+- «Aceptar» un lugar escrito a mano no lo añade solo a `config/lugares/`: avisa al equipo para que lo incluya.
+- Pendiente de la fase 1: cuentas de encuestador, que sustituirían el código secreto (ADR-017).
+- Fotos (fase 2): se guardarán en privado (solo personal técnico) y nunca se publicarán (Jose, 1/12/2026).

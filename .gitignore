@@ -31,3 +31,4 @@ supabase/.temp/
 
 # Páginas de cada playa: se generan al arrancar Vite desde config/playas/ (scripts/paginas.ts)
 /playas/
+/gestion/

@@ -1,0 +1,190 @@
+/* Panel de gestión: sobrio y legible, con los colores de GeoLab, planos y sin degradados. */
+@import "@fontsource-variable/inter/wght.css";
+
+:root {
+  --azul: #0038ff;
+  --azul-oscuro: #0026b3;
+  --azul-suave: #e8edff;
+  --tinta: #111827;
+  --gris: #4b5563;
+  --linea: #d1d5db;
+  --fondo-2: #f3f4f6;
+  --aviso: #b91c1c;
+}
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  font-family: "Inter Variable", system-ui, sans-serif;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--tinta);
+  background: #fff;
+}
+:focus-visible {
+  outline: 3px solid var(--azul);
+  outline-offset: 2px;
+}
+.saltar {
+  position: absolute;
+  left: -9999px;
+}
+.saltar:focus {
+  left: 12px;
+  top: 12px;
+  padding: 8px 12px;
+  background: #fff;
+}
+.ges-cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--linea);
+}
+.ges-marca {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ges-marca strong {
+  color: var(--azul);
+}
+.ges {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 16px 16px 64px;
+}
+h1 {
+  font-size: 1.75rem;
+  line-height: 1.2;
+}
+h2 {
+  margin: 0 0 8px;
+  font-size: 1.35rem;
+}
+h3 {
+  margin: 0 0 4px;
+  font-size: 1.1rem;
+}
+.ges-seccion {
+  margin: 32px 0;
+}
+.ges-ayuda,
+.ges-meta {
+  color: var(--gris);
+}
+.ges-meta {
+  font-size: 0.9rem;
+}
+.ges-error {
+  font-weight: 600;
+  color: var(--aviso);
+}
+.ges-entrar {
+  display: grid;
+  gap: 8px;
+  max-width: 380px;
+  margin: 32px auto;
+}
+input[type="email"],
+input[type="password"],
+input[type="text"],
+select {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 10px;
+  font: inherit;
+  border: 2px solid var(--linea);
+  border-radius: 10px;
+}
+.ges-boton {
+  min-height: 40px;
+  padding: 0 14px;
+  margin: 2px 0;
+  font: inherit;
+  font-weight: 600;
+  color: var(--azul-oscuro);
+  background: #fff;
+  border: 2px solid var(--azul-oscuro);
+  border-radius: 10px;
+  cursor: pointer;
+}
+.ges-boton--primario {
+  color: #fff;
+  background: var(--azul);
+  border-color: var(--azul);
+}
+.ges-tarjeta {
+  margin: 16px 0;
+  padding: 16px;
+  border: 1px solid var(--linea);
+  border-radius: 14px;
+}
+.ges-tarjeta blockquote {
+  margin: 8px 0;
+  padding: 8px 12px;
+  background: var(--fondo-2);
+  border-left: 4px solid var(--azul);
+}
+.ges-tarjeta fieldset {
+  display: grid;
+  gap: 6px;
+  margin: 12px 0;
+  border: 0;
+  padding: 0;
+}
+.ges-tarjeta legend {
+  font-weight: 700;
+}
+.ges-opcion {
+  font-weight: 600;
+}
+.ges-sub {
+  margin-left: 28px;
+  font-size: 0.9rem;
+  color: var(--gris);
+}
+.ges-sub + input,
+.ges-sub + select {
+  margin-left: 28px;
+  width: calc(100% - 28px);
+}
+.ges-desplazable {
+  overflow-x: auto;
+}
+.ges-tabla {
+  width: 100%;
+  border-collapse: collapse;
+}
+.ges-tabla caption {
+  text-align: left;
+  color: var(--gris);
+  padding-bottom: 6px;
+}
+.ges-tabla th,
+.ges-tabla td {
+  padding: 8px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--linea);
+}
+.ges-tabla td input {
+  min-width: 140px;
+}
+.ges-lista li {
+  margin: 6px 0;
+}
+.ges-estado:not(:empty) {
+  position: sticky;
+  bottom: 12px;
+  padding: 10px 14px;
+  font-weight: 600;
+  background: var(--azul-suave);
+  border-radius: 10px;
+}

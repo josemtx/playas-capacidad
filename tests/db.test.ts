@@ -205,8 +205,9 @@ describe("el público responde solo por responder()", () => {
   });
 
   test("ninguna tabla guarda la hora exacta ni la dirección IP: solo fechas", async () => {
+    // Excepción: el registro del panel apunta cuándo actúa el personal técnico, no cuándo responde nadie.
     const r = await db.query<{ columna: string }>(
-      "select table_name || '.' || column_name as columna from information_schema.columns where table_schema in ('public', 'app') and (data_type ~ 'time|inet|cidr|macaddr' or column_name ~* '(^|_)(ip|hora|timestamp|created_at|user_agent)($|_)')",
+      "select table_name || '.' || column_name as columna from information_schema.columns where table_schema in ('public', 'app') and (data_type ~ 'time|inet|cidr|macaddr' or column_name ~* '(^|_)(ip|hora|timestamp|created_at|user_agent)($|_)') and table_name <> 'registro_gestion'",
     );
     expect(r.rows).toEqual([]);
   });
@@ -366,9 +367,66 @@ describe("personal técnico", () => {
     expect(await campanas(TECNICO_A)).toEqual(["ej-2026", "ej-resta", "ej-tandas", "ej-tope", "ej-vivo", "ejemplo-prueba"]);
     expect(await campanas(TECNICO_B)).toEqual(["cf-2026", "confital-2026"]);
   });
-  test("el técnico modera los reportes de su municipio y no los de otro", async () => {
-    const validar = (u: string) => como(db, { usuario: u }, () => db.query("update reporte set estado = 'validado' where playa_id = 'ejemplo' returning id"));
-    expect((await validar(TECNICO_B)).rows).toHaveLength(0);
-    expect((await validar(TECNICO_A)).rows.length).toBeGreaterThan(0);
+});
+
+describe("panel de gestión (B-21, ADR-019)", () => {
+  const A = { usuario: TECNICO_A }, B = { usuario: TECNICO_B };
+  const nuevo = async (fila: Record<string, unknown>, lon?: number) =>
+    (await db.query<{ id: number }>(`${insertar("reporte", { playa_id: "ejemplo", categoria: "LIM", dia: "2026-11-20", ...fila }, lon === undefined ? {} : { geom: punto(lon, 28) }).slice(0, -1)} returning id::int`)).rows[0].id;
+  const moderar = (quien: typeof A, reporte: number, accion: string, extra: { conflicto?: number; titulo?: string; cita?: boolean } = {}) =>
+    como(db, quien, () => db.query<{ id: number }>("select moderar_reporte($1, $2, $3, $4, $5) as id", [reporte, accion, extra.conflicto ?? null, extra.titulo ?? null, extra.cita ?? false])).then((r) => r.rows[0].id);
+  const estado = (quien: typeof A, conflicto: number, a: string, responsable?: string) => como(db, quien, () => db.query("select cambiar_estado($1, $2, $3)", [conflicto, a, responsable ?? null]));
+  const conflicto = async (id: number) => (await como(db, A, () => db.query<{ estado: string; reportes: number; responsable: string | null; resuelto: string | null }>("select estado, reportes, responsable, resuelto::text from gestion_conflictos where id = $1", [id]))).rows[0];
+
+  test("un reporte se modera de uno en uno, una sola vez y solo desde el municipio de su playa", async () => {
+    const r1 = await nuevo({ unidad_codigo: "A", texto: "Escombros junto a la escalera" }, -15.5);
+    await expect(moderar(B, r1, "validar_nuevo", { titulo: "Escombros" })).rejects.toThrow(/sin_permiso/);
+    await expect(como(db, A, () => db.query("update reporte set estado = 'validado' where id = $1", [r1]))).rejects.toThrow(/permission denied/);
+    await expect(moderar(A, r1, "validar_nuevo")).rejects.toThrow(/falta_titulo/);
+    const k = await moderar(A, r1, "validar_nuevo", { titulo: "Escombros junto a la escalera", cita: true });
+    expect(await conflicto(k)).toMatchObject({ estado: "validado", reportes: 1 });
+    await expect(moderar(A, r1, "descartar")).rejects.toThrow(/ya_moderado/);
+    await expect(como(db, "anon", () => db.query("select moderar_reporte(1, 'descartar')"))).rejects.toThrow(/permission denied/);
+    // Uno parecido (misma zona, o a unos 5 m aunque sea de otra zona): el panel lo sugiere, pero lo decide quien modera.
+    const r2 = await nuevo({ unidad_codigo: "A", texto: "Más escombros" }), r3 = await nuevo({ unidad_codigo: "B" }, -15.50005), lejos = await nuevo({ unidad_codigo: "B" }, -15.6);
+    const parecidos = async (r: number) => (await como(db, A, () => db.query<{ id: number }>("select id::int from conflictos_parecidos($1)", [r]))).rows.map((x) => x.id);
+    expect([await parecidos(r2), await parecidos(r3), await parecidos(lejos)]).toEqual([[k], [k], []]);
+    expect(await moderar(A, r2, "validar_en", { conflicto: k })).toBe(k);
+    expect((await conflicto(k)).reportes).toBe(2);
+    await moderar(A, lejos, "descartar");
+    // De otra categoría no se puede sumar a ese conflicto.
+    const otra = await nuevo({ categoria: "OTR", unidad_codigo: "A" });
+    await expect(moderar(A, otra, "validar_en", { conflicto: k })).rejects.toThrow(/conflicto_no_valido/);
+    // Lo sensible no se publica como cita.
+    const sensible = await nuevo({ categoria: "VUL", unidad_codigo: "B", texto: "Hay personas durmiendo aquí" });
+    await expect(moderar(A, sensible, "validar_nuevo", { titulo: "Vulnerabilidad", cita: true })).rejects.toThrow(/cita_no_valida/);
+    expect(r3).toBeGreaterThan(0);
+  });
+
+  test("el estado de un conflicto sigue su ciclo; si vuelven los reportes, se reabre", async () => {
+    const k = await moderar(A, await nuevo({ unidad_codigo: "B", texto: "Papeleras llenas" }), "validar_nuevo", { titulo: "Papeleras llenas" });
+    await expect(estado(A, k, "resuelto")).rejects.toThrow(/estado_no_valido/);
+    await expect(estado(B, k, "asignado")).rejects.toThrow(/sin_permiso/);
+    await estado(A, k, "asignado", "Limpieza municipal");
+    await estado(A, k, "en_actuacion");
+    await estado(A, k, "resuelto");
+    expect(await conflicto(k)).toMatchObject({ estado: "resuelto", responsable: "Limpieza municipal" });
+    expect((await conflicto(k)).resuelto).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    await moderar(A, await nuevo({ unidad_codigo: "B", dia: hace(0) }), "validar_en", { conflicto: k });
+    expect(await conflicto(k)).toMatchObject({ estado: "reabierto", resuelto: null, reportes: 2 });
+  });
+
+  test("los lugares escritos a mano se aceptan o se descartan; todo queda en el registro, y cada municipio ve el suyo", async () => {
+    const [lugar] = (await como(db, A, () => db.query<{ id: number; playa_id: string }>("select id::int, playa_id from gestion_lugares where estado = 'nuevo'"))).rows;
+    expect(lugar.playa_id).toBe("ejemplo");
+    expect((await como(db, B, () => db.query("select * from gestion_lugares"))).rows).toEqual([]);
+    await expect(como(db, B, () => db.query("select moderar_lugar($1, 'aceptado')", [lugar.id]))).rejects.toThrow(/sin_permiso/);
+    await como(db, A, () => db.query("select moderar_lugar($1, 'aceptado')", [lugar.id]));
+    await expect(como(db, A, () => db.query("select moderar_lugar($1, 'descartado')", [lugar.id]))).rejects.toThrow(/sin_permiso/); // ya no está «nuevo»
+    const registro = (await como(db, A, () => db.query<{ usuario: string; accion: string }>("select usuario::text, accion from registro_gestion order by id"))).rows;
+    expect(new Set(registro.map((x) => x.usuario))).toEqual(new Set([TECNICO_A]));
+    expect(registro.map((x) => x.accion)).toEqual(expect.arrayContaining(["reporte:validar_nuevo", "reporte:validar_en", "reporte:descartar", "conflicto:estado", "lugar:aceptado"]));
+    expect((await como(db, B, () => db.query("select * from registro_gestion"))).rows).toEqual([]);
+    await expect(como(db, "anon", () => db.query("select * from gestion_reportes"))).rejects.toThrow(/permission denied/);
   });
 });
