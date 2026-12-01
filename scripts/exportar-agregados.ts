@@ -114,10 +114,10 @@ export async function exportarPlaya(base: Lector, playa: string): Promise<DatosP
     .filter((f): f is Conteo => f.valor !== null);
   type Conflicto = Omit<ConflictoPublico, "unidad" | "citas" | "geometria"> & { unidad_codigo: string | null; geometria: ConflictoPublico["geometria"] | null };
   const visibles = await base.filas<Conflicto>(
-    "v_conflictos_publicos", "id, categoria, titulo, descripcion, unidad_codigo, estado, fuente, geometria", { playa_id: playa }, "fuente, id");
+    "v_conflictos_publicos", "id, categoria, titulo, descripcion, unidad_codigo, estado, fuente, reportes, abierto, resuelto, aproximado, geometria", { playa_id: playa }, "fuente, id");
   const citas = await base.filas<{ conflicto_id: number; texto: string }>("v_citas_publicas", "conflicto_id, texto", {}, "conflicto_id, texto");
-  const conflictos = visibles.flatMap(({ id, categoria, titulo, descripcion, unidad_codigo, estado, fuente, geometria }) =>
-    geometria ? [{ id, categoria, titulo, descripcion, unidad: unidad_codigo, estado, fuente, citas: citas.filter((x) => x.conflicto_id === id).map((x) => x.texto), geometria }] : []);
+  const conflictos = visibles.flatMap(({ id, categoria, titulo, descripcion, unidad_codigo, estado, fuente, reportes, abierto, resuelto, aproximado, geometria }) =>
+    geometria ? [{ id, categoria, titulo, descripcion, unidad: unidad_codigo, estado, fuente, reportes, abierto, resuelto, aproximado, citas: citas.filter((x) => x.conflicto_id === id).map((x) => x.texto), geometria }] : []);
   const porZona = await base.filas<{ categoria: string; categoria_nombre: string; sensible: boolean; unidad_codigo: string; conflictos: number; resueltos: number }>(
     "v_conflictos_por_zona", "categoria, categoria_nombre, sensible, unidad_codigo, conflictos, resueltos", { playa_id: playa }, "categoria, unidad_codigo");
   return {

@@ -491,6 +491,19 @@ describe("panel de gestión (B-21, ADR-019)", () => {
     expect(await conflicto(k)).toMatchObject({ estado: "reabierto", resuelto: null, reportes: 2 });
   });
 
+  test("mapa público (ADR-022): con su punto, o con la zona entera si el aviso no lo tenía; lo sensible no sale", async () => {
+    const conPunto = await moderar(A, await nuevo({ unidad_codigo: "A" }, -15.4999), "validar_nuevo", { titulo: "Bolsas en la arena" });
+    const sinPunto = await moderar(A, await nuevo({ unidad_codigo: "B" }), "validar_nuevo", { titulo: "Bancos rotos" });
+    await moderar(A, await nuevo({ categoria: "VUL", unidad_codigo: "B" }), "validar_nuevo", { titulo: "Vulnerabilidad" });
+    type Fila = { id: number; geometria: { type: string; coordinates: unknown }; aproximado: boolean; reportes: number; abierto: string; estado: string };
+    const { rows } = await como(db, "anon", () => db.query<Fila>("select id::int, geometria, aproximado, reportes, abierto::text, estado from v_conflictos_publicos where playa_id = 'ejemplo'"));
+    const de = (id: number) => rows.find((r) => r.id === id)!;
+    expect(de(conPunto)).toMatchObject({ aproximado: false, reportes: 1, abierto: "2026-11-20", estado: "validado", geometria: { type: "Point", coordinates: [-15.4999, 28] } });
+    expect(de(sinPunto)).toMatchObject({ aproximado: true, reportes: 1, geometria: { type: "MultiPolygon" } });
+    expect(rows.every((r) => r.geometria)).toBe(true);
+    expect((await como(db, "anon", () => db.query("select id from v_conflictos_publicos where categoria = 'VUL'"))).rows).toEqual([]);
+  });
+
   test("los lugares escritos a mano se aceptan o se descartan; todo queda en el registro, y cada municipio ve el suyo", async () => {
     const [lugar] = (await como(db, A, () => db.query<{ id: number; playa_id: string }>("select id::int, playa_id from gestion_lugares where estado = 'nuevo'"))).rows;
     expect(lugar.playa_id).toBe("ejemplo");

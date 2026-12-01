@@ -646,6 +646,13 @@ p {
   line-height: 1.25;
   margin-bottom: 4px;
 }
+.conflictos__panel > .conflictos__estado {
+  font-size: 0.9rem;
+  margin-bottom: 10px;
+}
+.conflictos__estado strong {
+  color: var(--tinta);
+}
 .conflictos__oficial {
   font-size: 0.85rem;
   font-style: italic;

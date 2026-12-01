@@ -47,7 +47,7 @@ export function conBloques(plantilla: string, si: Record<string, boolean>) {
 export function seccionesFicha(id: string, playa: Playa) {
   const encuesta = readdirSync("datos/agregados").some((f) => f.endsWith(".json") && (JSON.parse(leer(join("datos/agregados", f))) as Agregados).playa === id);
   const publicos: DatosPlaya | undefined = existsSync(`datos/playas/${id}.json`) ? JSON.parse(leer(`datos/playas/${id}.json`)) : undefined;
-  return { conteos: !!(playa.conteos && playa.zonasCompuestas?.length && publicos?.conteos.length), percepcion: encuesta, conflictos: !!publicos?.conflictos.length };
+  return { conteos: !!(playa.conteos && playa.zonasCompuestas?.length && publicos?.conteos.length), percepcion: encuesta, conflictos: !!publicos?.conflictos.length || !!playa.reportes?.abierto }; // con avisos abiertos, la sección enlaza el formulario
 }
 
 // La API a la que el formulario envía las respuestas: dirección y clave pública (la que puede ver
@@ -145,7 +145,8 @@ export function paginas(api?: Api): Record<string, string> {
         plano: svgZonas(leerPlaya(id)),
       });
 
-    // Su formulario para avisar de un problema (playas/<id>/reportar/). Tampoco se enlaza aún (B-04).
+    // Su formulario para avisar de un problema (playas/<id>/reportar/). Lo enlaza el mapa de conflictos
+    // cuando está abierto («reportes.abierto», que no se activa hasta tener el texto legal, B-04).
     const reporte = datosReporte(id, api);
     if (reporte)
       salida[`${SALIDA}/${id}/reportar/index.html`] = rellenar(plantilla("reportar/pagina.html"), { ...datos, raiz: "../../../", api: reporte.api ? new URL(reporte.api.url).origin : "" }, {

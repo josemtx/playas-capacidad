@@ -53,6 +53,10 @@ export type ConflictoPublico = {
   unidad: string | null;
   estado: string;
   fuente: string | null;
+  reportes: number; // avisos validados que lo respaldan
+  abierto: string; // AAAA-MM-DD (ADR-022)
+  resuelto: string | null;
+  aproximado: boolean; // sin sitio exacto: la geometría es la de su zona
   citas: string[];
   geometria: { type: string; coordinates: unknown };
 };

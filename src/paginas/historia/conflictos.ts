@@ -1,25 +1,29 @@
 // Mapa de conflictos (SIG participativo): un punto numerado por conflicto visible; al pulsarlo se
-// abre su ficha con la descripción y las citas publicadas (sin sexo ni edad).
+// abre su ficha con su estado, sus fechas, la descripción y las citas publicadas (sin sexo ni edad).
+// Los que llegan por avisos sin sitio exacto se dibujan con su zona entera; los resueltos, en gris y
+// al final (ADR-022). Si la playa admite avisos, se enlaza su formulario.
 // Datos: v_conflictos_publicos y v_citas_publicas (datos/playas/<id>.json). Los conflictos de
 // categorías sensibles no tienen punto ni ficha: solo se cuentan por zona (protocolo §1).
 // Nombre corto y color de los conflictos del estudio: taxonomia.json (conflictosEstudio).
 // [Pendiente B-16] Fotos de campo: se publicarán tras revisar caras y matrículas (protocolo §3).
 import type { ConflictoPublico } from "../../datos/agregados.ts";
+import { colorDe, delEstudio, estadoDe, resuelto } from "../../nucleo/conflictos.ts";
 import { alAcercarse, esMovil, html, poner } from "../../web/comun.ts";
 import { cajaDe, cargarMapa, coordenadas, type Caja } from "../../web/mapa.ts";
 import type { Contexto } from "./contexto.ts";
 
 type Geometria = { type: string; coordinates?: unknown; geometries?: Geometria[] };
 type Tipo = "punto" | "zona" | "linea";
-type Conflicto = { id: string; tipo: Tipo; num: number; corto: string; texto: string; color: string; citas: string[]; pins: number[][]; partes: Geometria[] };
+type Grupo = Tipo | "resuelto";
+type Conflicto = { id: string; tipo: Tipo; grupo: Grupo; num: number; corto: string; etiqueta: string; estado: [string, string]; texto: string; color: string; citas: string[]; pins: number[][]; partes: Geometria[] };
 
-const GRUPOS: { tipo: Tipo; titulo: string }[] = [
+const GRUPOS: { tipo: Grupo; titulo: string }[] = [
   { tipo: "punto", titulo: "Puntos de conflicto" },
   { tipo: "zona", titulo: "Zonas de conflicto" },
   { tipo: "linea", titulo: "Líneas de conflicto" },
+  { tipo: "resuelto", titulo: "Resueltos" },
 ];
 const ETIQUETA: Record<Tipo, string> = { punto: "Punto de conflicto", zona: "Zona de conflicto", linea: "Línea de conflicto" };
-const HEX = /^#[0-9a-f]{6}$/i;
 
 // Las geometrías simples de una (MultiPoint → puntos, GeometryCollection → sus partes…).
 const partes = (g: Geometria): Geometria[] =>
@@ -53,9 +57,16 @@ const claro = (hex: string) => {
 export function conflictos({ config, datos }: Contexto) {
   const cont = document.getElementById("mapa-conflictos");
   const panel = document.querySelector<HTMLElement>("[data-conflictos]");
-  if (!cont || !panel || !datos.conflictos.length) return;
-  const fichas = config.taxonomia.conflictosEstudio ?? [];
-  const ficha = (k: ConflictoPublico) => fichas.find((f) => k.fuente === `estudio:${f.id}`);
+  if (!cont || !panel) return;
+  // Enlace al formulario de avisos (playas/<id>/reportar/), solo si la playa los admite.
+  const avisar = config.playa.reportes?.abierto ? html`<p><a class="boton boton--primario boton--pequeno" href="reportar/">Avisar de un problema</a></p>` : "";
+  if (!datos.conflictos.length) {
+    cont.closest<HTMLElement>(".conflictos__mapa")!.hidden = true;
+    return void poner(panel, html`<p class="conflictos__ayuda">Todavía no hay conflictos publicados en esta playa. Si ves un problema, avísanos: una persona del equipo lo revisará.</p>${avisar}`);
+  }
+  const t = config.taxonomia;
+  const fichas = t.conflictosEstudio ?? [];
+  const nombreZona = new Map(config.unidades.features.map((f) => [f.properties.codigo, f.properties.nombre]));
   const orden = (k: ConflictoPublico) => {
     const i = fichas.findIndex((f) => k.fuente === `estudio:${f.id}`);
     return i < 0 ? fichas.length + k.id : i;
@@ -63,19 +74,20 @@ export function conflictos({ config, datos }: Contexto) {
   const lista: Conflicto[] = [...datos.conflictos]
     .sort((a, b) => orden(a) - orden(b))
     .map((k) => {
-      const ps = partes(k.geometria as Geometria), tipo = tipoDe(ps), f = ficha(k);
+      const ps = partes(k.geometria as Geometria), tipo = tipoDe(ps);
       return {
-        id: String(k.id), tipo, num: 0, corto: f?.corto ?? k.titulo, texto: k.descripcion ?? "", citas: k.citas,
-        color: f && HEX.test(f.color) ? f.color : "#0038ff", partes: ps,
+        id: String(k.id), tipo, grupo: resuelto(k) ? "resuelto" : tipo, num: 0, corto: delEstudio(k, t)?.corto ?? k.titulo,
+        etiqueta: k.aproximado ? `Sitio: zona ${nombreZona.get(k.unidad ?? "") ?? k.unidad} (sin punto exacto)` : ETIQUETA[tipo],
+        estado: estadoDe(k, t), texto: k.descripcion ?? "", citas: k.citas, color: colorDe(k, t), partes: ps,
         pins: tipo === "punto" ? ps.map((p) => p.coordinates as number[]) : [centro(ps)],
-      };
+      } satisfies Conflicto;
     });
-  // Numeración en el orden de la lista: puntos, zonas y líneas.
-  GRUPOS.flatMap((g) => lista.filter((c) => c.tipo === g.tipo)).forEach((c, i) => (c.num = i + 1));
+  // Numeración en el orden de la lista: puntos, zonas, líneas y, al final, los resueltos.
+  GRUPOS.flatMap((g) => lista.filter((c) => c.grupo === g.tipo)).forEach((c, i) => (c.num = i + 1));
   lista.sort((a, b) => a.num - b.num);
   const porId = new Map(lista.map((c) => [c.id, c]));
-  const nombreZona = new Map(config.unidades.features.map((f) => [f.properties.codigo, f.properties.nombre]));
   const sensibles = datos.conflictosPorZona.filter((z) => z.sensible);
+  const nSensibles = sensibles.reduce((a, z) => a + z.conflictos, 0), uno = nSensibles === 1;
   const pin = (c: Conflicto, extra = "") => html`<span class="pin ${extra}" style="--c:${c.color};--t:${claro(c.color) ? "#111827" : "#fff"}">${c.num}</span>`;
 
   let elegido: string | null = null;
@@ -91,13 +103,13 @@ export function conflictos({ config, datos }: Contexto) {
     if (!c) {
       poner(
         panel,
-        html`<p class="conflictos__ayuda">Pulsa un punto del mapa, o un conflicto de la lista, para ver el detalle.</p>${GRUPOS.filter((g) => lista.some((x) => x.tipo === g.tipo)).map(
+        html`<p class="conflictos__ayuda">Pulsa un punto del mapa, o un conflicto de la lista, para ver el detalle.</p>${avisar}${GRUPOS.filter((g) => lista.some((x) => x.grupo === g.tipo)).map(
           (g) => html`<h3 class="conflictos__grupo">${g.titulo}</h3><ul class="conflictos__lista">${lista
-            .filter((x) => x.tipo === g.tipo)
+            .filter((x) => x.grupo === g.tipo)
             .map((x) => html`<li><button type="button" data-id="${x.id}">${pin(x, "pin--mini")}<span>${x.corto}</span></button></li>`)}</ul>`,
         )}${
           sensibles.length
-            ? html`<p class="nota">Además, ${sensibles.reduce((a, z) => a + z.conflictos, 0)} conflictos de categorías sensibles solo se publican como recuento por zona, sin punto ni foto: ${sensibles.map((z, i) => html`${i ? "; " : ""}${z.nombre.toLowerCase()} (${nombreZona.get(z.unidad) ?? "sin zona"}: ${z.conflictos})`)}.</p>`
+            ? html`<p class="nota">Además, ${uno ? "1 conflicto de una categoría sensible solo se publica" : `${nSensibles} conflictos de categorías sensibles solo se publican`} como recuento por zona, sin punto ni foto: ${sensibles.map((z, i) => html`${i ? "; " : ""}${z.nombre.toLowerCase()} (${nombreZona.get(z.unidad) ?? "sin zona"}: ${z.conflictos})`)}.</p>`
             : ""
         }`,
       );
@@ -107,9 +119,10 @@ export function conflictos({ config, datos }: Contexto) {
     poner(
       panel,
       html`<button type="button" class="conflictos__volver" data-volver>← Todos los conflictos</button>
-      <p class="conflictos__tipo">${pin(c, "pin--mini")} ${ETIQUETA[c.tipo]}${lugares}</p>
+      <p class="conflictos__tipo">${pin(c, "pin--mini")} ${c.etiqueta}${lugares}</p>
       <h3 class="conflictos__titulo">${c.corto}</h3>
-      <p>${c.texto}</p>
+      <p class="conflictos__estado"><strong>${c.estado[0]}</strong><br />${c.estado[1]}</p>
+      ${c.texto ? html`<p>${c.texto}</p>` : ""}
       ${c.citas.length ? html`<h4>Lo que dicen las personas usuarias</h4>${c.citas.map((x) => html`<blockquote class="conflictos__cita"><p>«${x}»</p></blockquote>`)}` : ""}`,
     );
   };

@@ -37,7 +37,7 @@ export type Uso = {
 export type Unidad = { codigo: string; nombre: string; color: string; usos: Uso[]; nota?: string; articulo?: "el" | "la" }; // artículo: «el área de reposo» (si no, «la»)
 export type Capacidad = { metodo: string; unidades: Unidad[] };
 
-export type Categoria = { codigo: string; nombre: string; responsable: string; sensible?: boolean };
+export type Categoria = { codigo: string; nombre: string; responsable: string; sensible?: boolean; color?: string }; // color: el de sus conflictos en el mapa público
 export type Taxonomia = { categorias: Categoria[]; conflictosEstudio?: { id: string; categoria: string; corto: string; color: string; fotos: number }[] };
 
 export type Unidades = { type: "FeatureCollection"; features: { properties: { codigo: string; nombre: string }; geometry: { type: string; coordinates: unknown } }[] };
@@ -109,6 +109,7 @@ export function validarPlaya(c: ConfigPlaya): Resultado {
   // Taxonomía de conflictos
   const cats = new Set(taxonomia.categorias.map((x) => x.codigo));
   error(cats.has("OTR"), "La taxonomía debe tener la categoría «OTR» (otro)");
+  for (const c of taxonomia.categorias) error(c.color === undefined || HEX.test(c.color), `Categoría ${c.codigo}: color «${c.color}» no es #rrggbb`);
   for (const k of taxonomia.conflictosEstudio ?? []) {
     error(cats.has(k.categoria), `Conflicto ${k.id}: la categoría ${k.categoria} no existe`);
     error(HEX.test(k.color), `Conflicto ${k.id}: color «${k.color}» no es #rrggbb`);

@@ -214,3 +214,18 @@ Aprobado por Jose («otras zonas», 30/11/2026). *Descartado:* tapar también el
 - Sin sesión, el formulario presencial no deja empezar y lleva al panel. Si la sesión no se puede renovar (sin red o caducada), las respuestas esperan en la cola: no llegan sin cuenta ni se pierden.
 - El código secreto (ADR-017) queda **de reserva** hasta probar las cuentas en el campo; después, Jose decide si se quita.
 - La sesión vive en el dispositivo: en un móvil compartido, salir del panel al terminar.
+
+## ADR-022 · Mapa público de conflictos v2 (1/12/2026)
+
+**Decisión.** Los conflictos que nacen de avisos ciudadanos salen en el mapa público con la misma publicación diaria que las cifras (ADR-015), igual que los del estudio. Aprobado por Jose (puntos 1 a 7 del plan del 1/12/2026).
+- **Dónde:** con su punto si el aviso lo tenía; si solo dijo la zona, con la zona entera y el texto «Sitio: zona … (sin punto exacto)» (migración 0015, columna `aproximado`).
+- **Qué dice cada uno:** su estado (Validado, Asignado, En actuación, Resuelto, Reabierto), cuántos avisos lo respaldan y sus fechas: el día en que se abrió y, si está resuelto, el día y cuánto tardó. Los del estudio dicen «Detectado en el estudio» y el mes del trabajo de campo.
+- **Resueltos:** se quedan en el mapa, en gris y al final de la lista.
+- **Color:** el de su categoría (`color` en `taxonomia.json`, lo puede cambiar Adrián); los del estudio conservan el suyo.
+- **Avisar:** si la playa admite avisos (`reportes.abierto`), la sección de conflictos enlaza el formulario, aunque todavía no haya ningún conflicto publicado.
+
+**Por qué las fechas.** Jose las considera importantes (cuánto tarda en resolverse un problema, cuándo aparece). Se publica el día, nunca la hora; el aviso es anónimo, y lo sensible sigue sin fecha, sin punto y sin ficha: solo el recuento por zona. *Descartado:* leer el mapa en directo de la base (se perdería el registro de qué se publicó cada día).
+
+**Consecuencias.**
+- El día de apertura de un conflicto nacido de un aviso es el del primer aviso: dice que alguien estuvo allí ese día, no quién.
+- La exportación lee columnas nuevas: hay que aplicar la migración 0015 en la nube antes de `npm run datos:nube`.

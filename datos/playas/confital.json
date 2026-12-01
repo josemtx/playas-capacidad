@@ -5075,6 +5075,10 @@
    "unidad": "F",
    "estado": "validado",
    "fuente": "estudio:l1",
+   "reportes": 2,
+   "abierto": "2026-04-21",
+   "resuelto": null,
+   "aproximado": false,
    "citas": [
     "Cuidado de la flora autóctona y los senderos",
     "Información de rutas de senderismo"
@@ -10108,6 +10112,10 @@
    "unidad": "B",
    "estado": "validado",
    "fuente": "estudio:p1",
+   "reportes": 1,
+   "abierto": "2026-04-21",
+   "resuelto": null,
+   "aproximado": false,
    "citas": [
     "Valla de la entrada sin funcionamiento"
    ],
@@ -10129,6 +10137,10 @@
    "unidad": "B",
    "estado": "validado",
    "fuente": "estudio:p2",
+   "reportes": 2,
+   "abierto": "2026-04-21",
+   "resuelto": null,
+   "aproximado": false,
    "citas": [
     "Mejorar/arreglar la pasarela",
     "Pasarela debería mejorarse por zonas"
@@ -10151,6 +10163,10 @@
    "unidad": "C",
    "estado": "validado",
    "fuente": "estudio:p3",
+   "reportes": 1,
+   "abierto": "2026-04-21",
+   "resuelto": null,
+   "aproximado": false,
    "citas": [
     "Los aseos se encuentran cerrados la mayoría del año"
    ],
@@ -10172,6 +10188,10 @@
    "unidad": "B",
    "estado": "validado",
    "fuente": "estudio:p4",
+   "reportes": 4,
+   "abierto": "2026-04-21",
+   "resuelto": null,
+   "aproximado": false,
    "citas": [
     "Aportar más información a los usuarios del Espacio Natural Protegido",
     "Carteles desactualizados",
@@ -10200,6 +10220,10 @@
    "unidad": "C",
    "estado": "validado",
    "fuente": "estudio:p6",
+   "reportes": 1,
+   "abierto": "2026-04-21",
+   "resuelto": null,
+   "aproximado": false,
    "citas": [
     "Hay basura bajo la madera"
    ],
@@ -10221,6 +10245,10 @@
    "unidad": "F",
    "estado": "validado",
    "fuente": "estudio:p7",
+   "reportes": 2,
+   "abierto": "2026-04-21",
+   "resuelto": null,
+   "aproximado": false,
    "citas": [
     "Limpieza de grafitis",
     "Muchos grafitis y suciedad"
@@ -10243,6 +10271,10 @@
    "unidad": "B",
    "estado": "validado",
    "fuente": "estudio:z1",
+   "reportes": 1,
+   "abierto": "2026-04-21",
+   "resuelto": null,
+   "aproximado": false,
    "citas": [
     "Mala calidad del agua"
    ],
@@ -10784,6 +10816,10 @@
    "unidad": "C",
    "estado": "validado",
    "fuente": "estudio:z2",
+   "reportes": 1,
+   "abierto": "2026-04-21",
+   "resuelto": null,
+   "aproximado": false,
    "citas": [
     "Zona masificada en épocas del año"
    ],
@@ -11177,6 +11213,10 @@
    "unidad": "E",
    "estado": "validado",
    "fuente": "estudio:z4",
+   "reportes": 1,
+   "abierto": "2026-04-21",
+   "resuelto": null,
+   "aproximado": false,
    "citas": [
     "Suciedad en la parte trasera"
    ],

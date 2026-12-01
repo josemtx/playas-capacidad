@@ -32,9 +32,11 @@ describe("páginas de cada playa", () => {
     expect(ficha).toContain('<h1 class="titular titular--capitulo">Playa de ejemplo (ficticia)</h1>');
     expect(ficha).toContain("/src/paginas/ficha/main.ts");
     expect(ficha).toContain('data-pasos="unidades"');
-    // La playa de ejemplo aún no tiene encuesta, conteos ni conflictos publicados.
-    expect(seccionesFicha("ejemplo", leerPlaya("ejemplo").playa)).toEqual({ conteos: false, percepcion: false, conflictos: false });
-    expect(ficha).not.toMatch(/id="(conteos|percepcion|conflictos)"|<!-- \/?si:/);
+    // La playa de ejemplo aún no tiene encuesta, conteos ni conflictos publicados; como admite avisos,
+    // la sección de conflictos está para enlazar su formulario (ADR-022).
+    expect(seccionesFicha("ejemplo", leerPlaya("ejemplo").playa)).toEqual({ conteos: false, percepcion: false, conflictos: true });
+    expect(ficha).not.toMatch(/id="(conteos|percepcion)"|<!-- \/?si:/);
+    expect(seccionesFicha("ejemplo", { ...leerPlaya("ejemplo").playa, reportes: { abierto: false } }).conflictos).toBe(false);
     expect(ficha).toContain('<a href="#zonas">Zonas y capacidad</a>');
     expect(generadas["playas/ejemplo/datos/index.html"]).toContain('<a href="../#zonas">Zonas y capacidad</a>');
     // Con los datos del Confital, la ficha llevaría todas sus secciones.

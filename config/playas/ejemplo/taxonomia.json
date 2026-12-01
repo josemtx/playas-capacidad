@@ -3,7 +3,8 @@
     {
       "codigo": "LIM",
       "nombre": "Basura",
-      "responsable": "Limpieza"
+      "responsable": "Limpieza",
+      "color": "#7a3b16"
     },
     {
       "codigo": "VUL",
@@ -14,7 +15,8 @@
     {
       "codigo": "OTR",
       "nombre": "Otro",
-      "responsable": "Moderación"
+      "responsable": "Moderación",
+      "color": "#0038ff"
     }
   ]
 }
