@@ -1,0 +1,3549 @@
+{
+  "playa": "alcaravaneras",
+  "campana": {
+    "id": "alcaravaneras-demo",
+    "nombre": "Demostración · respuestas simuladas",
+    "inicio": "2026-06-01",
+    "fin": "2026-09-30",
+    "cuestionario": "troncal-1.0"
+  },
+  "total": {
+    "comodidad": {
+      "n": 236,
+      "op": {
+        "adecuado": 58,
+        "comodo": 101,
+        "incomodo": 19,
+        "muy_comodo": 57,
+        "muy_incomodo": 1
+      }
+    },
+    "contexto.franja": {
+      "n": 236,
+      "op": {
+        "manana": 141,
+        "mediodia": 45,
+        "tarde": 50
+      }
+    },
+    "contexto.modo": {
+      "n": 236,
+      "op": {
+        "en_linea": 65,
+        "presencial": 171
+      }
+    },
+    "contexto.personas_contadas": {
+      "n": 171,
+      "op": {
+        "58": 4,
+        "76": 8,
+        "81": 5,
+        "86": 5,
+        "130": 5,
+        "145": 9,
+        "210": 36,
+        "247": 41,
+        "256": 26,
+        "315": 14,
+        "367": 18
+      }
+    },
+    "contexto.personas_estimadas": {
+      "n": 171,
+      "op": {
+        "10_20": 45,
+        "20_30": 54,
+        "30_40": 29,
+        "40_50": 3,
+        "50_60": 3,
+        "menos_10": 37
+      }
+    },
+    "contexto.tipo_dia": {
+      "n": 236,
+      "op": {
+        "pico": 60,
+        "valle": 176
+      }
+    },
+    "contexto.zona": {
+      "n": 236,
+      "op": {
+        "A": 48,
+        "B": 127,
+        "C": 40,
+        "D": 21
+      }
+    },
+    "espacio": {
+      "n": 236,
+      "op": {
+        "adecuado": 94,
+        "amplio": 50,
+        "insuficiente": 39,
+        "muy_amplio": 51,
+        "muy_insuficiente": 2
+      }
+    },
+    "motivo.conocimiento": {
+      "n": 236,
+      "op": {
+        "actividades": 16,
+        "conocido": 4,
+        "internet": 9,
+        "proximidad": 82,
+        "recomendacion": 107,
+        "senalizacion": 8,
+        "socializacion": 1,
+        "turismo": 9
+      }
+    },
+    "motivo.valora": {
+      "n": 236,
+      "op": {
+        "aire_limpio": 1,
+        "ambiente": 21,
+        "calidad": 1,
+        "cercania": 21,
+        "contacto_social": 1,
+        "deporte": 2,
+        "entorno": 39,
+        "espacio_personal": 37,
+        "naturalidad": 6,
+        "paisaje": 12,
+        "recuerdos": 1,
+        "tranquilidad": 81,
+        "valores": 13
+      }
+    },
+    "perfil.edad": {
+      "n": 236,
+      "op": {
+        "18_30": 46,
+        "31_45": 66,
+        "46_65": 92,
+        "mas_65": 32
+      }
+    },
+    "perfil.estudios": {
+      "n": 236,
+      "op": {
+        "primarios": 19,
+        "secundarios": 86,
+        "universitarios": 131
+      }
+    },
+    "perfil.lugar": {
+      "n": 210,
+      "op": {
+        "Alcaravaneras": 28,
+        "Alemania": 17,
+        "Arenales": 23,
+        "Arucas": 6,
+        "Canalejas": 8,
+        "Ciudad Jardín": 12,
+        "Guanarteme": 16,
+        "La Isleta": 5,
+        "Otro": 74,
+        "Santa Catalina - Las Canteras": 10,
+        "Telde": 11
+      }
+    },
+    "perfil.procedencia": {
+      "n": 236,
+      "op": {
+        "mismo_municipio": 155,
+        "otra_isla": 14,
+        "otro_municipio": 34,
+        "turismo_internacional": 21,
+        "turismo_nacional": 12
+      }
+    },
+    "perfil.sexo": {
+      "n": 236,
+      "op": {
+        "hombre": 133,
+        "mujer": 103
+      }
+    },
+    "saturacion": {
+      "n": 236,
+      "op": {
+        "adecuado": 73,
+        "alto": 58,
+        "bajo": 59,
+        "muy_alto": 14,
+        "muy_bajo": 32
+      }
+    },
+    "servicio.accesibilidad": {
+      "n": 236,
+      "op": {
+        "adecuado": 62,
+        "bueno": 55,
+        "mejorable": 72,
+        "muy_bueno": 13,
+        "muy_mejorable": 34
+      }
+    },
+    "servicio.iluminacion": {
+      "n": 236,
+      "op": {
+        "adecuado": 106,
+        "bueno": 14,
+        "mejorable": 80,
+        "muy_bueno": 18,
+        "muy_mejorable": 18
+      }
+    },
+    "servicio.limpieza": {
+      "n": 236,
+      "op": {
+        "adecuado": 61,
+        "bueno": 49,
+        "mejorable": 85,
+        "muy_bueno": 3,
+        "muy_mejorable": 38
+      }
+    },
+    "servicio.seguridad": {
+      "n": 236,
+      "op": {
+        "adecuado": 101,
+        "bueno": 3,
+        "mejorable": 63,
+        "muy_bueno": 5,
+        "muy_mejorable": 64
+      }
+    },
+    "servicio.senalizacion": {
+      "n": 236,
+      "op": {
+        "adecuado": 59,
+        "bueno": 44,
+        "mejorable": 96,
+        "muy_mejorable": 37
+      }
+    },
+    "servicio.socorrismo": {
+      "n": 236,
+      "op": {
+        "adecuado": 64,
+        "bueno": 20,
+        "mejorable": 98,
+        "muy_bueno": 5,
+        "muy_mejorable": 49
+      }
+    },
+    "servicios.suficientes": {
+      "n": 236,
+      "op": {
+        "no": 182,
+        "si": 54
+      }
+    },
+    "situacion": {
+      "n": 236,
+      "op": {
+        "algo_mas": 21,
+        "algo_menos": 53,
+        "ideal": 149,
+        "mucho_mas": 2,
+        "mucho_menos": 11
+      }
+    },
+    "tolerancia.acoger": {
+      "n": 236,
+      "op": {
+        "algunas_mas": 89,
+        "en_su_limite": 52,
+        "muchas_mas": 70,
+        "saturada": 25
+      }
+    },
+    "tolerancia.dejaria": {
+      "n": 236,
+      "op": {
+        "depende": 25,
+        "no": 124,
+        "si": 87
+      }
+    },
+    "tolerancia.haria": {
+      "n": 236,
+      "op": {
+        "no_volver": 4,
+        "otra_zona": 38,
+        "otro_dia": 26,
+        "playa_cercana": 39,
+        "quedarse": 129
+      }
+    },
+    "uso.actividad": {
+      "n": 236,
+      "op": {
+        "bano": 22,
+        "bicicleta": 1,
+        "correr": 6,
+        "pasear": 58,
+        "reposo": 45,
+        "solarium": 104
+      }
+    },
+    "uso.compania": {
+      "n": 236,
+      "op": {
+        "cuatro_o_mas": 17,
+        "dos": 117,
+        "solo": 81,
+        "tres": 21
+      }
+    },
+    "uso.estancia": {
+      "n": 236,
+      "op": {
+        "1h_2h": 147,
+        "2h_4h": 42,
+        "mas_4h": 20,
+        "menos_1h": 27
+      }
+    },
+    "uso.frecuencia": {
+      "n": 236,
+      "op": {
+        "anual": 27,
+        "diaria": 44,
+        "mensual": 26,
+        "ocasional": 8,
+        "primera_vez": 24,
+        "semanal": 48,
+        "una_vez_al_ano": 19,
+        "varias_al_ano": 40
+      }
+    },
+    "uso.medio": {
+      "n": 236,
+      "op": {
+        "caminando": 147,
+        "coche": 66,
+        "motocicleta": 2,
+        "transporte_publico": 21
+      }
+    }
+  },
+  "meses": {
+    "2026-06": {
+      "comodidad": {
+        "n": 60,
+        "op": {
+          "adecuado": 20,
+          "comodo": 29,
+          "incomodo": 4,
+          "muy_comodo": 7
+        }
+      },
+      "contexto.franja": {
+        "n": 60,
+        "op": {
+          "manana": 30,
+          "mediodia": 13,
+          "tarde": 17
+        }
+      },
+      "contexto.modo": {
+        "n": 60,
+        "op": {
+          "en_linea": 13,
+          "presencial": 47
+        }
+      },
+      "contexto.personas_contadas": {
+        "n": 47,
+        "op": {
+          "76": 5,
+          "81": 4,
+          "130": 2,
+          "145": 1,
+          "210": 4,
+          "247": 12,
+          "256": 8,
+          "315": 5,
+          "367": 6
+        }
+      },
+      "contexto.personas_estimadas": {
+        "n": 47,
+        "op": {
+          "10_20": 17,
+          "20_30": 7,
+          "30_40": 11,
+          "50_60": 1,
+          "menos_10": 11
+        }
+      },
+      "contexto.tipo_dia": {
+        "n": 60,
+        "op": {
+          "pico": 15,
+          "valle": 45
+        }
+      },
+      "contexto.zona": {
+        "n": 60,
+        "op": {
+          "A": 15,
+          "B": 34,
+          "C": 9,
+          "D": 2
+        }
+      },
+      "espacio": {
+        "n": 60,
+        "op": {
+          "adecuado": 21,
+          "amplio": 13,
+          "insuficiente": 13,
+          "muy_amplio": 12,
+          "muy_insuficiente": 1
+        }
+      },
+      "motivo.conocimiento": {
+        "n": 60,
+        "op": {
+          "actividades": 5,
+          "conocido": 2,
+          "proximidad": 22,
+          "recomendacion": 27,
+          "senalizacion": 2,
+          "turismo": 2
+        }
+      },
+      "motivo.valora": {
+        "n": 60,
+        "op": {
+          "ambiente": 5,
+          "cercania": 5,
+          "contacto_social": 1,
+          "entorno": 10,
+          "espacio_personal": 8,
+          "naturalidad": 2,
+          "paisaje": 4,
+          "tranquilidad": 24,
+          "valores": 1
+        }
+      },
+      "perfil.edad": {
+        "n": 60,
+        "op": {
+          "18_30": 11,
+          "31_45": 19,
+          "46_65": 19,
+          "mas_65": 11
+        }
+      },
+      "perfil.estudios": {
+        "n": 60,
+        "op": {
+          "primarios": 6,
+          "secundarios": 18,
+          "universitarios": 36
+        }
+      },
+      "perfil.lugar": {
+        "n": 53,
+        "op": {
+          "Alcaravaneras": 6,
+          "Arenales": 6,
+          "Ciudad Jardín": 5,
+          "Otro": 36
+        }
+      },
+      "perfil.procedencia": {
+        "n": 60,
+        "op": {
+          "mismo_municipio": 40,
+          "otra_isla": 4,
+          "otro_municipio": 8,
+          "turismo_internacional": 5,
+          "turismo_nacional": 3
+        }
+      },
+      "perfil.sexo": {
+        "n": 60,
+        "op": {
+          "hombre": 35,
+          "mujer": 25
+        }
+      },
+      "saturacion": {
+        "n": 60,
+        "op": {
+          "adecuado": 14,
+          "alto": 17,
+          "bajo": 12,
+          "muy_alto": 6,
+          "muy_bajo": 11
+        }
+      },
+      "servicio.accesibilidad": {
+        "n": 60,
+        "op": {
+          "adecuado": 15,
+          "bueno": 14,
+          "mejorable": 20,
+          "muy_bueno": 2,
+          "muy_mejorable": 9
+        }
+      },
+      "servicio.iluminacion": {
+        "n": 60,
+        "op": {
+          "adecuado": 30,
+          "bueno": 3,
+          "mejorable": 20,
+          "muy_bueno": 5,
+          "muy_mejorable": 2
+        }
+      },
+      "servicio.limpieza": {
+        "n": 60,
+        "op": {
+          "adecuado": 18,
+          "bueno": 10,
+          "mejorable": 15,
+          "muy_bueno": 1,
+          "muy_mejorable": 16
+        }
+      },
+      "servicio.seguridad": {
+        "n": 60,
+        "op": {
+          "adecuado": 30,
+          "mejorable": 14,
+          "muy_bueno": 3,
+          "muy_mejorable": 13
+        }
+      },
+      "servicio.senalizacion": {
+        "n": 60,
+        "op": {
+          "adecuado": 12,
+          "bueno": 10,
+          "mejorable": 27,
+          "muy_mejorable": 11
+        }
+      },
+      "servicio.socorrismo": {
+        "n": 60,
+        "op": {
+          "adecuado": 14,
+          "bueno": 2,
+          "mejorable": 30,
+          "muy_bueno": 1,
+          "muy_mejorable": 13
+        }
+      },
+      "servicios.suficientes": {
+        "n": 60,
+        "op": {
+          "no": 47,
+          "si": 13
+        }
+      },
+      "situacion": {
+        "n": 60,
+        "op": {
+          "algo_mas": 4,
+          "algo_menos": 14,
+          "ideal": 40,
+          "mucho_menos": 2
+        }
+      },
+      "tolerancia.acoger": {
+        "n": 60,
+        "op": {
+          "algunas_mas": 21,
+          "en_su_limite": 12,
+          "muchas_mas": 18,
+          "saturada": 9
+        }
+      },
+      "tolerancia.dejaria": {
+        "n": 60,
+        "op": {
+          "depende": 8,
+          "no": 36,
+          "si": 16
+        }
+      },
+      "tolerancia.haria": {
+        "n": 60,
+        "op": {
+          "no_volver": 1,
+          "otra_zona": 8,
+          "otro_dia": 6,
+          "playa_cercana": 12,
+          "quedarse": 33
+        }
+      },
+      "uso.actividad": {
+        "n": 60,
+        "op": {
+          "bano": 6,
+          "bicicleta": 1,
+          "correr": 1,
+          "pasear": 15,
+          "reposo": 6,
+          "solarium": 31
+        }
+      },
+      "uso.compania": {
+        "n": 60,
+        "op": {
+          "cuatro_o_mas": 5,
+          "dos": 29,
+          "solo": 22,
+          "tres": 4
+        }
+      },
+      "uso.estancia": {
+        "n": 60,
+        "op": {
+          "1h_2h": 38,
+          "2h_4h": 8,
+          "mas_4h": 11,
+          "menos_1h": 3
+        }
+      },
+      "uso.frecuencia": {
+        "n": 60,
+        "op": {
+          "anual": 8,
+          "diaria": 12,
+          "mensual": 4,
+          "ocasional": 1,
+          "primera_vez": 6,
+          "semanal": 14,
+          "una_vez_al_ano": 3,
+          "varias_al_ano": 12
+        }
+      },
+      "uso.medio": {
+        "n": 60,
+        "op": {
+          "caminando": 39,
+          "coche": 16,
+          "transporte_publico": 5
+        }
+      }
+    },
+    "2026-07": {
+      "comodidad": {
+        "n": 62,
+        "op": {
+          "adecuado": 13,
+          "comodo": 25,
+          "incomodo": 5,
+          "muy_comodo": 19
+        }
+      },
+      "contexto.franja": {
+        "n": 62,
+        "op": {
+          "manana": 38,
+          "mediodia": 11,
+          "tarde": 13
+        }
+      },
+      "contexto.modo": {
+        "n": 62,
+        "op": {
+          "en_linea": 19,
+          "presencial": 43
+        }
+      },
+      "contexto.personas_contadas": {
+        "n": 43,
+        "op": {
+          "76": 1,
+          "86": 2,
+          "130": 1,
+          "145": 3,
+          "210": 15,
+          "247": 9,
+          "256": 7,
+          "315": 2,
+          "367": 3
+        }
+      },
+      "contexto.personas_estimadas": {
+        "n": 43,
+        "op": {
+          "10_20": 11,
+          "20_30": 13,
+          "30_40": 6,
+          "40_50": 1,
+          "50_60": 2,
+          "menos_10": 10
+        }
+      },
+      "contexto.tipo_dia": {
+        "n": 62,
+        "op": {
+          "pico": 14,
+          "valle": 48
+        }
+      },
+      "contexto.zona": {
+        "n": 62,
+        "op": {
+          "A": 11,
+          "B": 33,
+          "C": 13,
+          "D": 5
+        }
+      },
+      "espacio": {
+        "n": 62,
+        "op": {
+          "adecuado": 27,
+          "amplio": 12,
+          "insuficiente": 13,
+          "muy_amplio": 9,
+          "muy_insuficiente": 1
+        }
+      },
+      "motivo.conocimiento": {
+        "n": 62,
+        "op": {
+          "actividades": 7,
+          "conocido": 1,
+          "internet": 3,
+          "proximidad": 17,
+          "recomendacion": 30,
+          "senalizacion": 3,
+          "turismo": 1
+        }
+      },
+      "motivo.valora": {
+        "n": 62,
+        "op": {
+          "ambiente": 6,
+          "calidad": 1,
+          "cercania": 6,
+          "deporte": 2,
+          "entorno": 7,
+          "espacio_personal": 10,
+          "naturalidad": 1,
+          "paisaje": 2,
+          "tranquilidad": 22,
+          "valores": 5
+        }
+      },
+      "perfil.edad": {
+        "n": 62,
+        "op": {
+          "18_30": 10,
+          "31_45": 17,
+          "46_65": 24,
+          "mas_65": 11
+        }
+      },
+      "perfil.estudios": {
+        "n": 62,
+        "op": {
+          "primarios": 6,
+          "secundarios": 20,
+          "universitarios": 36
+        }
+      },
+      "perfil.lugar": {
+        "n": 57,
+        "op": {
+          "Alcaravaneras": 5,
+          "Arenales": 7,
+          "Guanarteme": 6,
+          "Otro": 39
+        }
+      },
+      "perfil.procedencia": {
+        "n": 62,
+        "op": {
+          "mismo_municipio": 39,
+          "otra_isla": 3,
+          "otro_municipio": 14,
+          "turismo_internacional": 4,
+          "turismo_nacional": 2
+        }
+      },
+      "perfil.sexo": {
+        "n": 62,
+        "op": {
+          "hombre": 31,
+          "mujer": 31
+        }
+      },
+      "saturacion": {
+        "n": 62,
+        "op": {
+          "adecuado": 16,
+          "alto": 13,
+          "bajo": 20,
+          "muy_alto": 3,
+          "muy_bajo": 10
+        }
+      },
+      "servicio.accesibilidad": {
+        "n": 62,
+        "op": {
+          "adecuado": 17,
+          "bueno": 17,
+          "mejorable": 21,
+          "muy_bueno": 4,
+          "muy_mejorable": 3
+        }
+      },
+      "servicio.iluminacion": {
+        "n": 62,
+        "op": {
+          "adecuado": 21,
+          "bueno": 4,
+          "mejorable": 27,
+          "muy_bueno": 3,
+          "muy_mejorable": 7
+        }
+      },
+      "servicio.limpieza": {
+        "n": 62,
+        "op": {
+          "adecuado": 14,
+          "bueno": 21,
+          "mejorable": 18,
+          "muy_mejorable": 9
+        }
+      },
+      "servicio.seguridad": {
+        "n": 62,
+        "op": {
+          "adecuado": 29,
+          "bueno": 2,
+          "mejorable": 19,
+          "muy_bueno": 1,
+          "muy_mejorable": 11
+        }
+      },
+      "servicio.senalizacion": {
+        "n": 62,
+        "op": {
+          "adecuado": 17,
+          "bueno": 14,
+          "mejorable": 24,
+          "muy_mejorable": 7
+        }
+      },
+      "servicio.socorrismo": {
+        "n": 62,
+        "op": {
+          "adecuado": 19,
+          "bueno": 7,
+          "mejorable": 17,
+          "muy_bueno": 2,
+          "muy_mejorable": 17
+        }
+      },
+      "servicios.suficientes": {
+        "n": 62,
+        "op": {
+          "no": 48,
+          "si": 14
+        }
+      },
+      "situacion": {
+        "n": 62,
+        "op": {
+          "algo_mas": 11,
+          "algo_menos": 11,
+          "ideal": 37,
+          "mucho_mas": 2,
+          "mucho_menos": 1
+        }
+      },
+      "tolerancia.acoger": {
+        "n": 62,
+        "op": {
+          "algunas_mas": 22,
+          "en_su_limite": 18,
+          "muchas_mas": 19,
+          "saturada": 3
+        }
+      },
+      "tolerancia.dejaria": {
+        "n": 62,
+        "op": {
+          "depende": 10,
+          "no": 33,
+          "si": 19
+        }
+      },
+      "tolerancia.haria": {
+        "n": 62,
+        "op": {
+          "no_volver": 2,
+          "otra_zona": 10,
+          "otro_dia": 6,
+          "playa_cercana": 9,
+          "quedarse": 35
+        }
+      },
+      "uso.actividad": {
+        "n": 62,
+        "op": {
+          "bano": 7,
+          "correr": 3,
+          "pasear": 13,
+          "reposo": 15,
+          "solarium": 24
+        }
+      },
+      "uso.compania": {
+        "n": 62,
+        "op": {
+          "cuatro_o_mas": 6,
+          "dos": 37,
+          "solo": 15,
+          "tres": 4
+        }
+      },
+      "uso.estancia": {
+        "n": 62,
+        "op": {
+          "1h_2h": 40,
+          "2h_4h": 12,
+          "mas_4h": 3,
+          "menos_1h": 7
+        }
+      },
+      "uso.frecuencia": {
+        "n": 62,
+        "op": {
+          "anual": 8,
+          "diaria": 13,
+          "mensual": 4,
+          "ocasional": 7,
+          "primera_vez": 6,
+          "semanal": 16,
+          "una_vez_al_ano": 5,
+          "varias_al_ano": 3
+        }
+      },
+      "uso.medio": {
+        "n": 62,
+        "op": {
+          "caminando": 35,
+          "coche": 18,
+          "transporte_publico": 9
+        }
+      }
+    },
+    "2026-08": {
+      "comodidad": {
+        "n": 61,
+        "op": {
+          "adecuado": 11,
+          "comodo": 25,
+          "incomodo": 5,
+          "muy_comodo": 19,
+          "muy_incomodo": 1
+        }
+      },
+      "contexto.franja": {
+        "n": 61,
+        "op": {
+          "manana": 40,
+          "mediodia": 11,
+          "tarde": 10
+        }
+      },
+      "contexto.modo": {
+        "n": 61,
+        "op": {
+          "en_linea": 16,
+          "presencial": 45
+        }
+      },
+      "contexto.personas_contadas": {
+        "n": 45,
+        "op": {
+          "58": 2,
+          "76": 2,
+          "86": 3,
+          "130": 1,
+          "145": 3,
+          "210": 8,
+          "247": 8,
+          "256": 6,
+          "315": 6,
+          "367": 6
+        }
+      },
+      "contexto.personas_estimadas": {
+        "n": 45,
+        "op": {
+          "10_20": 11,
+          "20_30": 19,
+          "30_40": 7,
+          "menos_10": 8
+        }
+      },
+      "contexto.tipo_dia": {
+        "n": 61,
+        "op": {
+          "pico": 21,
+          "valle": 40
+        }
+      },
+      "contexto.zona": {
+        "n": 61,
+        "op": {
+          "A": 14,
+          "B": 33,
+          "C": 7,
+          "D": 7
+        }
+      },
+      "espacio": {
+        "n": 61,
+        "op": {
+          "adecuado": 26,
+          "amplio": 14,
+          "insuficiente": 5,
+          "muy_amplio": 16
+        }
+      },
+      "motivo.conocimiento": {
+        "n": 61,
+        "op": {
+          "actividades": 2,
+          "conocido": 1,
+          "internet": 4,
+          "proximidad": 20,
+          "recomendacion": 32,
+          "senalizacion": 1,
+          "turismo": 1
+        }
+      },
+      "motivo.valora": {
+        "n": 61,
+        "op": {
+          "ambiente": 5,
+          "cercania": 3,
+          "entorno": 13,
+          "espacio_personal": 8,
+          "naturalidad": 2,
+          "paisaje": 3,
+          "recuerdos": 1,
+          "tranquilidad": 21,
+          "valores": 5
+        }
+      },
+      "perfil.edad": {
+        "n": 61,
+        "op": {
+          "18_30": 15,
+          "31_45": 20,
+          "46_65": 23,
+          "mas_65": 3
+        }
+      },
+      "perfil.estudios": {
+        "n": 61,
+        "op": {
+          "primarios": 3,
+          "secundarios": 27,
+          "universitarios": 31
+        }
+      },
+      "perfil.lugar": {
+        "n": 52,
+        "op": {
+          "Alcaravaneras": 10,
+          "Alemania": 6,
+          "Arenales": 7,
+          "Otro": 29
+        }
+      },
+      "perfil.procedencia": {
+        "n": 61,
+        "op": {
+          "mismo_municipio": 38,
+          "otra_isla": 5,
+          "otro_municipio": 6,
+          "turismo_internacional": 8,
+          "turismo_nacional": 4
+        }
+      },
+      "perfil.sexo": {
+        "n": 61,
+        "op": {
+          "hombre": 40,
+          "mujer": 21
+        }
+      },
+      "saturacion": {
+        "n": 61,
+        "op": {
+          "adecuado": 26,
+          "alto": 15,
+          "bajo": 15,
+          "muy_alto": 2,
+          "muy_bajo": 3
+        }
+      },
+      "servicio.accesibilidad": {
+        "n": 61,
+        "op": {
+          "adecuado": 12,
+          "bueno": 11,
+          "mejorable": 21,
+          "muy_bueno": 2,
+          "muy_mejorable": 15
+        }
+      },
+      "servicio.iluminacion": {
+        "n": 61,
+        "op": {
+          "adecuado": 31,
+          "bueno": 3,
+          "mejorable": 20,
+          "muy_bueno": 5,
+          "muy_mejorable": 2
+        }
+      },
+      "servicio.limpieza": {
+        "n": 61,
+        "op": {
+          "adecuado": 15,
+          "bueno": 7,
+          "mejorable": 34,
+          "muy_mejorable": 5
+        }
+      },
+      "servicio.seguridad": {
+        "n": 61,
+        "op": {
+          "adecuado": 21,
+          "mejorable": 20,
+          "muy_bueno": 1,
+          "muy_mejorable": 19
+        }
+      },
+      "servicio.senalizacion": {
+        "n": 61,
+        "op": {
+          "adecuado": 16,
+          "bueno": 8,
+          "mejorable": 24,
+          "muy_mejorable": 13
+        }
+      },
+      "servicio.socorrismo": {
+        "n": 61,
+        "op": {
+          "adecuado": 20,
+          "bueno": 5,
+          "mejorable": 25,
+          "muy_bueno": 1,
+          "muy_mejorable": 10
+        }
+      },
+      "servicios.suficientes": {
+        "n": 61,
+        "op": {
+          "no": 44,
+          "si": 17
+        }
+      },
+      "situacion": {
+        "n": 61,
+        "op": {
+          "algo_mas": 4,
+          "algo_menos": 15,
+          "ideal": 37,
+          "mucho_menos": 5
+        }
+      },
+      "tolerancia.acoger": {
+        "n": 61,
+        "op": {
+          "algunas_mas": 24,
+          "en_su_limite": 10,
+          "muchas_mas": 19,
+          "saturada": 8
+        }
+      },
+      "tolerancia.dejaria": {
+        "n": 61,
+        "op": {
+          "depende": 1,
+          "no": 30,
+          "si": 30
+        }
+      },
+      "tolerancia.haria": {
+        "n": 61,
+        "op": {
+          "otra_zona": 12,
+          "otro_dia": 9,
+          "playa_cercana": 9,
+          "quedarse": 31
+        }
+      },
+      "uso.actividad": {
+        "n": 61,
+        "op": {
+          "bano": 7,
+          "correr": 1,
+          "pasear": 15,
+          "reposo": 10,
+          "solarium": 28
+        }
+      },
+      "uso.compania": {
+        "n": 61,
+        "op": {
+          "cuatro_o_mas": 3,
+          "dos": 25,
+          "solo": 25,
+          "tres": 8
+        }
+      },
+      "uso.estancia": {
+        "n": 61,
+        "op": {
+          "1h_2h": 37,
+          "2h_4h": 13,
+          "mas_4h": 3,
+          "menos_1h": 8
+        }
+      },
+      "uso.frecuencia": {
+        "n": 61,
+        "op": {
+          "anual": 8,
+          "diaria": 9,
+          "mensual": 9,
+          "primera_vez": 10,
+          "semanal": 7,
+          "una_vez_al_ano": 8,
+          "varias_al_ano": 10
+        }
+      },
+      "uso.medio": {
+        "n": 61,
+        "op": {
+          "caminando": 41,
+          "coche": 14,
+          "motocicleta": 2,
+          "transporte_publico": 4
+        }
+      }
+    },
+    "2026-09": {
+      "comodidad": {
+        "n": 53,
+        "op": {
+          "adecuado": 14,
+          "comodo": 22,
+          "incomodo": 5,
+          "muy_comodo": 12
+        }
+      },
+      "contexto.franja": {
+        "n": 53,
+        "op": {
+          "manana": 33,
+          "mediodia": 10,
+          "tarde": 10
+        }
+      },
+      "contexto.modo": {
+        "n": 53,
+        "op": {
+          "en_linea": 17,
+          "presencial": 36
+        }
+      },
+      "contexto.personas_contadas": {
+        "n": 36,
+        "op": {
+          "58": 2,
+          "81": 1,
+          "130": 1,
+          "145": 2,
+          "210": 9,
+          "247": 12,
+          "256": 5,
+          "315": 1,
+          "367": 3
+        }
+      },
+      "contexto.personas_estimadas": {
+        "n": 36,
+        "op": {
+          "10_20": 6,
+          "20_30": 15,
+          "30_40": 5,
+          "40_50": 2,
+          "menos_10": 8
+        }
+      },
+      "contexto.tipo_dia": {
+        "n": 53,
+        "op": {
+          "pico": 10,
+          "valle": 43
+        }
+      },
+      "contexto.zona": {
+        "n": 53,
+        "op": {
+          "A": 8,
+          "B": 27,
+          "C": 11,
+          "D": 7
+        }
+      },
+      "espacio": {
+        "n": 53,
+        "op": {
+          "adecuado": 20,
+          "amplio": 11,
+          "insuficiente": 8,
+          "muy_amplio": 14
+        }
+      },
+      "motivo.conocimiento": {
+        "n": 53,
+        "op": {
+          "actividades": 2,
+          "internet": 2,
+          "proximidad": 23,
+          "recomendacion": 18,
+          "senalizacion": 2,
+          "socializacion": 1,
+          "turismo": 5
+        }
+      },
+      "motivo.valora": {
+        "n": 53,
+        "op": {
+          "aire_limpio": 1,
+          "ambiente": 5,
+          "cercania": 7,
+          "entorno": 9,
+          "espacio_personal": 11,
+          "naturalidad": 1,
+          "paisaje": 3,
+          "tranquilidad": 14,
+          "valores": 2
+        }
+      },
+      "perfil.edad": {
+        "n": 53,
+        "op": {
+          "18_30": 10,
+          "31_45": 10,
+          "46_65": 26,
+          "mas_65": 7
+        }
+      },
+      "perfil.estudios": {
+        "n": 53,
+        "op": {
+          "primarios": 4,
+          "secundarios": 21,
+          "universitarios": 28
+        }
+      },
+      "perfil.lugar": {
+        "n": 48,
+        "op": {
+          "Alcaravaneras": 7,
+          "Guanarteme": 6,
+          "Otro": 30,
+          "Santa Catalina - Las Canteras": 5
+        }
+      },
+      "perfil.procedencia": {
+        "n": 53,
+        "op": {
+          "mismo_municipio": 38,
+          "otra_isla": 2,
+          "otro_municipio": 6,
+          "turismo_internacional": 4,
+          "turismo_nacional": 3
+        }
+      },
+      "perfil.sexo": {
+        "n": 53,
+        "op": {
+          "hombre": 27,
+          "mujer": 26
+        }
+      },
+      "saturacion": {
+        "n": 53,
+        "op": {
+          "adecuado": 17,
+          "alto": 13,
+          "bajo": 12,
+          "muy_alto": 3,
+          "muy_bajo": 8
+        }
+      },
+      "servicio.accesibilidad": {
+        "n": 53,
+        "op": {
+          "adecuado": 18,
+          "bueno": 13,
+          "mejorable": 10,
+          "muy_bueno": 5,
+          "muy_mejorable": 7
+        }
+      },
+      "servicio.iluminacion": {
+        "n": 53,
+        "op": {
+          "adecuado": 24,
+          "bueno": 4,
+          "mejorable": 13,
+          "muy_bueno": 5,
+          "muy_mejorable": 7
+        }
+      },
+      "servicio.limpieza": {
+        "n": 53,
+        "op": {
+          "adecuado": 14,
+          "bueno": 11,
+          "mejorable": 18,
+          "muy_bueno": 2,
+          "muy_mejorable": 8
+        }
+      },
+      "servicio.seguridad": {
+        "n": 53,
+        "op": {
+          "adecuado": 21,
+          "bueno": 1,
+          "mejorable": 10,
+          "muy_mejorable": 21
+        }
+      },
+      "servicio.senalizacion": {
+        "n": 53,
+        "op": {
+          "adecuado": 14,
+          "bueno": 12,
+          "mejorable": 21,
+          "muy_mejorable": 6
+        }
+      },
+      "servicio.socorrismo": {
+        "n": 53,
+        "op": {
+          "adecuado": 11,
+          "bueno": 6,
+          "mejorable": 26,
+          "muy_bueno": 1,
+          "muy_mejorable": 9
+        }
+      },
+      "servicios.suficientes": {
+        "n": 53,
+        "op": {
+          "no": 43,
+          "si": 10
+        }
+      },
+      "situacion": {
+        "n": 53,
+        "op": {
+          "algo_mas": 2,
+          "algo_menos": 13,
+          "ideal": 35,
+          "mucho_menos": 3
+        }
+      },
+      "tolerancia.acoger": {
+        "n": 53,
+        "op": {
+          "algunas_mas": 22,
+          "en_su_limite": 12,
+          "muchas_mas": 14,
+          "saturada": 5
+        }
+      },
+      "tolerancia.dejaria": {
+        "n": 53,
+        "op": {
+          "depende": 6,
+          "no": 25,
+          "si": 22
+        }
+      },
+      "tolerancia.haria": {
+        "n": 53,
+        "op": {
+          "no_volver": 1,
+          "otra_zona": 8,
+          "otro_dia": 5,
+          "playa_cercana": 9,
+          "quedarse": 30
+        }
+      },
+      "uso.actividad": {
+        "n": 53,
+        "op": {
+          "bano": 2,
+          "correr": 1,
+          "pasear": 15,
+          "reposo": 14,
+          "solarium": 21
+        }
+      },
+      "uso.compania": {
+        "n": 53,
+        "op": {
+          "cuatro_o_mas": 3,
+          "dos": 26,
+          "solo": 19,
+          "tres": 5
+        }
+      },
+      "uso.estancia": {
+        "n": 53,
+        "op": {
+          "1h_2h": 32,
+          "2h_4h": 9,
+          "mas_4h": 3,
+          "menos_1h": 9
+        }
+      },
+      "uso.frecuencia": {
+        "n": 53,
+        "op": {
+          "anual": 3,
+          "diaria": 10,
+          "mensual": 9,
+          "primera_vez": 2,
+          "semanal": 11,
+          "una_vez_al_ano": 3,
+          "varias_al_ano": 15
+        }
+      },
+      "uso.medio": {
+        "n": 53,
+        "op": {
+          "caminando": 32,
+          "coche": 18,
+          "transporte_publico": 3
+        }
+      }
+    }
+  },
+  "zonas": {
+    "A": {
+      "comodidad": {
+        "n": 48,
+        "op": {
+          "adecuado": 8,
+          "comodo": 29,
+          "incomodo": 1,
+          "muy_comodo": 10
+        }
+      },
+      "contexto.franja": {
+        "n": 48,
+        "op": {
+          "manana": 25,
+          "mediodia": 12,
+          "tarde": 11
+        }
+      },
+      "contexto.modo": {
+        "n": 48,
+        "op": {
+          "en_linea": 7,
+          "presencial": 41
+        }
+      },
+      "contexto.personas_contadas": {
+        "n": 41,
+        "op": {
+          "58": 3,
+          "76": 1,
+          "81": 1,
+          "86": 3,
+          "130": 1,
+          "145": 1,
+          "210": 4,
+          "247": 11,
+          "256": 7,
+          "315": 4,
+          "367": 5
+        }
+      },
+      "contexto.personas_estimadas": {
+        "n": 41,
+        "op": {
+          "10_20": 11,
+          "20_30": 12,
+          "30_40": 9,
+          "40_50": 2,
+          "50_60": 1,
+          "menos_10": 6
+        }
+      },
+      "contexto.tipo_dia": {
+        "n": 48,
+        "op": {
+          "pico": 11,
+          "valle": 37
+        }
+      },
+      "contexto.zona": {
+        "n": 48,
+        "op": {
+          "A": 48
+        }
+      },
+      "espacio": {
+        "n": 48,
+        "op": {
+          "adecuado": 14,
+          "amplio": 12,
+          "insuficiente": 8,
+          "muy_amplio": 13,
+          "muy_insuficiente": 1
+        }
+      },
+      "motivo.conocimiento": {
+        "n": 48,
+        "op": {
+          "conocido": 3,
+          "internet": 2,
+          "proximidad": 17,
+          "recomendacion": 24,
+          "senalizacion": 1,
+          "socializacion": 1
+        }
+      },
+      "motivo.valora": {
+        "n": 48,
+        "op": {
+          "ambiente": 3,
+          "cercania": 6,
+          "contacto_social": 1,
+          "entorno": 5,
+          "espacio_personal": 8,
+          "paisaje": 2,
+          "tranquilidad": 22,
+          "valores": 1
+        }
+      },
+      "perfil.edad": {
+        "n": 48,
+        "op": {
+          "18_30": 10,
+          "31_45": 14,
+          "46_65": 21,
+          "mas_65": 3
+        }
+      },
+      "perfil.estudios": {
+        "n": 48,
+        "op": {
+          "primarios": 3,
+          "secundarios": 21,
+          "universitarios": 24
+        }
+      },
+      "perfil.lugar": {
+        "n": 45,
+        "op": {
+          "Alcaravaneras": 5,
+          "Alemania": 5,
+          "Arenales": 6,
+          "Otro": 29
+        }
+      },
+      "perfil.procedencia": {
+        "n": 48,
+        "op": {
+          "mismo_municipio": 34,
+          "otra_isla": 1,
+          "otro_municipio": 5,
+          "turismo_internacional": 6,
+          "turismo_nacional": 2
+        }
+      },
+      "perfil.sexo": {
+        "n": 48,
+        "op": {
+          "hombre": 23,
+          "mujer": 25
+        }
+      },
+      "saturacion": {
+        "n": 48,
+        "op": {
+          "adecuado": 10,
+          "alto": 18,
+          "bajo": 14,
+          "muy_alto": 1,
+          "muy_bajo": 5
+        }
+      },
+      "servicio.accesibilidad": {
+        "n": 48,
+        "op": {
+          "adecuado": 17,
+          "bueno": 8,
+          "mejorable": 15,
+          "muy_bueno": 2,
+          "muy_mejorable": 6
+        }
+      },
+      "servicio.iluminacion": {
+        "n": 48,
+        "op": {
+          "adecuado": 23,
+          "bueno": 3,
+          "mejorable": 16,
+          "muy_bueno": 4,
+          "muy_mejorable": 2
+        }
+      },
+      "servicio.limpieza": {
+        "n": 48,
+        "op": {
+          "adecuado": 12,
+          "bueno": 8,
+          "mejorable": 20,
+          "muy_mejorable": 8
+        }
+      },
+      "servicio.seguridad": {
+        "n": 48,
+        "op": {
+          "adecuado": 21,
+          "bueno": 1,
+          "mejorable": 12,
+          "muy_bueno": 2,
+          "muy_mejorable": 12
+        }
+      },
+      "servicio.senalizacion": {
+        "n": 48,
+        "op": {
+          "adecuado": 10,
+          "bueno": 10,
+          "mejorable": 20,
+          "muy_mejorable": 8
+        }
+      },
+      "servicio.socorrismo": {
+        "n": 48,
+        "op": {
+          "adecuado": 17,
+          "bueno": 2,
+          "mejorable": 18,
+          "muy_mejorable": 11
+        }
+      },
+      "servicios.suficientes": {
+        "n": 48,
+        "op": {
+          "no": 35,
+          "si": 13
+        }
+      },
+      "situacion": {
+        "n": 48,
+        "op": {
+          "algo_mas": 4,
+          "algo_menos": 6,
+          "ideal": 35,
+          "mucho_menos": 3
+        }
+      },
+      "tolerancia.acoger": {
+        "n": 48,
+        "op": {
+          "algunas_mas": 25,
+          "en_su_limite": 4,
+          "muchas_mas": 16,
+          "saturada": 3
+        }
+      },
+      "tolerancia.dejaria": {
+        "n": 48,
+        "op": {
+          "depende": 3,
+          "no": 25,
+          "si": 20
+        }
+      },
+      "tolerancia.haria": {
+        "n": 48,
+        "op": {
+          "no_volver": 1,
+          "otra_zona": 5,
+          "otro_dia": 7,
+          "playa_cercana": 8,
+          "quedarse": 27
+        }
+      },
+      "uso.actividad": {
+        "n": 48,
+        "op": {
+          "bano": 5,
+          "correr": 2,
+          "pasear": 11,
+          "reposo": 10,
+          "solarium": 20
+        }
+      },
+      "uso.compania": {
+        "n": 48,
+        "op": {
+          "cuatro_o_mas": 2,
+          "dos": 25,
+          "solo": 16,
+          "tres": 5
+        }
+      },
+      "uso.estancia": {
+        "n": 48,
+        "op": {
+          "1h_2h": 29,
+          "2h_4h": 12,
+          "mas_4h": 4,
+          "menos_1h": 3
+        }
+      },
+      "uso.frecuencia": {
+        "n": 48,
+        "op": {
+          "anual": 8,
+          "diaria": 11,
+          "mensual": 6,
+          "ocasional": 1,
+          "primera_vez": 3,
+          "semanal": 7,
+          "una_vez_al_ano": 3,
+          "varias_al_ano": 9
+        }
+      },
+      "uso.medio": {
+        "n": 48,
+        "op": {
+          "caminando": 30,
+          "coche": 11,
+          "motocicleta": 1,
+          "transporte_publico": 6
+        }
+      }
+    },
+    "B": {
+      "comodidad": {
+        "n": 127,
+        "op": {
+          "adecuado": 36,
+          "comodo": 47,
+          "incomodo": 13,
+          "muy_comodo": 30,
+          "muy_incomodo": 1
+        }
+      },
+      "contexto.franja": {
+        "n": 127,
+        "op": {
+          "manana": 79,
+          "mediodia": 21,
+          "tarde": 27
+        }
+      },
+      "contexto.modo": {
+        "n": 127,
+        "op": {
+          "en_linea": 41,
+          "presencial": 86
+        }
+      },
+      "contexto.personas_contadas": {
+        "n": 86,
+        "op": {
+          "76": 5,
+          "81": 2,
+          "86": 2,
+          "130": 2,
+          "145": 5,
+          "210": 17,
+          "247": 21,
+          "256": 14,
+          "315": 8,
+          "367": 10
+        }
+      },
+      "contexto.personas_estimadas": {
+        "n": 86,
+        "op": {
+          "10_20": 25,
+          "20_30": 27,
+          "30_40": 12,
+          "50_60": 1,
+          "menos_10": 21
+        }
+      },
+      "contexto.tipo_dia": {
+        "n": 127,
+        "op": {
+          "pico": 31,
+          "valle": 96
+        }
+      },
+      "contexto.zona": {
+        "n": 127,
+        "op": {
+          "B": 127
+        }
+      },
+      "espacio": {
+        "n": 127,
+        "op": {
+          "adecuado": 53,
+          "amplio": 26,
+          "insuficiente": 24,
+          "muy_amplio": 24
+        }
+      },
+      "motivo.conocimiento": {
+        "n": 127,
+        "op": {
+          "actividades": 9,
+          "conocido": 1,
+          "internet": 5,
+          "proximidad": 43,
+          "recomendacion": 58,
+          "senalizacion": 5,
+          "turismo": 6
+        }
+      },
+      "motivo.valora": {
+        "n": 127,
+        "op": {
+          "ambiente": 10,
+          "calidad": 1,
+          "cercania": 10,
+          "entorno": 22,
+          "espacio_personal": 25,
+          "naturalidad": 4,
+          "paisaje": 4,
+          "recuerdos": 1,
+          "tranquilidad": 41,
+          "valores": 9
+        }
+      },
+      "perfil.edad": {
+        "n": 127,
+        "op": {
+          "18_30": 23,
+          "31_45": 40,
+          "46_65": 45,
+          "mas_65": 19
+        }
+      },
+      "perfil.estudios": {
+        "n": 127,
+        "op": {
+          "primarios": 9,
+          "secundarios": 44,
+          "universitarios": 74
+        }
+      },
+      "perfil.lugar": {
+        "n": 114,
+        "op": {
+          "Alcaravaneras": 16,
+          "Alemania": 9,
+          "Arenales": 11,
+          "Ciudad Jardín": 9,
+          "Guanarteme": 7,
+          "Otro": 48,
+          "Santa Catalina - Las Canteras": 6,
+          "Telde": 8
+        }
+      },
+      "perfil.procedencia": {
+        "n": 127,
+        "op": {
+          "mismo_municipio": 82,
+          "otra_isla": 7,
+          "otro_municipio": 21,
+          "turismo_internacional": 11,
+          "turismo_nacional": 6
+        }
+      },
+      "perfil.sexo": {
+        "n": 127,
+        "op": {
+          "hombre": 74,
+          "mujer": 53
+        }
+      },
+      "saturacion": {
+        "n": 127,
+        "op": {
+          "adecuado": 46,
+          "alto": 27,
+          "bajo": 31,
+          "muy_alto": 7,
+          "muy_bajo": 16
+        }
+      },
+      "servicio.accesibilidad": {
+        "n": 127,
+        "op": {
+          "adecuado": 32,
+          "bueno": 27,
+          "mejorable": 41,
+          "muy_bueno": 7,
+          "muy_mejorable": 20
+        }
+      },
+      "servicio.iluminacion": {
+        "n": 127,
+        "op": {
+          "adecuado": 58,
+          "bueno": 10,
+          "mejorable": 37,
+          "muy_bueno": 9,
+          "muy_mejorable": 13
+        }
+      },
+      "servicio.limpieza": {
+        "n": 127,
+        "op": {
+          "adecuado": 30,
+          "bueno": 27,
+          "mejorable": 46,
+          "muy_bueno": 2,
+          "muy_mejorable": 22
+        }
+      },
+      "servicio.seguridad": {
+        "n": 127,
+        "op": {
+          "adecuado": 49,
+          "bueno": 2,
+          "mejorable": 37,
+          "muy_bueno": 2,
+          "muy_mejorable": 37
+        }
+      },
+      "servicio.senalizacion": {
+        "n": 127,
+        "op": {
+          "adecuado": 35,
+          "bueno": 19,
+          "mejorable": 52,
+          "muy_mejorable": 21
+        }
+      },
+      "servicio.socorrismo": {
+        "n": 127,
+        "op": {
+          "adecuado": 33,
+          "bueno": 10,
+          "mejorable": 50,
+          "muy_bueno": 4,
+          "muy_mejorable": 30
+        }
+      },
+      "servicios.suficientes": {
+        "n": 127,
+        "op": {
+          "no": 100,
+          "si": 27
+        }
+      },
+      "situacion": {
+        "n": 127,
+        "op": {
+          "algo_mas": 12,
+          "algo_menos": 28,
+          "ideal": 80,
+          "mucho_mas": 1,
+          "mucho_menos": 6
+        }
+      },
+      "tolerancia.acoger": {
+        "n": 127,
+        "op": {
+          "algunas_mas": 35,
+          "en_su_limite": 35,
+          "muchas_mas": 40,
+          "saturada": 17
+        }
+      },
+      "tolerancia.dejaria": {
+        "n": 127,
+        "op": {
+          "depende": 12,
+          "no": 70,
+          "si": 45
+        }
+      },
+      "tolerancia.haria": {
+        "n": 127,
+        "op": {
+          "no_volver": 3,
+          "otra_zona": 23,
+          "otro_dia": 16,
+          "playa_cercana": 22,
+          "quedarse": 63
+        }
+      },
+      "uso.actividad": {
+        "n": 127,
+        "op": {
+          "bano": 14,
+          "bicicleta": 1,
+          "correr": 3,
+          "pasear": 27,
+          "reposo": 23,
+          "solarium": 59
+        }
+      },
+      "uso.compania": {
+        "n": 127,
+        "op": {
+          "cuatro_o_mas": 11,
+          "dos": 63,
+          "solo": 41,
+          "tres": 12
+        }
+      },
+      "uso.estancia": {
+        "n": 127,
+        "op": {
+          "1h_2h": 79,
+          "2h_4h": 21,
+          "mas_4h": 13,
+          "menos_1h": 14
+        }
+      },
+      "uso.frecuencia": {
+        "n": 127,
+        "op": {
+          "anual": 15,
+          "diaria": 21,
+          "mensual": 14,
+          "ocasional": 4,
+          "primera_vez": 13,
+          "semanal": 27,
+          "una_vez_al_ano": 9,
+          "varias_al_ano": 24
+        }
+      },
+      "uso.medio": {
+        "n": 127,
+        "op": {
+          "caminando": 79,
+          "coche": 36,
+          "motocicleta": 1,
+          "transporte_publico": 11
+        }
+      }
+    },
+    "C": {
+      "comodidad": {
+        "n": 40,
+        "op": {
+          "adecuado": 5,
+          "comodo": 16,
+          "incomodo": 5,
+          "muy_comodo": 14
+        }
+      },
+      "contexto.franja": {
+        "n": 40,
+        "op": {
+          "manana": 22,
+          "mediodia": 9,
+          "tarde": 9
+        }
+      },
+      "contexto.modo": {
+        "n": 40,
+        "op": {
+          "en_linea": 9,
+          "presencial": 31
+        }
+      },
+      "contexto.personas_contadas": {
+        "n": 31,
+        "op": {
+          "58": 1,
+          "76": 2,
+          "81": 1,
+          "130": 1,
+          "145": 2,
+          "210": 11,
+          "247": 6,
+          "256": 3,
+          "315": 2,
+          "367": 2
+        }
+      },
+      "contexto.personas_estimadas": {
+        "n": 31,
+        "op": {
+          "10_20": 6,
+          "20_30": 11,
+          "30_40": 5,
+          "40_50": 1,
+          "menos_10": 8
+        }
+      },
+      "contexto.tipo_dia": {
+        "n": 40,
+        "op": {
+          "pico": 11,
+          "valle": 29
+        }
+      },
+      "contexto.zona": {
+        "n": 40,
+        "op": {
+          "C": 40
+        }
+      },
+      "espacio": {
+        "n": 40,
+        "op": {
+          "adecuado": 19,
+          "amplio": 7,
+          "insuficiente": 7,
+          "muy_amplio": 6,
+          "muy_insuficiente": 1
+        }
+      },
+      "motivo.conocimiento": {
+        "n": 40,
+        "op": {
+          "actividades": 7,
+          "proximidad": 13,
+          "recomendacion": 18,
+          "turismo": 2
+        }
+      },
+      "motivo.valora": {
+        "n": 40,
+        "op": {
+          "ambiente": 5,
+          "cercania": 4,
+          "deporte": 2,
+          "entorno": 8,
+          "espacio_personal": 3,
+          "naturalidad": 1,
+          "paisaje": 4,
+          "tranquilidad": 10,
+          "valores": 3
+        }
+      },
+      "perfil.edad": {
+        "n": 40,
+        "op": {
+          "18_30": 9,
+          "31_45": 7,
+          "46_65": 17,
+          "mas_65": 7
+        }
+      },
+      "perfil.estudios": {
+        "n": 40,
+        "op": {
+          "primarios": 6,
+          "secundarios": 13,
+          "universitarios": 21
+        }
+      },
+      "perfil.lugar": {
+        "n": 35,
+        "op": {
+          "Arenales": 5,
+          "Otro": 30
+        }
+      },
+      "perfil.procedencia": {
+        "n": 40,
+        "op": {
+          "mismo_municipio": 25,
+          "otra_isla": 3,
+          "otro_municipio": 6,
+          "turismo_internacional": 4,
+          "turismo_nacional": 2
+        }
+      },
+      "perfil.sexo": {
+        "n": 40,
+        "op": {
+          "hombre": 20,
+          "mujer": 20
+        }
+      },
+      "saturacion": {
+        "n": 40,
+        "op": {
+          "adecuado": 8,
+          "alto": 10,
+          "bajo": 12,
+          "muy_alto": 1,
+          "muy_bajo": 9
+        }
+      },
+      "servicio.accesibilidad": {
+        "n": 40,
+        "op": {
+          "adecuado": 7,
+          "bueno": 12,
+          "mejorable": 12,
+          "muy_bueno": 3,
+          "muy_mejorable": 6
+        }
+      },
+      "servicio.iluminacion": {
+        "n": 40,
+        "op": {
+          "adecuado": 12,
+          "bueno": 1,
+          "mejorable": 22,
+          "muy_bueno": 3,
+          "muy_mejorable": 2
+        }
+      },
+      "servicio.limpieza": {
+        "n": 40,
+        "op": {
+          "adecuado": 14,
+          "bueno": 8,
+          "mejorable": 11,
+          "muy_bueno": 1,
+          "muy_mejorable": 6
+        }
+      },
+      "servicio.seguridad": {
+        "n": 40,
+        "op": {
+          "adecuado": 22,
+          "mejorable": 6,
+          "muy_bueno": 1,
+          "muy_mejorable": 11
+        }
+      },
+      "servicio.senalizacion": {
+        "n": 40,
+        "op": {
+          "adecuado": 10,
+          "bueno": 10,
+          "mejorable": 15,
+          "muy_mejorable": 5
+        }
+      },
+      "servicio.socorrismo": {
+        "n": 40,
+        "op": {
+          "adecuado": 7,
+          "bueno": 5,
+          "mejorable": 20,
+          "muy_bueno": 1,
+          "muy_mejorable": 7
+        }
+      },
+      "servicios.suficientes": {
+        "n": 40,
+        "op": {
+          "no": 31,
+          "si": 9
+        }
+      },
+      "situacion": {
+        "n": 40,
+        "op": {
+          "algo_mas": 4,
+          "algo_menos": 11,
+          "ideal": 22,
+          "mucho_mas": 1,
+          "mucho_menos": 2
+        }
+      },
+      "tolerancia.acoger": {
+        "n": 40,
+        "op": {
+          "algunas_mas": 20,
+          "en_su_limite": 9,
+          "muchas_mas": 8,
+          "saturada": 3
+        }
+      },
+      "tolerancia.dejaria": {
+        "n": 40,
+        "op": {
+          "depende": 6,
+          "no": 21,
+          "si": 13
+        }
+      },
+      "tolerancia.haria": {
+        "n": 40,
+        "op": {
+          "otra_zona": 8,
+          "otro_dia": 2,
+          "playa_cercana": 5,
+          "quedarse": 25
+        }
+      },
+      "uso.actividad": {
+        "n": 40,
+        "op": {
+          "bano": 2,
+          "correr": 1,
+          "pasear": 15,
+          "reposo": 9,
+          "solarium": 13
+        }
+      },
+      "uso.compania": {
+        "n": 40,
+        "op": {
+          "cuatro_o_mas": 2,
+          "dos": 20,
+          "solo": 15,
+          "tres": 3
+        }
+      },
+      "uso.estancia": {
+        "n": 40,
+        "op": {
+          "1h_2h": 25,
+          "2h_4h": 6,
+          "mas_4h": 2,
+          "menos_1h": 7
+        }
+      },
+      "uso.frecuencia": {
+        "n": 40,
+        "op": {
+          "anual": 4,
+          "diaria": 9,
+          "mensual": 5,
+          "ocasional": 2,
+          "primera_vez": 6,
+          "semanal": 7,
+          "una_vez_al_ano": 4,
+          "varias_al_ano": 3
+        }
+      },
+      "uso.medio": {
+        "n": 40,
+        "op": {
+          "caminando": 24,
+          "coche": 13,
+          "transporte_publico": 3
+        }
+      }
+    },
+    "D": {
+      "comodidad": {
+        "n": 21,
+        "op": {
+          "adecuado": 9,
+          "comodo": 9,
+          "muy_comodo": 3
+        }
+      },
+      "contexto.franja": {
+        "n": 21,
+        "op": {
+          "manana": 15,
+          "mediodia": 3,
+          "tarde": 3
+        }
+      },
+      "contexto.modo": {
+        "n": 21,
+        "op": {
+          "en_linea": 8,
+          "presencial": 13
+        }
+      },
+      "contexto.personas_contadas": {
+        "n": 13,
+        "op": {
+          "81": 1,
+          "130": 1,
+          "145": 1,
+          "210": 4,
+          "247": 3,
+          "256": 2,
+          "367": 1
+        }
+      },
+      "contexto.personas_estimadas": {
+        "n": 13,
+        "op": {
+          "10_20": 3,
+          "20_30": 4,
+          "30_40": 3,
+          "50_60": 1,
+          "menos_10": 2
+        }
+      },
+      "contexto.tipo_dia": {
+        "n": 21,
+        "op": {
+          "pico": 7,
+          "valle": 14
+        }
+      },
+      "contexto.zona": {
+        "n": 21,
+        "op": {
+          "D": 21
+        }
+      },
+      "espacio": {
+        "n": 21,
+        "op": {
+          "adecuado": 8,
+          "amplio": 5,
+          "muy_amplio": 8
+        }
+      },
+      "motivo.conocimiento": {
+        "n": 21,
+        "op": {
+          "internet": 2,
+          "proximidad": 9,
+          "recomendacion": 7,
+          "senalizacion": 2,
+          "turismo": 1
+        }
+      },
+      "motivo.valora": {
+        "n": 21,
+        "op": {
+          "aire_limpio": 1,
+          "ambiente": 3,
+          "cercania": 1,
+          "entorno": 4,
+          "espacio_personal": 1,
+          "naturalidad": 1,
+          "paisaje": 2,
+          "tranquilidad": 8
+        }
+      },
+      "perfil.edad": {
+        "n": 21,
+        "op": {
+          "18_30": 4,
+          "31_45": 5,
+          "46_65": 9,
+          "mas_65": 3
+        }
+      },
+      "perfil.estudios": {
+        "n": 21,
+        "op": {
+          "primarios": 1,
+          "secundarios": 8,
+          "universitarios": 12
+        }
+      },
+      "perfil.lugar": {
+        "n": 16,
+        "op": {
+          "Otro": 16
+        }
+      },
+      "perfil.procedencia": {
+        "n": 21,
+        "op": {
+          "mismo_municipio": 14,
+          "otra_isla": 3,
+          "otro_municipio": 2,
+          "turismo_nacional": 2
+        }
+      },
+      "perfil.sexo": {
+        "n": 21,
+        "op": {
+          "hombre": 16,
+          "mujer": 5
+        }
+      },
+      "saturacion": {
+        "n": 21,
+        "op": {
+          "adecuado": 9,
+          "alto": 3,
+          "bajo": 2,
+          "muy_alto": 5,
+          "muy_bajo": 2
+        }
+      },
+      "servicio.accesibilidad": {
+        "n": 21,
+        "op": {
+          "adecuado": 6,
+          "bueno": 8,
+          "mejorable": 4,
+          "muy_bueno": 1,
+          "muy_mejorable": 2
+        }
+      },
+      "servicio.iluminacion": {
+        "n": 21,
+        "op": {
+          "adecuado": 13,
+          "mejorable": 5,
+          "muy_bueno": 2,
+          "muy_mejorable": 1
+        }
+      },
+      "servicio.limpieza": {
+        "n": 21,
+        "op": {
+          "adecuado": 5,
+          "bueno": 6,
+          "mejorable": 8,
+          "muy_mejorable": 2
+        }
+      },
+      "servicio.seguridad": {
+        "n": 21,
+        "op": {
+          "adecuado": 9,
+          "mejorable": 8,
+          "muy_mejorable": 4
+        }
+      },
+      "servicio.senalizacion": {
+        "n": 21,
+        "op": {
+          "adecuado": 4,
+          "bueno": 5,
+          "mejorable": 9,
+          "muy_mejorable": 3
+        }
+      },
+      "servicio.socorrismo": {
+        "n": 21,
+        "op": {
+          "adecuado": 7,
+          "bueno": 3,
+          "mejorable": 10,
+          "muy_mejorable": 1
+        }
+      },
+      "servicios.suficientes": {
+        "n": 21,
+        "op": {
+          "no": 16,
+          "si": 5
+        }
+      },
+      "situacion": {
+        "n": 21,
+        "op": {
+          "algo_mas": 1,
+          "algo_menos": 8,
+          "ideal": 12
+        }
+      },
+      "tolerancia.acoger": {
+        "n": 21,
+        "op": {
+          "algunas_mas": 9,
+          "en_su_limite": 4,
+          "muchas_mas": 6,
+          "saturada": 2
+        }
+      },
+      "tolerancia.dejaria": {
+        "n": 21,
+        "op": {
+          "depende": 4,
+          "no": 8,
+          "si": 9
+        }
+      },
+      "tolerancia.haria": {
+        "n": 21,
+        "op": {
+          "otra_zona": 2,
+          "otro_dia": 1,
+          "playa_cercana": 4,
+          "quedarse": 14
+        }
+      },
+      "uso.actividad": {
+        "n": 21,
+        "op": {
+          "bano": 1,
+          "pasear": 5,
+          "reposo": 3,
+          "solarium": 12
+        }
+      },
+      "uso.compania": {
+        "n": 21,
+        "op": {
+          "cuatro_o_mas": 2,
+          "dos": 9,
+          "solo": 9,
+          "tres": 1
+        }
+      },
+      "uso.estancia": {
+        "n": 21,
+        "op": {
+          "1h_2h": 14,
+          "2h_4h": 3,
+          "mas_4h": 1,
+          "menos_1h": 3
+        }
+      },
+      "uso.frecuencia": {
+        "n": 21,
+        "op": {
+          "diaria": 3,
+          "mensual": 1,
+          "ocasional": 1,
+          "primera_vez": 2,
+          "semanal": 7,
+          "una_vez_al_ano": 3,
+          "varias_al_ano": 4
+        }
+      },
+      "uso.medio": {
+        "n": 21,
+        "op": {
+          "caminando": 14,
+          "coche": 6,
+          "transporte_publico": 1
+        }
+      }
+    }
+  },
+  "cruces": {
+    "perfil.procedencia×perfil.lugar": {
+      "mismo_municipio": {
+        "n": 155,
+        "op": {
+          "Alcaravaneras": 28,
+          "Arenales": 23,
+          "Canalejas": 8,
+          "Ciudad Jardín": 12,
+          "Guanarteme": 16,
+          "La Isleta": 5,
+          "Otro": 53,
+          "Santa Catalina - Las Canteras": 10
+        }
+      },
+      "otro_municipio": {
+        "n": 34,
+        "op": {
+          "Arucas": 6,
+          "Otro": 17,
+          "Telde": 11
+        }
+      },
+      "turismo_internacional": {
+        "n": 21,
+        "op": {
+          "Alemania": 17,
+          "Otro": 4
+        }
+      }
+    },
+    "perfil.procedencia×uso.medio": {
+      "mismo_municipio": {
+        "n": 155,
+        "op": {
+          "caminando": 98,
+          "coche": 42,
+          "motocicleta": 2,
+          "transporte_publico": 13
+        }
+      },
+      "otra_isla": {
+        "n": 14,
+        "op": {
+          "caminando": 10,
+          "coche": 4
+        }
+      },
+      "otro_municipio": {
+        "n": 34,
+        "op": {
+          "caminando": 22,
+          "coche": 8,
+          "transporte_publico": 4
+        }
+      },
+      "turismo_internacional": {
+        "n": 21,
+        "op": {
+          "caminando": 12,
+          "coche": 8,
+          "transporte_publico": 1
+        }
+      },
+      "turismo_nacional": {
+        "n": 12,
+        "op": {
+          "caminando": 5,
+          "coche": 4,
+          "transporte_publico": 3
+        }
+      }
+    },
+    "perfil.procedencia×uso.estancia": {
+      "mismo_municipio": {
+        "n": 155,
+        "op": {
+          "1h_2h": 99,
+          "2h_4h": 29,
+          "mas_4h": 11,
+          "menos_1h": 16
+        }
+      },
+      "otra_isla": {
+        "n": 14,
+        "op": {
+          "1h_2h": 9,
+          "2h_4h": 1,
+          "mas_4h": 2,
+          "menos_1h": 2
+        }
+      },
+      "otro_municipio": {
+        "n": 34,
+        "op": {
+          "1h_2h": 21,
+          "2h_4h": 5,
+          "mas_4h": 5,
+          "menos_1h": 3
+        }
+      },
+      "turismo_internacional": {
+        "n": 21,
+        "op": {
+          "1h_2h": 13,
+          "2h_4h": 5,
+          "mas_4h": 1,
+          "menos_1h": 2
+        }
+      },
+      "turismo_nacional": {
+        "n": 12,
+        "op": {
+          "1h_2h": 5,
+          "2h_4h": 2,
+          "mas_4h": 1,
+          "menos_1h": 4
+        }
+      }
+    },
+    "perfil.procedencia×tolerancia.haria": {
+      "mismo_municipio": {
+        "n": 155,
+        "op": {
+          "no_volver": 2,
+          "otra_zona": 25,
+          "otro_dia": 18,
+          "playa_cercana": 31,
+          "quedarse": 79
+        }
+      },
+      "otra_isla": {
+        "n": 14,
+        "op": {
+          "otra_zona": 2,
+          "otro_dia": 1,
+          "playa_cercana": 2,
+          "quedarse": 9
+        }
+      },
+      "otro_municipio": {
+        "n": 34,
+        "op": {
+          "no_volver": 1,
+          "otra_zona": 4,
+          "otro_dia": 4,
+          "playa_cercana": 3,
+          "quedarse": 22
+        }
+      },
+      "turismo_internacional": {
+        "n": 21,
+        "op": {
+          "no_volver": 1,
+          "otra_zona": 5,
+          "otro_dia": 3,
+          "quedarse": 12
+        }
+      },
+      "turismo_nacional": {
+        "n": 12,
+        "op": {
+          "otra_zona": 2,
+          "playa_cercana": 3,
+          "quedarse": 7
+        }
+      }
+    },
+    "perfil.procedencia×tolerancia.acoger": {
+      "mismo_municipio": {
+        "n": 155,
+        "op": {
+          "algunas_mas": 64,
+          "en_su_limite": 30,
+          "muchas_mas": 47,
+          "saturada": 14
+        }
+      },
+      "otra_isla": {
+        "n": 14,
+        "op": {
+          "algunas_mas": 5,
+          "en_su_limite": 1,
+          "muchas_mas": 4,
+          "saturada": 4
+        }
+      },
+      "otro_municipio": {
+        "n": 34,
+        "op": {
+          "algunas_mas": 10,
+          "en_su_limite": 8,
+          "muchas_mas": 9,
+          "saturada": 7
+        }
+      },
+      "turismo_internacional": {
+        "n": 21,
+        "op": {
+          "algunas_mas": 5,
+          "en_su_limite": 8,
+          "muchas_mas": 8
+        }
+      },
+      "turismo_nacional": {
+        "n": 12,
+        "op": {
+          "algunas_mas": 5,
+          "en_su_limite": 5,
+          "muchas_mas": 2
+        }
+      }
+    },
+    "perfil.procedencia×servicios.suficientes": {
+      "mismo_municipio": {
+        "n": 155,
+        "op": {
+          "no": 115,
+          "si": 40
+        }
+      },
+      "otra_isla": {
+        "n": 14,
+        "op": {
+          "no": 11,
+          "si": 3
+        }
+      },
+      "otro_municipio": {
+        "n": 34,
+        "op": {
+          "no": 29,
+          "si": 5
+        }
+      },
+      "turismo_internacional": {
+        "n": 21,
+        "op": {
+          "no": 19,
+          "si": 2
+        }
+      },
+      "turismo_nacional": {
+        "n": 12,
+        "op": {
+          "no": 8,
+          "si": 4
+        }
+      }
+    },
+    "perfil.edad×tolerancia.dejaria": {
+      "18_30": {
+        "n": 46,
+        "op": {
+          "depende": 6,
+          "no": 24,
+          "si": 16
+        }
+      },
+      "31_45": {
+        "n": 66,
+        "op": {
+          "depende": 8,
+          "no": 41,
+          "si": 17
+        }
+      },
+      "46_65": {
+        "n": 92,
+        "op": {
+          "depende": 7,
+          "no": 43,
+          "si": 42
+        }
+      },
+      "mas_65": {
+        "n": 32,
+        "op": {
+          "depende": 4,
+          "no": 16,
+          "si": 12
+        }
+      }
+    },
+    "perfil.edad×servicios.suficientes": {
+      "18_30": {
+        "n": 46,
+        "op": {
+          "no": 37,
+          "si": 9
+        }
+      },
+      "31_45": {
+        "n": 66,
+        "op": {
+          "no": 48,
+          "si": 18
+        }
+      },
+      "46_65": {
+        "n": 92,
+        "op": {
+          "no": 70,
+          "si": 22
+        }
+      },
+      "mas_65": {
+        "n": 32,
+        "op": {
+          "no": 27,
+          "si": 5
+        }
+      }
+    },
+    "uso.actividad×uso.estancia": {
+      "Otro": {
+        "n": 29,
+        "op": {
+          "1h_2h": 21,
+          "2h_4h": 1,
+          "mas_4h": 3,
+          "menos_1h": 4
+        }
+      },
+      "pasear": {
+        "n": 58,
+        "op": {
+          "1h_2h": 38,
+          "2h_4h": 12,
+          "mas_4h": 2,
+          "menos_1h": 6
+        }
+      },
+      "reposo": {
+        "n": 45,
+        "op": {
+          "1h_2h": 31,
+          "2h_4h": 10,
+          "mas_4h": 1,
+          "menos_1h": 3
+        }
+      },
+      "solarium": {
+        "n": 104,
+        "op": {
+          "1h_2h": 57,
+          "2h_4h": 19,
+          "mas_4h": 14,
+          "menos_1h": 14
+        }
+      }
+    },
+    "uso.frecuencia×uso.medio": {
+      "Otro": {
+        "n": 27,
+        "op": {
+          "caminando": 16,
+          "coche": 8,
+          "transporte_publico": 3
+        }
+      },
+      "anual": {
+        "n": 27,
+        "op": {
+          "caminando": 17,
+          "coche": 6,
+          "motocicleta": 1,
+          "transporte_publico": 3
+        }
+      },
+      "diaria": {
+        "n": 44,
+        "op": {
+          "caminando": 25,
+          "coche": 17,
+          "motocicleta": 1,
+          "transporte_publico": 1
+        }
+      },
+      "mensual": {
+        "n": 26,
+        "op": {
+          "caminando": 20,
+          "coche": 4,
+          "transporte_publico": 2
+        }
+      },
+      "primera_vez": {
+        "n": 24,
+        "op": {
+          "caminando": 13,
+          "coche": 6,
+          "transporte_publico": 5
+        }
+      },
+      "semanal": {
+        "n": 48,
+        "op": {
+          "caminando": 31,
+          "coche": 14,
+          "transporte_publico": 3
+        }
+      },
+      "varias_al_ano": {
+        "n": 40,
+        "op": {
+          "caminando": 25,
+          "coche": 11,
+          "transporte_publico": 4
+        }
+      }
+    },
+    "uso.frecuencia×tolerancia.acoger": {
+      "Otro": {
+        "n": 27,
+        "op": {
+          "algunas_mas": 10,
+          "en_su_limite": 4,
+          "muchas_mas": 12,
+          "saturada": 1
+        }
+      },
+      "anual": {
+        "n": 27,
+        "op": {
+          "algunas_mas": 12,
+          "en_su_limite": 6,
+          "muchas_mas": 7,
+          "saturada": 2
+        }
+      },
+      "diaria": {
+        "n": 44,
+        "op": {
+          "algunas_mas": 15,
+          "en_su_limite": 13,
+          "muchas_mas": 13,
+          "saturada": 3
+        }
+      },
+      "mensual": {
+        "n": 26,
+        "op": {
+          "algunas_mas": 8,
+          "en_su_limite": 7,
+          "muchas_mas": 8,
+          "saturada": 3
+        }
+      },
+      "primera_vez": {
+        "n": 24,
+        "op": {
+          "algunas_mas": 5,
+          "en_su_limite": 5,
+          "muchas_mas": 7,
+          "saturada": 7
+        }
+      },
+      "semanal": {
+        "n": 48,
+        "op": {
+          "algunas_mas": 23,
+          "en_su_limite": 7,
+          "muchas_mas": 14,
+          "saturada": 4
+        }
+      },
+      "varias_al_ano": {
+        "n": 40,
+        "op": {
+          "algunas_mas": 16,
+          "en_su_limite": 10,
+          "muchas_mas": 9,
+          "saturada": 5
+        }
+      }
+    },
+    "contexto.zona×situacion": {
+      "A": {
+        "n": 48,
+        "op": {
+          "algo_mas": 4,
+          "algo_menos": 6,
+          "ideal": 35,
+          "mucho_menos": 3
+        }
+      },
+      "B": {
+        "n": 127,
+        "op": {
+          "algo_mas": 12,
+          "algo_menos": 28,
+          "ideal": 80,
+          "mucho_mas": 1,
+          "mucho_menos": 6
+        }
+      },
+      "C": {
+        "n": 40,
+        "op": {
+          "algo_mas": 4,
+          "algo_menos": 11,
+          "ideal": 22,
+          "mucho_mas": 1,
+          "mucho_menos": 2
+        }
+      },
+      "D": {
+        "n": 21,
+        "op": {
+          "algo_mas": 1,
+          "algo_menos": 8,
+          "ideal": 12
+        }
+      }
+    },
+    "contexto.zona×espacio": {
+      "A": {
+        "n": 48,
+        "op": {
+          "adecuado": 14,
+          "amplio": 12,
+          "insuficiente": 8,
+          "muy_amplio": 13,
+          "muy_insuficiente": 1
+        }
+      },
+      "B": {
+        "n": 127,
+        "op": {
+          "adecuado": 53,
+          "amplio": 26,
+          "insuficiente": 24,
+          "muy_amplio": 24
+        }
+      },
+      "C": {
+        "n": 40,
+        "op": {
+          "adecuado": 19,
+          "amplio": 7,
+          "insuficiente": 7,
+          "muy_amplio": 6,
+          "muy_insuficiente": 1
+        }
+      },
+      "D": {
+        "n": 21,
+        "op": {
+          "adecuado": 8,
+          "amplio": 5,
+          "muy_amplio": 8
+        }
+      }
+    },
+    "contexto.tipo_dia×situacion": {
+      "pico": {
+        "n": 60,
+        "op": {
+          "algo_mas": 5,
+          "algo_menos": 11,
+          "ideal": 42,
+          "mucho_menos": 2
+        }
+      },
+      "valle": {
+        "n": 176,
+        "op": {
+          "algo_mas": 16,
+          "algo_menos": 42,
+          "ideal": 107,
+          "mucho_mas": 2,
+          "mucho_menos": 9
+        }
+      }
+    },
+    "contexto.franja×saturacion": {
+      "manana": {
+        "n": 141,
+        "op": {
+          "adecuado": 48,
+          "alto": 31,
+          "bajo": 31,
+          "muy_alto": 10,
+          "muy_bajo": 21
+        }
+      },
+      "mediodia": {
+        "n": 45,
+        "op": {
+          "adecuado": 8,
+          "alto": 13,
+          "bajo": 17,
+          "muy_alto": 3,
+          "muy_bajo": 4
+        }
+      },
+      "tarde": {
+        "n": 50,
+        "op": {
+          "adecuado": 17,
+          "alto": 14,
+          "bajo": 11,
+          "muy_alto": 1,
+          "muy_bajo": 7
+        }
+      }
+    },
+    "contexto.franja×comodidad": {
+      "manana": {
+        "n": 141,
+        "op": {
+          "adecuado": 27,
+          "comodo": 63,
+          "incomodo": 12,
+          "muy_comodo": 38,
+          "muy_incomodo": 1
+        }
+      },
+      "mediodia": {
+        "n": 45,
+        "op": {
+          "adecuado": 10,
+          "comodo": 18,
+          "incomodo": 3,
+          "muy_comodo": 14
+        }
+      },
+      "tarde": {
+        "n": 50,
+        "op": {
+          "adecuado": 21,
+          "comodo": 20,
+          "incomodo": 4,
+          "muy_comodo": 5
+        }
+      }
+    },
+    "contexto.franja×saturacion@A": {
+      "manana": {
+        "n": 25,
+        "op": {
+          "adecuado": 6,
+          "alto": 9,
+          "bajo": 6,
+          "muy_bajo": 4
+        }
+      },
+      "mediodia": {
+        "n": 12,
+        "op": {
+          "adecuado": 1,
+          "alto": 6,
+          "bajo": 5
+        }
+      },
+      "tarde": {
+        "n": 11,
+        "op": {
+          "adecuado": 3,
+          "alto": 3,
+          "bajo": 3,
+          "muy_alto": 1,
+          "muy_bajo": 1
+        }
+      }
+    },
+    "contexto.franja×comodidad@A": {
+      "manana": {
+        "n": 25,
+        "op": {
+          "adecuado": 3,
+          "comodo": 14,
+          "incomodo": 1,
+          "muy_comodo": 7
+        }
+      },
+      "mediodia": {
+        "n": 12,
+        "op": {
+          "adecuado": 1,
+          "comodo": 8,
+          "muy_comodo": 3
+        }
+      },
+      "tarde": {
+        "n": 11,
+        "op": {
+          "adecuado": 4,
+          "comodo": 7
+        }
+      }
+    },
+    "contexto.franja×saturacion@B": {
+      "manana": {
+        "n": 79,
+        "op": {
+          "adecuado": 31,
+          "alto": 15,
+          "bajo": 18,
+          "muy_alto": 6,
+          "muy_bajo": 9
+        }
+      },
+      "mediodia": {
+        "n": 21,
+        "op": {
+          "adecuado": 6,
+          "alto": 4,
+          "bajo": 7,
+          "muy_alto": 1,
+          "muy_bajo": 3
+        }
+      },
+      "tarde": {
+        "n": 27,
+        "op": {
+          "adecuado": 9,
+          "alto": 8,
+          "bajo": 6,
+          "muy_bajo": 4
+        }
+      }
+    },
+    "contexto.franja×comodidad@B": {
+      "manana": {
+        "n": 79,
+        "op": {
+          "adecuado": 16,
+          "comodo": 34,
+          "incomodo": 7,
+          "muy_comodo": 21,
+          "muy_incomodo": 1
+        }
+      },
+      "mediodia": {
+        "n": 21,
+        "op": {
+          "adecuado": 7,
+          "comodo": 5,
+          "incomodo": 2,
+          "muy_comodo": 7
+        }
+      },
+      "tarde": {
+        "n": 27,
+        "op": {
+          "adecuado": 13,
+          "comodo": 8,
+          "incomodo": 4,
+          "muy_comodo": 2
+        }
+      }
+    },
+    "contexto.franja×saturacion@C": {
+      "Otro": {
+        "n": 18,
+        "op": {
+          "adecuado": 2,
+          "alto": 6,
+          "bajo": 7,
+          "muy_bajo": 3
+        }
+      },
+      "manana": {
+        "n": 22,
+        "op": {
+          "adecuado": 6,
+          "alto": 4,
+          "bajo": 5,
+          "muy_alto": 1,
+          "muy_bajo": 6
+        }
+      }
+    },
+    "contexto.franja×comodidad@C": {
+      "Otro": {
+        "n": 18,
+        "op": {
+          "adecuado": 4,
+          "comodo": 6,
+          "incomodo": 1,
+          "muy_comodo": 7
+        }
+      },
+      "manana": {
+        "n": 22,
+        "op": {
+          "adecuado": 1,
+          "comodo": 10,
+          "incomodo": 4,
+          "muy_comodo": 7
+        }
+      }
+    }
+  }
+}

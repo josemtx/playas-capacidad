@@ -1,0 +1,76 @@
+{
+  "categorias": [
+    {
+      "codigo": "LIM",
+      "nombre": "Basura, escombros y malos olores",
+      "responsable": "Limpieza",
+      "color": "#7a3b16"
+    },
+    {
+      "codigo": "SER",
+      "nombre": "Servicios cerrados o insuficientes",
+      "responsable": "Playas y servicios",
+      "color": "#3be36b"
+    },
+    {
+      "codigo": "INF",
+      "nombre": "Infraestructura en mal estado",
+      "responsable": "Obras y mantenimiento",
+      "color": "#e02020"
+    },
+    {
+      "codigo": "SEN",
+      "nombre": "Señalización ausente, rota o confusa",
+      "responsable": "Playas",
+      "color": "#22c7f0"
+    },
+    {
+      "codigo": "PAT",
+      "nombre": "Daños al patrimonio",
+      "responsable": "Patrimonio",
+      "color": "#d63aa8"
+    },
+    {
+      "codigo": "AMB",
+      "nombre": "Degradación ambiental y senderos informales",
+      "responsable": "Medio ambiente",
+      "color": "#c9a227"
+    },
+    {
+      "codigo": "USO",
+      "nombre": "Conflictos entre usos y masificación",
+      "responsable": "Ordenación de usos",
+      "color": "#f5a623"
+    },
+    {
+      "codigo": "ANI",
+      "nombre": "Animales sueltos",
+      "responsable": "Policía local",
+      "sensible": true
+    },
+    {
+      "codigo": "SEG",
+      "nombre": "Sensación de inseguridad",
+      "responsable": "Policía local",
+      "sensible": true
+    },
+    {
+      "codigo": "BAN",
+      "nombre": "Baño desaconsejado o peligroso",
+      "responsable": "Salvamento",
+      "color": "#1f5fbf"
+    },
+    {
+      "codigo": "VUL",
+      "nombre": "Personas en situación de vulnerabilidad",
+      "responsable": "Servicios sociales",
+      "sensible": true
+    },
+    {
+      "codigo": "OTR",
+      "nombre": "Otro",
+      "responsable": "Moderación",
+      "color": "#0038ff"
+    }
+  ]
+}

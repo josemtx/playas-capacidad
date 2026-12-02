@@ -19,6 +19,7 @@
     "campana:encuestadores": "node scripts/campana.ts encuestadores",
     "campana:carteles": "node scripts/campana.ts carteles",
     "demo": "node scripts/demo.ts",
+    "demo:simular": "node scripts/simular.ts",
     "estudio:sql": "node scripts/migracion/estudio-tfm.ts",
     "datos:exportar": "node scripts/exportar-agregados.ts",
     "datos:nube": "node --env-file-if-exists=.env scripts/exportar-agregados.ts --nube",

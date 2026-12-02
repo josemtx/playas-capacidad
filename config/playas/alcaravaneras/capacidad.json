@@ -1,0 +1,154 @@
+{
+  "metodo": "DEMOSTRACIÓN: zonas dibujadas sobre la ortofoto y parámetros orientativos, no medidos en campo. Mismo método que el Confital: física (superficie / espacio por persona), real (× factores que se conservan, redondeando tras cada factor) y efectiva (× capacidad de manejo).",
+  "unidades": [
+    {
+      "codigo": "A",
+      "nombre": "Zona de baño",
+      "color": "#4f86c6",
+      "usos": [
+        {
+          "id": "A",
+          "nombre": "Baño",
+          "ccf": 927,
+          "ccr": 535,
+          "cce": 321,
+          "capacidadManejo": 0.6,
+          "calculo": {
+            "superficie": 13909,
+            "unidadSuperficie": "m²",
+            "espacioPorPersona": 15,
+            "factores": [
+              {
+                "nombre": "Lluvia",
+                "icono": "🌧️",
+                "conserva": 0.81
+              },
+              {
+                "nombre": "Viento fuerte",
+                "icono": "💨",
+                "conserva": 0.75
+              },
+              {
+                "nombre": "Calor excesivo",
+                "icono": "🌡️",
+                "conserva": 0.95
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "codigo": "B",
+      "nombre": "Arena",
+      "color": "#f6e2c8",
+      "usos": [
+        {
+          "id": "B",
+          "nombre": "Tomar el sol y descansar",
+          "ccf": 3016,
+          "ccr": 1740,
+          "cce": 1044,
+          "capacidadManejo": 0.6,
+          "calculo": {
+            "superficie": 30157,
+            "unidadSuperficie": "m²",
+            "espacioPorPersona": 10,
+            "factores": [
+              {
+                "nombre": "Lluvia",
+                "icono": "🌧️",
+                "conserva": 0.81
+              },
+              {
+                "nombre": "Viento fuerte",
+                "icono": "💨",
+                "conserva": 0.75
+              },
+              {
+                "nombre": "Calor excesivo",
+                "icono": "🌡️",
+                "conserva": 0.95
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "codigo": "C",
+      "nombre": "Paseo",
+      "articulo": "el",
+      "color": "#a6a6a6",
+      "usos": [
+        {
+          "id": "C",
+          "nombre": "Pasear",
+          "ccf": 205,
+          "ccr": 119,
+          "cce": 71,
+          "capacidadManejo": 0.6,
+          "calculo": {
+            "superficie": 409,
+            "unidadSuperficie": "m",
+            "espacioPorPersona": 2,
+            "factores": [
+              {
+                "nombre": "Lluvia",
+                "icono": "🌧️",
+                "conserva": 0.81
+              },
+              {
+                "nombre": "Viento fuerte",
+                "icono": "💨",
+                "conserva": 0.75
+              },
+              {
+                "nombre": "Calor excesivo",
+                "icono": "🌡️",
+                "conserva": 0.95
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "codigo": "D",
+      "nombre": "Canchas deportivas",
+      "color": "#c8553d",
+      "usos": [
+        {
+          "id": "D",
+          "nombre": "Deporte",
+          "ccf": 25,
+          "ccr": 14,
+          "cce": 8,
+          "capacidadManejo": 0.6,
+          "calculo": {
+            "superficie": 2483,
+            "unidadSuperficie": "m²",
+            "espacioPorPersona": 100,
+            "factores": [
+              {
+                "nombre": "Lluvia",
+                "icono": "🌧️",
+                "conserva": 0.81
+              },
+              {
+                "nombre": "Viento fuerte",
+                "icono": "💨",
+                "conserva": 0.75
+              },
+              {
+                "nombre": "Calor excesivo",
+                "icono": "🌡️",
+                "conserva": 0.95
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

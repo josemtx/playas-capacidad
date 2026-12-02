@@ -29,3 +29,5 @@
    - `npm run build` crea `playas/<id>/encuesta/`.
 10. **Reporte de conflictos** (ADR-020): en `playa.json`, `"reportes": { "abierto": true }` crea `playas/<id>/reportar/` (con `topeDiario` y `avisos: { "nombre", "url" }` si hace falta). No abrirlo al público antes de validar el texto legal (B-04).
 11. `npm run datos:nube` (o `npm run datos:exportar`, con la base local) cuando haya respuestas.
+
+**Playa de demostración** (ADR-024; Las Alcaravaneras sirve de modelo): con `"pagina": { "estado": "demostracion" }` en `playa.json` y un `simulacion.json` (campaña, número de respuestas, reparto por zonas, ajustes, conteos y avisos), `npm run demo:simular -- <id>` genera sus datos simulados en una base local y los deja en `datos/`. Todas sus páginas dicen que es una demostración. Nunca se cargan en la nube.

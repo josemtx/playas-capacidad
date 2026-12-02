@@ -145,6 +145,7 @@ type Info = ReturnType<typeof infoPlaya>;
 // Solo salen las que tienen datos. En azul y sin semáforo: lo técnico va en «¿Qué significa?».
 export function cifras({ config, publicos, ag }: Info) {
   const salida: { valor: string; texto: string; nota: string; detalle?: string }[] = [];
+  const simulada = config.playa.pagina?.estado === "demostracion";
   const usos = config.capacidad.unidades.flatMap((u) => u.usos.map((x) => ({ u, x })));
   const elegido = usos.find(({ x }) => x.id === config.playa.pagina?.uso) ?? usos.find(({ x }) => x.cce > 0);
   if (elegido) {
@@ -166,7 +167,7 @@ export function cifras({ config, publicos, ag }: Info) {
   }
   const n = ag?.total["contexto.modo"]?.n ?? 0;
   if (ag && n) salida.push({ valor: miles(n), texto: "personas han contado cómo la viven", nota: ag.campana.fin ? `Entre ${mesAnio(ag.campana.inicio)} y ${mesAnio(ag.campana.fin)}.` : `Desde ${mesAnio(ag.campana.inicio)}.` });
-  return salida;
+  return simulada ? salida.map((c) => ({ ...c, nota: "Dato simulado: esta playa es una demostración." })) : salida;
 }
 
 const chip = (p: Playa) =>
@@ -178,14 +179,14 @@ const img = (src: string, alt: string, clase: string) => `<img class="${clase}" 
 // Cabecera común: marca y cuatro entradas. «actual»: la entrada de la página (o de su sección).
 // «miga»: dónde se está, en las páginas que cuelgan de una playa.
 type Entrada = "inicio" | "playas" | "proyecto";
-function cabecera(raiz: string, actual: Entrada, participa: string, miga: { texto: string; href?: string }[] = []) {
+function cabecera(raiz: string, actual: Entrada, participa: string, miga: { texto: string; href?: string }[] = [], aviso = "") {
   const entradas: [Entrada, string, string][] = [["inicio", "Inicio", raiz], ["playas", "Playas", `${raiz}#playas`], ["proyecto", "El proyecto", `${raiz}proyecto/`]];
   const menu = [
     ...entradas.map(([e, texto, href]) => `          <a href="${esc(href)}"${e === actual ? ` aria-current="${e === "playas" ? "true" : "page"}"` : ""}>${texto}</a>`),
     `          <a class="cab__participa" href="${esc(participa)}">Participa</a>`,
   ].join("\n");
   const barra = miga.length
-    ? `\n    <nav class="miga-barra" aria-label="Dónde estás">\n      <p class="contenedor miga">${miga.map((m) => (m.href ? `<a href="${esc(m.href)}">${esc(m.texto)}</a>` : `<span aria-current="page">${esc(m.texto)}</span>`)).join(" / ")}</p>\n    </nav>`
+    ? `\n    <nav class="miga-barra" aria-label="Dónde estás">\n      <p class="contenedor miga">${miga.map((m) => (m.href ? `<a href="${esc(m.href)}">${esc(m.texto)}</a>` : `<span aria-current="page">${esc(m.texto)}</span>`)).join(" / ")}${aviso}</p>\n    </nav>`
     : "";
   return rellenar(sinComentarioInicial(leer("src/paginas/cabecera.html")).trimEnd(), { raiz, inicio: raiz }, { menu }) + barra;
 }
@@ -210,7 +211,9 @@ function pie(web: Web, raiz: string, info?: Info) {
 // Las páginas de la web que no son de una playa: la portada (index.html) y «El proyecto».
 function paginasWeb(web: Web, infos: Info[]): Record<string, string> {
   const plantilla = (ruta: string) => leer(join("src/paginas", ruta));
-  const raiz = "./", enPortada = infos.filter((i) => i.playa.enPortada !== false);
+  // En la portada, primero la destacada, después las de estudio y al final las de demostración.
+  const orden = (i: Info) => (i.id === web.destacada ? 0 : i.playa.pagina?.estado === "demostracion" ? 2 : 1);
+  const raiz = "./", enPortada = infos.filter((i) => i.playa.enPortada !== false).sort((a, b) => orden(a) - orden(b));
   const destacada = infos.find((i) => i.id === web.destacada);
   // La isla, con un punto por municipio con playas, en el centro de las suyas.
   const municipios = [...new Set(enPortada.map((i) => i.playa.municipio))].map((m) => {
@@ -362,16 +365,18 @@ export function paginas(api?: Api): Record<string, string> {
 
     // Su estudio completo (playas/<id>/estudio/): su historia o, si no tiene, su ficha.
     const raiz = "../../../"; // de playas/<id>/estudio/ a la raíz de la web (img/…)
+    // Las páginas de una playa de demostración lo dicen arriba, en todas (ADR-024).
+    const aviso = playa.pagina?.estado === "demostracion" ? ` ${chip(playa)}` : "";
     const migaEstudio = [{ texto: "Playas", href: `${raiz}#playas` }, { texto: playa.nombre, href: "../" }, { texto: historia ? "La investigación completa" : "Todo el detalle" }];
     salida[`${SALIDA}/${id}/estudio/index.html`] = historia
       ? rellenar(plantilla("historia/pagina.html"), { ...datos, raiz, titulo: historia.pagina.titulo, descripcion: historia.pagina.descripcion, resumen: historia.pagina.resumen }, {
-          cabecera: cabecera(raiz, "playas", "../#participa", migaEstudio),
+          cabecera: cabecera(raiz, "playas", "../#participa", migaEstudio, aviso),
           // El texto de la historia lo escribe el equipo (no son datos de usuarios): va tal cual.
           contenido: rellenar(sinComentarioInicial(leer(join(RAIZ_PLAYAS, id, "historia.html"))), { raiz, config: `${raiz}${RAIZ_PLAYAS}/${id}/` }),
           pie: pie(web, raiz, info),
         })
       : rellenar(conBloques(plantilla("ficha/pagina.html"), si!), { ...datos, raiz }, {
-          cabecera: cabecera(raiz, "playas", "../#participa", migaEstudio),
+          cabecera: cabecera(raiz, "playas", "../#participa", migaEstudio, aviso),
           pie: pie(web, raiz, info),
         });
 
@@ -388,20 +393,20 @@ export function paginas(api?: Api): Record<string, string> {
     const reporte = datosReporte(id, api);
     if (reporte)
       salida[`${SALIDA}/${id}/reportar/index.html`] = rellenar(plantilla("reportar/pagina.html"), { ...datos, raiz: "../../../", api: reporte.api ? new URL(reporte.api.url).origin : "" }, {
-        datos: JSON.stringify(reporte).replace(/</g, "<"),
+        datos: JSON.stringify(reporte).replace(/</g, "\\u003c"),
         plano: svgZonas(info.config),
       });
 
     // Su panel de datos (playas/<id>/datos/): el apartado «Qué opina quien la visita».
     salida[`${SALIDA}/${id}/datos/index.html`] = rellenar(plantilla("panel/pagina.html"), { ...datos, raiz }, {
-      cabecera: cabecera(raiz, "playas", "../#participa", [{ texto: "Playas", href: `${raiz}#playas` }, { texto: playa.nombre, href: "../" }, { texto: "Qué opina quien la visita" }]),
+      cabecera: cabecera(raiz, "playas", "../#participa", [{ texto: "Playas", href: `${raiz}#playas` }, { texto: playa.nombre, href: "../" }, { texto: "Qué opina quien la visita" }], aviso),
       pie: pie(web, raiz, info),
     });
   }
   // El panel de gestión (uno para todas las playas): sin datos de ninguna, solo dónde está la base.
   const conApi = api?.url && api.clave ? { url: api.url.replace(/\/$/, ""), clave: api.clave } : null;
   salida["gestion/index.html"] = rellenar(plantilla("gestion/pagina.html"), { raiz: "../", api: conApi ? new URL(conApi.url).origin : "" }, {
-    api_json: JSON.stringify(conApi).replace(/</g, "<"),
+    api_json: JSON.stringify(conApi).replace(/</g, "\\u003c"),
   });
   return salida;
 }

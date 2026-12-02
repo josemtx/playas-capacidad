@@ -1,0 +1,2103 @@
+{
+ "playa": "alcaravaneras",
+ "conteos": [
+  {
+   "periodo": "Agosto",
+   "tipo_dia": "pico",
+   "franja": "10:30–11:30",
+   "zona": "acceso",
+   "medida": "entradas",
+   "valor": 318
+  },
+  {
+   "periodo": "Agosto",
+   "tipo_dia": "pico",
+   "franja": "10:30–11:30",
+   "zona": "acceso",
+   "medida": "salidas",
+   "valor": 73
+  },
+  {
+   "periodo": "Agosto",
+   "tipo_dia": "pico",
+   "franja": "10:30–11:30",
+   "zona": "arena",
+   "medida": "presentes",
+   "valor": 762
+  },
+  {
+   "periodo": "Agosto",
+   "tipo_dia": "pico",
+   "franja": "11:30–12:30",
+   "zona": "acceso",
+   "medida": "entradas",
+   "valor": 331
+  },
+  {
+   "periodo": "Agosto",
+   "tipo_dia": "pico",
+   "franja": "11:30–12:30",
+   "zona": "acceso",
+   "medida": "salidas",
+   "valor": 155
+  },
+  {
+   "periodo": "Agosto",
+   "tipo_dia": "pico",
+   "franja": "11:30–12:30",
+   "zona": "arena",
+   "medida": "presentes",
+   "valor": 1043
+  },
+  {
+   "periodo": "Agosto",
+   "tipo_dia": "pico",
+   "franja": "12:30–13:30",
+   "zona": "acceso",
+   "medida": "entradas",
+   "valor": 226
+  },
+  {
+   "periodo": "Agosto",
+   "tipo_dia": "pico",
+   "franja": "12:30–13:30",
+   "zona": "acceso",
+   "medida": "salidas",
+   "valor": 244
+  },
+  {
+   "periodo": "Agosto",
+   "tipo_dia": "pico",
+   "franja": "12:30–13:30",
+   "zona": "arena",
+   "medida": "presentes",
+   "valor": 1014
+  },
+  {
+   "periodo": "Agosto",
+   "tipo_dia": "pico",
+   "franja": "13:30–14:30",
+   "zona": "acceso",
+   "medida": "entradas",
+   "valor": 169
+  },
+  {
+   "periodo": "Agosto",
+   "tipo_dia": "pico",
+   "franja": "13:30–14:30",
+   "zona": "acceso",
+   "medida": "salidas",
+   "valor": 196
+  },
+  {
+   "periodo": "Agosto",
+   "tipo_dia": "pico",
+   "franja": "13:30–14:30",
+   "zona": "arena",
+   "medida": "presentes",
+   "valor": 971
+  },
+  {
+   "periodo": "Agosto",
+   "tipo_dia": "pico",
+   "franja": "14:30–15:30",
+   "zona": "acceso",
+   "medida": "entradas",
+   "valor": 204
+  },
+  {
+   "periodo": "Agosto",
+   "tipo_dia": "pico",
+   "franja": "14:30–15:30",
+   "zona": "acceso",
+   "medida": "salidas",
+   "valor": 134
+  },
+  {
+   "periodo": "Agosto",
+   "tipo_dia": "pico",
+   "franja": "14:30–15:30",
+   "zona": "arena",
+   "medida": "presentes",
+   "valor": 1083
+  },
+  {
+   "periodo": "Agosto",
+   "tipo_dia": "pico",
+   "franja": "15:30–16:30",
+   "zona": "acceso",
+   "medida": "entradas",
+   "valor": 256
+  },
+  {
+   "periodo": "Agosto",
+   "tipo_dia": "pico",
+   "franja": "15:30–16:30",
+   "zona": "acceso",
+   "medida": "salidas",
+   "valor": 161
+  },
+  {
+   "periodo": "Agosto",
+   "tipo_dia": "pico",
+   "franja": "15:30–16:30",
+   "zona": "arena",
+   "medida": "presentes",
+   "valor": 1235
+  },
+  {
+   "periodo": "Agosto",
+   "tipo_dia": "pico",
+   "franja": "16:30–17:30",
+   "zona": "acceso",
+   "medida": "entradas",
+   "valor": 212
+  },
+  {
+   "periodo": "Agosto",
+   "tipo_dia": "pico",
+   "franja": "16:30–17:30",
+   "zona": "acceso",
+   "medida": "salidas",
+   "valor": 299
+  },
+  {
+   "periodo": "Agosto",
+   "tipo_dia": "pico",
+   "franja": "16:30–17:30",
+   "zona": "arena",
+   "medida": "presentes",
+   "valor": 1096
+  },
+  {
+   "periodo": "Agosto",
+   "tipo_dia": "pico",
+   "franja": "17:30–18:30",
+   "zona": "acceso",
+   "medida": "entradas",
+   "valor": 96
+  },
+  {
+   "periodo": "Agosto",
+   "tipo_dia": "pico",
+   "franja": "17:30–18:30",
+   "zona": "acceso",
+   "medida": "salidas",
+   "valor": 360
+  },
+  {
+   "periodo": "Agosto",
+   "tipo_dia": "pico",
+   "franja": "17:30–18:30",
+   "zona": "arena",
+   "medida": "presentes",
+   "valor": 674
+  },
+  {
+   "periodo": "Agosto",
+   "tipo_dia": "pico",
+   "franja": "8:30–9:30",
+   "zona": "acceso",
+   "medida": "entradas",
+   "valor": 87
+  },
+  {
+   "periodo": "Agosto",
+   "tipo_dia": "pico",
+   "franja": "8:30–9:30",
+   "zona": "acceso",
+   "medida": "salidas",
+   "valor": 10
+  },
+  {
+   "periodo": "Agosto",
+   "tipo_dia": "pico",
+   "franja": "8:30–9:30",
+   "zona": "arena",
+   "medida": "presentes",
+   "valor": 123
+  },
+  {
+   "periodo": "Agosto",
+   "tipo_dia": "pico",
+   "franja": "9:30–10:30",
+   "zona": "acceso",
+   "medida": "entradas",
+   "valor": 182
+  },
+  {
+   "periodo": "Agosto",
+   "tipo_dia": "pico",
+   "franja": "9:30–10:30",
+   "zona": "acceso",
+   "medida": "salidas",
+   "valor": 28
+  },
+  {
+   "periodo": "Agosto",
+   "tipo_dia": "pico",
+   "franja": "9:30–10:30",
+   "zona": "arena",
+   "medida": "presentes",
+   "valor": 370
+  },
+  {
+   "periodo": "Agosto",
+   "tipo_dia": "valle",
+   "franja": "10:30–11:30",
+   "zona": "acceso",
+   "medida": "entradas",
+   "valor": 140
+  },
+  {
+   "periodo": "Agosto",
+   "tipo_dia": "valle",
+   "franja": "10:30–11:30",
+   "zona": "acceso",
+   "medida": "salidas",
+   "valor": 38
+  },
+  {
+   "periodo": "Agosto",
+   "tipo_dia": "valle",
+   "franja": "10:30–11:30",
+   "zona": "arena",
+   "medida": "presentes",
+   "valor": 328
+  },
+  {
+   "periodo": "Agosto",
+   "tipo_dia": "valle",
+   "franja": "11:30–12:30",
+   "zona": "acceso",
+   "medida": "entradas",
+   "valor": 144
+  },
+  {
+   "periodo": "Agosto",
+   "tipo_dia": "valle",
+   "franja": "11:30–12:30",
+   "zona": "acceso",
+   "medida": "salidas",
+   "valor": 74
+  },
+  {
+   "periodo": "Agosto",
+   "tipo_dia": "valle",
+   "franja": "11:30–12:30",
+   "zona": "arena",
+   "medida": "presentes",
+   "valor": 440
+  },
+  {
+   "periodo": "Agosto",
+   "tipo_dia": "valle",
+   "franja": "12:30–13:30",
+   "zona": "acceso",
+   "medida": "entradas",
+   "valor": 104
+  },
+  {
+   "periodo": "Agosto",
+   "tipo_dia": "valle",
+   "franja": "12:30–13:30",
+   "zona": "acceso",
+   "medida": "salidas",
+   "valor": 108
+  },
+  {
+   "periodo": "Agosto",
+   "tipo_dia": "valle",
+   "franja": "12:30–13:30",
+   "zona": "arena",
+   "medida": "presentes",
+   "valor": 434
+  },
+  {
+   "periodo": "Agosto",
+   "tipo_dia": "valle",
+   "franja": "13:30–14:30",
+   "zona": "acceso",
+   "medida": "entradas",
+   "valor": 72
+  },
+  {
+   "periodo": "Agosto",
+   "tipo_dia": "valle",
+   "franja": "13:30–14:30",
+   "zona": "acceso",
+   "medida": "salidas",
+   "valor": 90
+  },
+  {
+   "periodo": "Agosto",
+   "tipo_dia": "valle",
+   "franja": "13:30–14:30",
+   "zona": "arena",
+   "medida": "presentes",
+   "valor": 405
+  },
+  {
+   "periodo": "Agosto",
+   "tipo_dia": "valle",
+   "franja": "14:30–15:30",
+   "zona": "acceso",
+   "medida": "entradas",
+   "valor": 89
+  },
+  {
+   "periodo": "Agosto",
+   "tipo_dia": "valle",
+   "franja": "14:30–15:30",
+   "zona": "acceso",
+   "medida": "salidas",
+   "valor": 56
+  },
+  {
+   "periodo": "Agosto",
+   "tipo_dia": "valle",
+   "franja": "14:30–15:30",
+   "zona": "arena",
+   "medida": "presentes",
+   "valor": 458
+  },
+  {
+   "periodo": "Agosto",
+   "tipo_dia": "valle",
+   "franja": "15:30–16:30",
+   "zona": "acceso",
+   "medida": "entradas",
+   "valor": 120
+  },
+  {
+   "periodo": "Agosto",
+   "tipo_dia": "valle",
+   "franja": "15:30–16:30",
+   "zona": "acceso",
+   "medida": "salidas",
+   "valor": 72
+  },
+  {
+   "periodo": "Agosto",
+   "tipo_dia": "valle",
+   "franja": "15:30–16:30",
+   "zona": "arena",
+   "medida": "presentes",
+   "valor": 534
+  },
+  {
+   "periodo": "Agosto",
+   "tipo_dia": "valle",
+   "franja": "16:30–17:30",
+   "zona": "acceso",
+   "medida": "entradas",
+   "valor": 82
+  },
+  {
+   "periodo": "Agosto",
+   "tipo_dia": "valle",
+   "franja": "16:30–17:30",
+   "zona": "acceso",
+   "medida": "salidas",
+   "valor": 128
+  },
+  {
+   "periodo": "Agosto",
+   "tipo_dia": "valle",
+   "franja": "16:30–17:30",
+   "zona": "arena",
+   "medida": "presentes",
+   "valor": 461
+  },
+  {
+   "periodo": "Agosto",
+   "tipo_dia": "valle",
+   "franja": "17:30–18:30",
+   "zona": "acceso",
+   "medida": "entradas",
+   "valor": 45
+  },
+  {
+   "periodo": "Agosto",
+   "tipo_dia": "valle",
+   "franja": "17:30–18:30",
+   "zona": "acceso",
+   "medida": "salidas",
+   "valor": 134
+  },
+  {
+   "periodo": "Agosto",
+   "tipo_dia": "valle",
+   "franja": "17:30–18:30",
+   "zona": "arena",
+   "medida": "presentes",
+   "valor": 318
+  },
+  {
+   "periodo": "Agosto",
+   "tipo_dia": "valle",
+   "franja": "8:30–9:30",
+   "zona": "acceso",
+   "medida": "entradas",
+   "valor": 39
+  },
+  {
+   "periodo": "Agosto",
+   "tipo_dia": "valle",
+   "franja": "8:30–9:30",
+   "zona": "acceso",
+   "medida": "salidas",
+   "valor": 4
+  },
+  {
+   "periodo": "Agosto",
+   "tipo_dia": "valle",
+   "franja": "8:30–9:30",
+   "zona": "arena",
+   "medida": "presentes",
+   "valor": 56
+  },
+  {
+   "periodo": "Agosto",
+   "tipo_dia": "valle",
+   "franja": "9:30–10:30",
+   "zona": "acceso",
+   "medida": "entradas",
+   "valor": 82
+  },
+  {
+   "periodo": "Agosto",
+   "tipo_dia": "valle",
+   "franja": "9:30–10:30",
+   "zona": "acceso",
+   "medida": "salidas",
+   "valor": 14
+  },
+  {
+   "periodo": "Agosto",
+   "tipo_dia": "valle",
+   "franja": "9:30–10:30",
+   "zona": "arena",
+   "medida": "presentes",
+   "valor": 165
+  },
+  {
+   "periodo": "Julio",
+   "tipo_dia": "pico",
+   "franja": "10:30–11:30",
+   "zona": "acceso",
+   "medida": "entradas",
+   "valor": 269
+  },
+  {
+   "periodo": "Julio",
+   "tipo_dia": "pico",
+   "franja": "10:30–11:30",
+   "zona": "acceso",
+   "medida": "salidas",
+   "valor": 70
+  },
+  {
+   "periodo": "Julio",
+   "tipo_dia": "pico",
+   "franja": "10:30–11:30",
+   "zona": "arena",
+   "medida": "presentes",
+   "valor": 610
+  },
+  {
+   "periodo": "Julio",
+   "tipo_dia": "pico",
+   "franja": "11:30–12:30",
+   "zona": "acceso",
+   "medida": "entradas",
+   "valor": 293
+  },
+  {
+   "periodo": "Julio",
+   "tipo_dia": "pico",
+   "franja": "11:30–12:30",
+   "zona": "acceso",
+   "medida": "salidas",
+   "valor": 136
+  },
+  {
+   "periodo": "Julio",
+   "tipo_dia": "pico",
+   "franja": "11:30–12:30",
+   "zona": "arena",
+   "medida": "presentes",
+   "valor": 861
+  },
+  {
+   "periodo": "Julio",
+   "tipo_dia": "pico",
+   "franja": "12:30–13:30",
+   "zona": "acceso",
+   "medida": "entradas",
+   "valor": 197
+  },
+  {
+   "periodo": "Julio",
+   "tipo_dia": "pico",
+   "franja": "12:30–13:30",
+   "zona": "acceso",
+   "medida": "salidas",
+   "valor": 197
+  },
+  {
+   "periodo": "Julio",
+   "tipo_dia": "pico",
+   "franja": "12:30–13:30",
+   "zona": "arena",
+   "medida": "presentes",
+   "valor": 861
+  },
+  {
+   "periodo": "Julio",
+   "tipo_dia": "pico",
+   "franja": "13:30–14:30",
+   "zona": "acceso",
+   "medida": "entradas",
+   "valor": 166
+  },
+  {
+   "periodo": "Julio",
+   "tipo_dia": "pico",
+   "franja": "13:30–14:30",
+   "zona": "acceso",
+   "medida": "salidas",
+   "valor": 195
+  },
+  {
+   "periodo": "Julio",
+   "tipo_dia": "pico",
+   "franja": "13:30–14:30",
+   "zona": "arena",
+   "medida": "presentes",
+   "valor": 814
+  },
+  {
+   "periodo": "Julio",
+   "tipo_dia": "pico",
+   "franja": "14:30–15:30",
+   "zona": "acceso",
+   "medida": "entradas",
+   "valor": 176
+  },
+  {
+   "periodo": "Julio",
+   "tipo_dia": "pico",
+   "franja": "14:30–15:30",
+   "zona": "acceso",
+   "medida": "salidas",
+   "valor": 119
+  },
+  {
+   "periodo": "Julio",
+   "tipo_dia": "pico",
+   "franja": "14:30–15:30",
+   "zona": "arena",
+   "medida": "presentes",
+   "valor": 906
+  },
+  {
+   "periodo": "Julio",
+   "tipo_dia": "pico",
+   "franja": "15:30–16:30",
+   "zona": "acceso",
+   "medida": "entradas",
+   "valor": 230
+  },
+  {
+   "periodo": "Julio",
+   "tipo_dia": "pico",
+   "franja": "15:30–16:30",
+   "zona": "acceso",
+   "medida": "salidas",
+   "valor": 165
+  },
+  {
+   "periodo": "Julio",
+   "tipo_dia": "pico",
+   "franja": "15:30–16:30",
+   "zona": "arena",
+   "medida": "presentes",
+   "valor": 1010
+  },
+  {
+   "periodo": "Julio",
+   "tipo_dia": "pico",
+   "franja": "16:30–17:30",
+   "zona": "acceso",
+   "medida": "entradas",
+   "valor": 193
+  },
+  {
+   "periodo": "Julio",
+   "tipo_dia": "pico",
+   "franja": "16:30–17:30",
+   "zona": "acceso",
+   "medida": "salidas",
+   "valor": 237
+  },
+  {
+   "periodo": "Julio",
+   "tipo_dia": "pico",
+   "franja": "16:30–17:30",
+   "zona": "arena",
+   "medida": "presentes",
+   "valor": 939
+  },
+  {
+   "periodo": "Julio",
+   "tipo_dia": "pico",
+   "franja": "17:30–18:30",
+   "zona": "acceso",
+   "medida": "entradas",
+   "valor": 88
+  },
+  {
+   "periodo": "Julio",
+   "tipo_dia": "pico",
+   "franja": "17:30–18:30",
+   "zona": "acceso",
+   "medida": "salidas",
+   "valor": 276
+  },
+  {
+   "periodo": "Julio",
+   "tipo_dia": "pico",
+   "franja": "17:30–18:30",
+   "zona": "arena",
+   "medida": "presentes",
+   "valor": 638
+  },
+  {
+   "periodo": "Julio",
+   "tipo_dia": "pico",
+   "franja": "8:30–9:30",
+   "zona": "acceso",
+   "medida": "entradas",
+   "valor": 74
+  },
+  {
+   "periodo": "Julio",
+   "tipo_dia": "pico",
+   "franja": "8:30–9:30",
+   "zona": "acceso",
+   "medida": "salidas",
+   "valor": 9
+  },
+  {
+   "periodo": "Julio",
+   "tipo_dia": "pico",
+   "franja": "8:30–9:30",
+   "zona": "arena",
+   "medida": "presentes",
+   "valor": 104
+  },
+  {
+   "periodo": "Julio",
+   "tipo_dia": "pico",
+   "franja": "9:30–10:30",
+   "zona": "acceso",
+   "medida": "entradas",
+   "valor": 142
+  },
+  {
+   "periodo": "Julio",
+   "tipo_dia": "pico",
+   "franja": "9:30–10:30",
+   "zona": "acceso",
+   "medida": "salidas",
+   "valor": 25
+  },
+  {
+   "periodo": "Julio",
+   "tipo_dia": "pico",
+   "franja": "9:30–10:30",
+   "zona": "arena",
+   "medida": "presentes",
+   "valor": 291
+  },
+  {
+   "periodo": "Julio",
+   "tipo_dia": "valle",
+   "franja": "10:30–11:30",
+   "zona": "acceso",
+   "medida": "entradas",
+   "valor": 109
+  },
+  {
+   "periodo": "Julio",
+   "tipo_dia": "valle",
+   "franja": "10:30–11:30",
+   "zona": "acceso",
+   "medida": "salidas",
+   "valor": 31
+  },
+  {
+   "periodo": "Julio",
+   "tipo_dia": "valle",
+   "franja": "10:30–11:30",
+   "zona": "arena",
+   "medida": "presentes",
+   "valor": 270
+  },
+  {
+   "periodo": "Julio",
+   "tipo_dia": "valle",
+   "franja": "11:30–12:30",
+   "zona": "acceso",
+   "medida": "entradas",
+   "valor": 132
+  },
+  {
+   "periodo": "Julio",
+   "tipo_dia": "valle",
+   "franja": "11:30–12:30",
+   "zona": "acceso",
+   "medida": "salidas",
+   "valor": 66
+  },
+  {
+   "periodo": "Julio",
+   "tipo_dia": "valle",
+   "franja": "11:30–12:30",
+   "zona": "arena",
+   "medida": "presentes",
+   "valor": 376
+  },
+  {
+   "periodo": "Julio",
+   "tipo_dia": "valle",
+   "franja": "12:30–13:30",
+   "zona": "acceso",
+   "medida": "entradas",
+   "valor": 96
+  },
+  {
+   "periodo": "Julio",
+   "tipo_dia": "valle",
+   "franja": "12:30–13:30",
+   "zona": "acceso",
+   "medida": "salidas",
+   "valor": 99
+  },
+  {
+   "periodo": "Julio",
+   "tipo_dia": "valle",
+   "franja": "12:30–13:30",
+   "zona": "arena",
+   "medida": "presentes",
+   "valor": 371
+  },
+  {
+   "periodo": "Julio",
+   "tipo_dia": "valle",
+   "franja": "13:30–14:30",
+   "zona": "acceso",
+   "medida": "entradas",
+   "valor": 72
+  },
+  {
+   "periodo": "Julio",
+   "tipo_dia": "valle",
+   "franja": "13:30–14:30",
+   "zona": "acceso",
+   "medida": "salidas",
+   "valor": 88
+  },
+  {
+   "periodo": "Julio",
+   "tipo_dia": "valle",
+   "franja": "13:30–14:30",
+   "zona": "arena",
+   "medida": "presentes",
+   "valor": 346
+  },
+  {
+   "periodo": "Julio",
+   "tipo_dia": "valle",
+   "franja": "14:30–15:30",
+   "zona": "acceso",
+   "medida": "entradas",
+   "valor": 76
+  },
+  {
+   "periodo": "Julio",
+   "tipo_dia": "valle",
+   "franja": "14:30–15:30",
+   "zona": "acceso",
+   "medida": "salidas",
+   "valor": 52
+  },
+  {
+   "periodo": "Julio",
+   "tipo_dia": "valle",
+   "franja": "14:30–15:30",
+   "zona": "arena",
+   "medida": "presentes",
+   "valor": 384
+  },
+  {
+   "periodo": "Julio",
+   "tipo_dia": "valle",
+   "franja": "15:30–16:30",
+   "zona": "acceso",
+   "medida": "entradas",
+   "valor": 96
+  },
+  {
+   "periodo": "Julio",
+   "tipo_dia": "valle",
+   "franja": "15:30–16:30",
+   "zona": "acceso",
+   "medida": "salidas",
+   "valor": 64
+  },
+  {
+   "periodo": "Julio",
+   "tipo_dia": "valle",
+   "franja": "15:30–16:30",
+   "zona": "arena",
+   "medida": "presentes",
+   "valor": 435
+  },
+  {
+   "periodo": "Julio",
+   "tipo_dia": "valle",
+   "franja": "16:30–17:30",
+   "zona": "acceso",
+   "medida": "entradas",
+   "valor": 75
+  },
+  {
+   "periodo": "Julio",
+   "tipo_dia": "valle",
+   "franja": "16:30–17:30",
+   "zona": "acceso",
+   "medida": "salidas",
+   "valor": 116
+  },
+  {
+   "periodo": "Julio",
+   "tipo_dia": "valle",
+   "franja": "16:30–17:30",
+   "zona": "arena",
+   "medida": "presentes",
+   "valor": 370
+  },
+  {
+   "periodo": "Julio",
+   "tipo_dia": "valle",
+   "franja": "17:30–18:30",
+   "zona": "acceso",
+   "medida": "entradas",
+   "valor": 43
+  },
+  {
+   "periodo": "Julio",
+   "tipo_dia": "valle",
+   "franja": "17:30–18:30",
+   "zona": "acceso",
+   "medida": "salidas",
+   "valor": 132
+  },
+  {
+   "periodo": "Julio",
+   "tipo_dia": "valle",
+   "franja": "17:30–18:30",
+   "zona": "arena",
+   "medida": "presentes",
+   "valor": 227
+  },
+  {
+   "periodo": "Julio",
+   "tipo_dia": "valle",
+   "franja": "8:30–9:30",
+   "zona": "acceso",
+   "medida": "entradas",
+   "valor": 35
+  },
+  {
+   "periodo": "Julio",
+   "tipo_dia": "valle",
+   "franja": "8:30–9:30",
+   "zona": "acceso",
+   "medida": "salidas",
+   "valor": 4
+  },
+  {
+   "periodo": "Julio",
+   "tipo_dia": "valle",
+   "franja": "8:30–9:30",
+   "zona": "arena",
+   "medida": "presentes",
+   "valor": 50
+  },
+  {
+   "periodo": "Julio",
+   "tipo_dia": "valle",
+   "franja": "9:30–10:30",
+   "zona": "acceso",
+   "medida": "entradas",
+   "valor": 72
+  },
+  {
+   "periodo": "Julio",
+   "tipo_dia": "valle",
+   "franja": "9:30–10:30",
+   "zona": "acceso",
+   "medida": "salidas",
+   "valor": 12
+  },
+  {
+   "periodo": "Julio",
+   "tipo_dia": "valle",
+   "franja": "9:30–10:30",
+   "zona": "arena",
+   "medida": "presentes",
+   "valor": 146
+  },
+  {
+   "periodo": "Junio",
+   "tipo_dia": "pico",
+   "franja": "10:30–11:30",
+   "zona": "acceso",
+   "medida": "entradas",
+   "valor": 206
+  },
+  {
+   "periodo": "Junio",
+   "tipo_dia": "pico",
+   "franja": "10:30–11:30",
+   "zona": "acceso",
+   "medida": "salidas",
+   "valor": 57
+  },
+  {
+   "periodo": "Junio",
+   "tipo_dia": "pico",
+   "franja": "10:30–11:30",
+   "zona": "arena",
+   "medida": "presentes",
+   "valor": 474
+  },
+  {
+   "periodo": "Junio",
+   "tipo_dia": "pico",
+   "franja": "11:30–12:30",
+   "zona": "acceso",
+   "medida": "entradas",
+   "valor": 254
+  },
+  {
+   "periodo": "Junio",
+   "tipo_dia": "pico",
+   "franja": "11:30–12:30",
+   "zona": "acceso",
+   "medida": "salidas",
+   "valor": 122
+  },
+  {
+   "periodo": "Junio",
+   "tipo_dia": "pico",
+   "franja": "11:30–12:30",
+   "zona": "arena",
+   "medida": "presentes",
+   "valor": 685
+  },
+  {
+   "periodo": "Junio",
+   "tipo_dia": "pico",
+   "franja": "12:30–13:30",
+   "zona": "acceso",
+   "medida": "entradas",
+   "valor": 183
+  },
+  {
+   "periodo": "Junio",
+   "tipo_dia": "pico",
+   "franja": "12:30–13:30",
+   "zona": "acceso",
+   "medida": "salidas",
+   "valor": 197
+  },
+  {
+   "periodo": "Junio",
+   "tipo_dia": "pico",
+   "franja": "12:30–13:30",
+   "zona": "arena",
+   "medida": "presentes",
+   "valor": 662
+  },
+  {
+   "periodo": "Junio",
+   "tipo_dia": "pico",
+   "franja": "13:30–14:30",
+   "zona": "acceso",
+   "medida": "entradas",
+   "valor": 118
+  },
+  {
+   "periodo": "Junio",
+   "tipo_dia": "pico",
+   "franja": "13:30–14:30",
+   "zona": "acceso",
+   "medida": "salidas",
+   "valor": 165
+  },
+  {
+   "periodo": "Junio",
+   "tipo_dia": "pico",
+   "franja": "13:30–14:30",
+   "zona": "arena",
+   "medida": "presentes",
+   "valor": 587
+  },
+  {
+   "periodo": "Junio",
+   "tipo_dia": "pico",
+   "franja": "14:30–15:30",
+   "zona": "acceso",
+   "medida": "entradas",
+   "valor": 130
+  },
+  {
+   "periodo": "Junio",
+   "tipo_dia": "pico",
+   "franja": "14:30–15:30",
+   "zona": "acceso",
+   "medida": "salidas",
+   "valor": 89
+  },
+  {
+   "periodo": "Junio",
+   "tipo_dia": "pico",
+   "franja": "14:30–15:30",
+   "zona": "arena",
+   "medida": "presentes",
+   "valor": 653
+  },
+  {
+   "periodo": "Junio",
+   "tipo_dia": "pico",
+   "franja": "15:30–16:30",
+   "zona": "acceso",
+   "medida": "entradas",
+   "valor": 209
+  },
+  {
+   "periodo": "Junio",
+   "tipo_dia": "pico",
+   "franja": "15:30–16:30",
+   "zona": "acceso",
+   "medida": "salidas",
+   "valor": 134
+  },
+  {
+   "periodo": "Junio",
+   "tipo_dia": "pico",
+   "franja": "15:30–16:30",
+   "zona": "arena",
+   "medida": "presentes",
+   "valor": 773
+  },
+  {
+   "periodo": "Junio",
+   "tipo_dia": "pico",
+   "franja": "16:30–17:30",
+   "zona": "acceso",
+   "medida": "entradas",
+   "valor": 161
+  },
+  {
+   "periodo": "Junio",
+   "tipo_dia": "pico",
+   "franja": "16:30–17:30",
+   "zona": "acceso",
+   "medida": "salidas",
+   "valor": 212
+  },
+  {
+   "periodo": "Junio",
+   "tipo_dia": "pico",
+   "franja": "16:30–17:30",
+   "zona": "arena",
+   "medida": "presentes",
+   "valor": 691
+  },
+  {
+   "periodo": "Junio",
+   "tipo_dia": "pico",
+   "franja": "17:30–18:30",
+   "zona": "acceso",
+   "medida": "entradas",
+   "valor": 75
+  },
+  {
+   "periodo": "Junio",
+   "tipo_dia": "pico",
+   "franja": "17:30–18:30",
+   "zona": "acceso",
+   "medida": "salidas",
+   "valor": 246
+  },
+  {
+   "periodo": "Junio",
+   "tipo_dia": "pico",
+   "franja": "17:30–18:30",
+   "zona": "arena",
+   "medida": "presentes",
+   "valor": 418
+  },
+  {
+   "periodo": "Junio",
+   "tipo_dia": "pico",
+   "franja": "8:30–9:30",
+   "zona": "acceso",
+   "medida": "entradas",
+   "valor": 55
+  },
+  {
+   "periodo": "Junio",
+   "tipo_dia": "pico",
+   "franja": "8:30–9:30",
+   "zona": "acceso",
+   "medida": "salidas",
+   "valor": 7
+  },
+  {
+   "periodo": "Junio",
+   "tipo_dia": "pico",
+   "franja": "8:30–9:30",
+   "zona": "arena",
+   "medida": "presentes",
+   "valor": 77
+  },
+  {
+   "periodo": "Junio",
+   "tipo_dia": "pico",
+   "franja": "9:30–10:30",
+   "zona": "acceso",
+   "medida": "entradas",
+   "valor": 121
+  },
+  {
+   "periodo": "Junio",
+   "tipo_dia": "pico",
+   "franja": "9:30–10:30",
+   "zona": "acceso",
+   "medida": "salidas",
+   "valor": 22
+  },
+  {
+   "periodo": "Junio",
+   "tipo_dia": "pico",
+   "franja": "9:30–10:30",
+   "zona": "arena",
+   "medida": "presentes",
+   "valor": 235
+  },
+  {
+   "periodo": "Junio",
+   "tipo_dia": "valle",
+   "franja": "10:30–11:30",
+   "zona": "acceso",
+   "medida": "entradas",
+   "valor": 102
+  },
+  {
+   "periodo": "Junio",
+   "tipo_dia": "valle",
+   "franja": "10:30–11:30",
+   "zona": "acceso",
+   "medida": "salidas",
+   "valor": 25
+  },
+  {
+   "periodo": "Junio",
+   "tipo_dia": "valle",
+   "franja": "10:30–11:30",
+   "zona": "arena",
+   "medida": "presentes",
+   "valor": 242
+  },
+  {
+   "periodo": "Junio",
+   "tipo_dia": "valle",
+   "franja": "11:30–12:30",
+   "zona": "acceso",
+   "medida": "entradas",
+   "valor": 114
+  },
+  {
+   "periodo": "Junio",
+   "tipo_dia": "valle",
+   "franja": "11:30–12:30",
+   "zona": "acceso",
+   "medida": "salidas",
+   "valor": 57
+  },
+  {
+   "periodo": "Junio",
+   "tipo_dia": "valle",
+   "franja": "11:30–12:30",
+   "zona": "arena",
+   "medida": "presentes",
+   "valor": 333
+  },
+  {
+   "periodo": "Junio",
+   "tipo_dia": "valle",
+   "franja": "12:30–13:30",
+   "zona": "acceso",
+   "medida": "entradas",
+   "valor": 84
+  },
+  {
+   "periodo": "Junio",
+   "tipo_dia": "valle",
+   "franja": "12:30–13:30",
+   "zona": "acceso",
+   "medida": "salidas",
+   "valor": 78
+  },
+  {
+   "periodo": "Junio",
+   "tipo_dia": "valle",
+   "franja": "12:30–13:30",
+   "zona": "arena",
+   "medida": "presentes",
+   "valor": 342
+  },
+  {
+   "periodo": "Junio",
+   "tipo_dia": "valle",
+   "franja": "13:30–14:30",
+   "zona": "acceso",
+   "medida": "entradas",
+   "valor": 63
+  },
+  {
+   "periodo": "Junio",
+   "tipo_dia": "valle",
+   "franja": "13:30–14:30",
+   "zona": "acceso",
+   "medida": "salidas",
+   "valor": 65
+  },
+  {
+   "periodo": "Junio",
+   "tipo_dia": "valle",
+   "franja": "13:30–14:30",
+   "zona": "arena",
+   "medida": "presentes",
+   "valor": 339
+  },
+  {
+   "periodo": "Junio",
+   "tipo_dia": "valle",
+   "franja": "14:30–15:30",
+   "zona": "acceso",
+   "medida": "entradas",
+   "valor": 67
+  },
+  {
+   "periodo": "Junio",
+   "tipo_dia": "valle",
+   "franja": "14:30–15:30",
+   "zona": "acceso",
+   "medida": "salidas",
+   "valor": 43
+  },
+  {
+   "periodo": "Junio",
+   "tipo_dia": "valle",
+   "franja": "14:30–15:30",
+   "zona": "arena",
+   "medida": "presentes",
+   "valor": 378
+  },
+  {
+   "periodo": "Junio",
+   "tipo_dia": "valle",
+   "franja": "15:30–16:30",
+   "zona": "acceso",
+   "medida": "entradas",
+   "valor": 87
+  },
+  {
+   "periodo": "Junio",
+   "tipo_dia": "valle",
+   "franja": "15:30–16:30",
+   "zona": "acceso",
+   "medida": "salidas",
+   "valor": 55
+  },
+  {
+   "periodo": "Junio",
+   "tipo_dia": "valle",
+   "franja": "15:30–16:30",
+   "zona": "arena",
+   "medida": "presentes",
+   "valor": 429
+  },
+  {
+   "periodo": "Junio",
+   "tipo_dia": "valle",
+   "franja": "16:30–17:30",
+   "zona": "acceso",
+   "medida": "entradas",
+   "valor": 65
+  },
+  {
+   "periodo": "Junio",
+   "tipo_dia": "valle",
+   "franja": "16:30–17:30",
+   "zona": "acceso",
+   "medida": "salidas",
+   "valor": 100
+  },
+  {
+   "periodo": "Junio",
+   "tipo_dia": "valle",
+   "franja": "16:30–17:30",
+   "zona": "arena",
+   "medida": "presentes",
+   "valor": 373
+  },
+  {
+   "periodo": "Junio",
+   "tipo_dia": "valle",
+   "franja": "17:30–18:30",
+   "zona": "acceso",
+   "medida": "entradas",
+   "valor": 32
+  },
+  {
+   "periodo": "Junio",
+   "tipo_dia": "valle",
+   "franja": "17:30–18:30",
+   "zona": "acceso",
+   "medida": "salidas",
+   "valor": 104
+  },
+  {
+   "periodo": "Junio",
+   "tipo_dia": "valle",
+   "franja": "17:30–18:30",
+   "zona": "arena",
+   "medida": "presentes",
+   "valor": 258
+  },
+  {
+   "periodo": "Junio",
+   "tipo_dia": "valle",
+   "franja": "8:30–9:30",
+   "zona": "acceso",
+   "medida": "entradas",
+   "valor": 29
+  },
+  {
+   "periodo": "Junio",
+   "tipo_dia": "valle",
+   "franja": "8:30–9:30",
+   "zona": "acceso",
+   "medida": "salidas",
+   "valor": 4
+  },
+  {
+   "periodo": "Junio",
+   "tipo_dia": "valle",
+   "franja": "8:30–9:30",
+   "zona": "arena",
+   "medida": "presentes",
+   "valor": 40
+  },
+  {
+   "periodo": "Junio",
+   "tipo_dia": "valle",
+   "franja": "9:30–10:30",
+   "zona": "acceso",
+   "medida": "entradas",
+   "valor": 60
+  },
+  {
+   "periodo": "Junio",
+   "tipo_dia": "valle",
+   "franja": "9:30–10:30",
+   "zona": "acceso",
+   "medida": "salidas",
+   "valor": 11
+  },
+  {
+   "periodo": "Junio",
+   "tipo_dia": "valle",
+   "franja": "9:30–10:30",
+   "zona": "arena",
+   "medida": "presentes",
+   "valor": 118
+  },
+  {
+   "periodo": "Septiembre",
+   "tipo_dia": "pico",
+   "franja": "10:30–11:30",
+   "zona": "acceso",
+   "medida": "entradas",
+   "valor": 200
+  },
+  {
+   "periodo": "Septiembre",
+   "tipo_dia": "pico",
+   "franja": "10:30–11:30",
+   "zona": "acceso",
+   "medida": "salidas",
+   "valor": 54
+  },
+  {
+   "periodo": "Septiembre",
+   "tipo_dia": "pico",
+   "franja": "10:30–11:30",
+   "zona": "arena",
+   "medida": "presentes",
+   "valor": 477
+  },
+  {
+   "periodo": "Septiembre",
+   "tipo_dia": "pico",
+   "franja": "11:30–12:30",
+   "zona": "acceso",
+   "medida": "entradas",
+   "valor": 210
+  },
+  {
+   "periodo": "Septiembre",
+   "tipo_dia": "pico",
+   "franja": "11:30–12:30",
+   "zona": "acceso",
+   "medida": "salidas",
+   "valor": 102
+  },
+  {
+   "periodo": "Septiembre",
+   "tipo_dia": "pico",
+   "franja": "11:30–12:30",
+   "zona": "arena",
+   "medida": "presentes",
+   "valor": 650
+  },
+  {
+   "periodo": "Septiembre",
+   "tipo_dia": "pico",
+   "franja": "12:30–13:30",
+   "zona": "acceso",
+   "medida": "entradas",
+   "valor": 159
+  },
+  {
+   "periodo": "Septiembre",
+   "tipo_dia": "pico",
+   "franja": "12:30–13:30",
+   "zona": "acceso",
+   "medida": "salidas",
+   "valor": 163
+  },
+  {
+   "periodo": "Septiembre",
+   "tipo_dia": "pico",
+   "franja": "12:30–13:30",
+   "zona": "arena",
+   "medida": "presentes",
+   "valor": 643
+  },
+  {
+   "periodo": "Septiembre",
+   "tipo_dia": "pico",
+   "franja": "13:30–14:30",
+   "zona": "acceso",
+   "medida": "entradas",
+   "valor": 122
+  },
+  {
+   "periodo": "Septiembre",
+   "tipo_dia": "pico",
+   "franja": "13:30–14:30",
+   "zona": "acceso",
+   "medida": "salidas",
+   "valor": 152
+  },
+  {
+   "periodo": "Septiembre",
+   "tipo_dia": "pico",
+   "franja": "13:30–14:30",
+   "zona": "arena",
+   "medida": "presentes",
+   "valor": 595
+  },
+  {
+   "periodo": "Septiembre",
+   "tipo_dia": "pico",
+   "franja": "14:30–15:30",
+   "zona": "acceso",
+   "medida": "entradas",
+   "valor": 123
+  },
+  {
+   "periodo": "Septiembre",
+   "tipo_dia": "pico",
+   "franja": "14:30–15:30",
+   "zona": "acceso",
+   "medida": "salidas",
+   "valor": 92
+  },
+  {
+   "periodo": "Septiembre",
+   "tipo_dia": "pico",
+   "franja": "14:30–15:30",
+   "zona": "arena",
+   "medida": "presentes",
+   "valor": 645
+  },
+  {
+   "periodo": "Septiembre",
+   "tipo_dia": "pico",
+   "franja": "15:30–16:30",
+   "zona": "acceso",
+   "medida": "entradas",
+   "valor": 170
+  },
+  {
+   "periodo": "Septiembre",
+   "tipo_dia": "pico",
+   "franja": "15:30–16:30",
+   "zona": "acceso",
+   "medida": "salidas",
+   "valor": 115
+  },
+  {
+   "periodo": "Septiembre",
+   "tipo_dia": "pico",
+   "franja": "15:30–16:30",
+   "zona": "arena",
+   "medida": "presentes",
+   "valor": 733
+  },
+  {
+   "periodo": "Septiembre",
+   "tipo_dia": "pico",
+   "franja": "16:30–17:30",
+   "zona": "acceso",
+   "medida": "entradas",
+   "valor": 136
+  },
+  {
+   "periodo": "Septiembre",
+   "tipo_dia": "pico",
+   "franja": "16:30–17:30",
+   "zona": "acceso",
+   "medida": "salidas",
+   "valor": 184
+  },
+  {
+   "periodo": "Septiembre",
+   "tipo_dia": "pico",
+   "franja": "16:30–17:30",
+   "zona": "arena",
+   "medida": "presentes",
+   "valor": 656
+  },
+  {
+   "periodo": "Septiembre",
+   "tipo_dia": "pico",
+   "franja": "17:30–18:30",
+   "zona": "acceso",
+   "medida": "entradas",
+   "valor": 68
+  },
+  {
+   "periodo": "Septiembre",
+   "tipo_dia": "pico",
+   "franja": "17:30–18:30",
+   "zona": "acceso",
+   "medida": "salidas",
+   "valor": 252
+  },
+  {
+   "periodo": "Septiembre",
+   "tipo_dia": "pico",
+   "franja": "17:30–18:30",
+   "zona": "arena",
+   "medida": "presentes",
+   "valor": 362
+  },
+  {
+   "periodo": "Septiembre",
+   "tipo_dia": "pico",
+   "franja": "8:30–9:30",
+   "zona": "acceso",
+   "medida": "entradas",
+   "valor": 58
+  },
+  {
+   "periodo": "Septiembre",
+   "tipo_dia": "pico",
+   "franja": "8:30–9:30",
+   "zona": "acceso",
+   "medida": "salidas",
+   "valor": 7
+  },
+  {
+   "periodo": "Septiembre",
+   "tipo_dia": "pico",
+   "franja": "8:30–9:30",
+   "zona": "arena",
+   "medida": "presentes",
+   "valor": 82
+  },
+  {
+   "periodo": "Septiembre",
+   "tipo_dia": "pico",
+   "franja": "9:30–10:30",
+   "zona": "acceso",
+   "medida": "entradas",
+   "valor": 122
+  },
+  {
+   "periodo": "Septiembre",
+   "tipo_dia": "pico",
+   "franja": "9:30–10:30",
+   "zona": "acceso",
+   "medida": "salidas",
+   "valor": 21
+  },
+  {
+   "periodo": "Septiembre",
+   "tipo_dia": "pico",
+   "franja": "9:30–10:30",
+   "zona": "arena",
+   "medida": "presentes",
+   "valor": 243
+  },
+  {
+   "periodo": "Septiembre",
+   "tipo_dia": "valle",
+   "franja": "10:30–11:30",
+   "zona": "acceso",
+   "medida": "entradas",
+   "valor": 83
+  },
+  {
+   "periodo": "Septiembre",
+   "tipo_dia": "valle",
+   "franja": "10:30–11:30",
+   "zona": "acceso",
+   "medida": "salidas",
+   "valor": 24
+  },
+  {
+   "periodo": "Septiembre",
+   "tipo_dia": "valle",
+   "franja": "10:30–11:30",
+   "zona": "arena",
+   "medida": "presentes",
+   "valor": 202
+  },
+  {
+   "periodo": "Septiembre",
+   "tipo_dia": "valle",
+   "franja": "11:30–12:30",
+   "zona": "acceso",
+   "medida": "entradas",
+   "valor": 101
+  },
+  {
+   "periodo": "Septiembre",
+   "tipo_dia": "valle",
+   "franja": "11:30–12:30",
+   "zona": "acceso",
+   "medida": "salidas",
+   "valor": 47
+  },
+  {
+   "periodo": "Septiembre",
+   "tipo_dia": "valle",
+   "franja": "11:30–12:30",
+   "zona": "arena",
+   "medida": "presentes",
+   "valor": 288
+  },
+  {
+   "periodo": "Septiembre",
+   "tipo_dia": "valle",
+   "franja": "12:30–13:30",
+   "zona": "acceso",
+   "medida": "entradas",
+   "valor": 79
+  },
+  {
+   "periodo": "Septiembre",
+   "tipo_dia": "valle",
+   "franja": "12:30–13:30",
+   "zona": "acceso",
+   "medida": "salidas",
+   "valor": 73
+  },
+  {
+   "periodo": "Septiembre",
+   "tipo_dia": "valle",
+   "franja": "12:30–13:30",
+   "zona": "arena",
+   "medida": "presentes",
+   "valor": 298
+  },
+  {
+   "periodo": "Septiembre",
+   "tipo_dia": "valle",
+   "franja": "13:30–14:30",
+   "zona": "acceso",
+   "medida": "entradas",
+   "valor": 48
+  },
+  {
+   "periodo": "Septiembre",
+   "tipo_dia": "valle",
+   "franja": "13:30–14:30",
+   "zona": "acceso",
+   "medida": "salidas",
+   "valor": 65
+  },
+  {
+   "periodo": "Septiembre",
+   "tipo_dia": "valle",
+   "franja": "13:30–14:30",
+   "zona": "arena",
+   "medida": "presentes",
+   "valor": 270
+  },
+  {
+   "periodo": "Septiembre",
+   "tipo_dia": "valle",
+   "franja": "14:30–15:30",
+   "zona": "acceso",
+   "medida": "entradas",
+   "valor": 59
+  },
+  {
+   "periodo": "Septiembre",
+   "tipo_dia": "valle",
+   "franja": "14:30–15:30",
+   "zona": "acceso",
+   "medida": "salidas",
+   "valor": 44
+  },
+  {
+   "periodo": "Septiembre",
+   "tipo_dia": "valle",
+   "franja": "14:30–15:30",
+   "zona": "arena",
+   "medida": "presentes",
+   "valor": 294
+  },
+  {
+   "periodo": "Septiembre",
+   "tipo_dia": "valle",
+   "franja": "15:30–16:30",
+   "zona": "acceso",
+   "medida": "entradas",
+   "valor": 86
+  },
+  {
+   "periodo": "Septiembre",
+   "tipo_dia": "valle",
+   "franja": "15:30–16:30",
+   "zona": "acceso",
+   "medida": "salidas",
+   "valor": 56
+  },
+  {
+   "periodo": "Septiembre",
+   "tipo_dia": "valle",
+   "franja": "15:30–16:30",
+   "zona": "arena",
+   "medida": "presentes",
+   "valor": 342
+  },
+  {
+   "periodo": "Septiembre",
+   "tipo_dia": "valle",
+   "franja": "16:30–17:30",
+   "zona": "acceso",
+   "medida": "entradas",
+   "valor": 63
+  },
+  {
+   "periodo": "Septiembre",
+   "tipo_dia": "valle",
+   "franja": "16:30–17:30",
+   "zona": "acceso",
+   "medida": "salidas",
+   "valor": 94
+  },
+  {
+   "periodo": "Septiembre",
+   "tipo_dia": "valle",
+   "franja": "16:30–17:30",
+   "zona": "arena",
+   "medida": "presentes",
+   "valor": 293
+  },
+  {
+   "periodo": "Septiembre",
+   "tipo_dia": "valle",
+   "franja": "17:30–18:30",
+   "zona": "acceso",
+   "medida": "entradas",
+   "valor": 34
+  },
+  {
+   "periodo": "Septiembre",
+   "tipo_dia": "valle",
+   "franja": "17:30–18:30",
+   "zona": "acceso",
+   "medida": "salidas",
+   "valor": 104
+  },
+  {
+   "periodo": "Septiembre",
+   "tipo_dia": "valle",
+   "franja": "17:30–18:30",
+   "zona": "arena",
+   "medida": "presentes",
+   "valor": 181
+  },
+  {
+   "periodo": "Septiembre",
+   "tipo_dia": "valle",
+   "franja": "8:30–9:30",
+   "zona": "acceso",
+   "medida": "entradas",
+   "valor": 26
+  },
+  {
+   "periodo": "Septiembre",
+   "tipo_dia": "valle",
+   "franja": "8:30–9:30",
+   "zona": "acceso",
+   "medida": "salidas",
+   "valor": 3
+  },
+  {
+   "periodo": "Septiembre",
+   "tipo_dia": "valle",
+   "franja": "8:30–9:30",
+   "zona": "arena",
+   "medida": "presentes",
+   "valor": 37
+  },
+  {
+   "periodo": "Septiembre",
+   "tipo_dia": "valle",
+   "franja": "9:30–10:30",
+   "zona": "acceso",
+   "medida": "entradas",
+   "valor": 53
+  },
+  {
+   "periodo": "Septiembre",
+   "tipo_dia": "valle",
+   "franja": "9:30–10:30",
+   "zona": "acceso",
+   "medida": "salidas",
+   "valor": 9
+  },
+  {
+   "periodo": "Septiembre",
+   "tipo_dia": "valle",
+   "franja": "9:30–10:30",
+   "zona": "arena",
+   "medida": "presentes",
+   "valor": 107
+  }
+ ],
+ "conflictos": [
+  {
+   "id": 3,
+   "categoria": "INF",
+   "titulo": "Baldosas sueltas en una rampa de acceso",
+   "descripcion": "Baldosas levantadas en la rampa que baja del paseo a la arena.",
+   "unidad": "C",
+   "estado": "resuelto",
+   "fuente": "simulado:Baldosas sueltas en una rampa de acceso",
+   "reportes": 3,
+   "abierto": "2026-06-20",
+   "resuelto": "2026-08-05",
+   "aproximado": false,
+   "citas": [],
+   "geometria": {
+    "type": "Point",
+    "coordinates": [
+     -15.42965,
+     28.1304
+    ]
+   }
+  },
+  {
+   "id": 6,
+   "categoria": "BAN",
+   "titulo": "Barcos fondeados muy cerca de la zona de baño",
+   "descripcion": "Embarcaciones fondeadas a pocos metros de quienes se bañan.",
+   "unidad": "A",
+   "estado": "validado",
+   "fuente": "simulado:Barcos fondeados muy cerca de la zona de baño",
+   "reportes": 3,
+   "abierto": "2026-08-17",
+   "resuelto": null,
+   "aproximado": false,
+   "citas": [],
+   "geometria": {
+    "type": "Point",
+    "coordinates": [
+     -15.4282,
+     28.1316
+    ]
+   }
+  },
+  {
+   "id": 1,
+   "categoria": "LIM",
+   "titulo": "Basura en la orilla después de los fines de semana",
+   "descripcion": "Latas, plásticos y colillas en la orilla los lunes por la mañana.",
+   "unidad": "B",
+   "estado": "validado",
+   "fuente": "simulado:Basura en la orilla después de los fines de semana",
+   "reportes": 6,
+   "abierto": "2026-07-13",
+   "resuelto": null,
+   "aproximado": false,
+   "citas": [],
+   "geometria": {
+    "type": "Point",
+    "coordinates": [
+     -15.4285,
+     28.1293
+    ]
+   }
+  },
+  {
+   "id": 4,
+   "categoria": "USO",
+   "titulo": "Juegos de pelota entre quienes toman el sol",
+   "descripcion": "Partidos en la arena junto a la gente tumbada en las horas de más afluencia.",
+   "unidad": "B",
+   "estado": "validado",
+   "fuente": "simulado:Juegos de pelota entre quienes toman el sol",
+   "reportes": 5,
+   "abierto": "2026-08-10",
+   "resuelto": null,
+   "aproximado": false,
+   "citas": [],
+   "geometria": {
+    "type": "Point",
+    "coordinates": [
+     -15.42925,
+     28.1311
+    ]
+   }
+  },
+  {
+   "id": 5,
+   "categoria": "SEN",
+   "titulo": "No hay carteles sobre la calidad del agua",
+   "descripcion": "Nada en la playa dice si el agua es apta para el baño ese día.",
+   "unidad": "C",
+   "estado": "en_actuacion",
+   "fuente": "simulado:No hay carteles sobre la calidad del agua",
+   "reportes": 2,
+   "abierto": "2026-06-28",
+   "resuelto": null,
+   "aproximado": false,
+   "citas": [],
+   "geometria": {
+    "type": "Point",
+    "coordinates": [
+     -15.42955,
+     28.1293
+    ]
+   }
+  },
+  {
+   "id": 2,
+   "categoria": "SER",
+   "titulo": "Pocas duchas y aseos para tanta gente en verano",
+   "descripcion": "Colas en los aseos del paseo en las horas de más gente.",
+   "unidad": "C",
+   "estado": "asignado",
+   "fuente": "simulado:Pocas duchas y aseos para tanta gente en verano",
+   "reportes": 4,
+   "abierto": "2026-07-02",
+   "resuelto": null,
+   "aproximado": false,
+   "citas": [],
+   "geometria": {
+    "type": "Point",
+    "coordinates": [
+     -15.4296,
+     28.1322
+    ]
+   }
+  }
+ ],
+ "conflictosPorZona": [
+  {
+   "categoria": "BAN",
+   "nombre": "Baño desaconsejado o peligroso",
+   "sensible": false,
+   "unidad": "A",
+   "conflictos": 1,
+   "resueltos": 0
+  },
+  {
+   "categoria": "INF",
+   "nombre": "Infraestructura en mal estado",
+   "sensible": false,
+   "unidad": "C",
+   "conflictos": 1,
+   "resueltos": 1
+  },
+  {
+   "categoria": "LIM",
+   "nombre": "Basura, escombros y malos olores",
+   "sensible": false,
+   "unidad": "B",
+   "conflictos": 1,
+   "resueltos": 0
+  },
+  {
+   "categoria": "SEN",
+   "nombre": "Señalización ausente, rota o confusa",
+   "sensible": false,
+   "unidad": "C",
+   "conflictos": 1,
+   "resueltos": 0
+  },
+  {
+   "categoria": "SER",
+   "nombre": "Servicios cerrados o insuficientes",
+   "sensible": false,
+   "unidad": "C",
+   "conflictos": 1,
+   "resueltos": 0
+  },
+  {
+   "categoria": "USO",
+   "nombre": "Conflictos entre usos y masificación",
+   "sensible": false,
+   "unidad": "B",
+   "conflictos": 1,
+   "resueltos": 0
+  }
+ ]
+}

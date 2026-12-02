@@ -247,3 +247,14 @@ Aprobado por Jose («otras zonas», 30/11/2026). *Descartado:* tapar también el
 - La portada y «El proyecto» se generan como las páginas de las playas: `index.html` y `proyecto/` salen de git.
 - Las imágenes de la portada y de los apartados son capturas de la web; hay que rehacerlas cuando cambien las páginas que enseñan (p. ej., tras quitar la jerga).
 - La playa ficticia de las pruebas no sale en la portada (`"enPortada": false`).
+
+## ADR-024 · Playas de demostración, con datos simulados que nunca tocan la base real (2/12/2026)
+
+**Decisión.** Una playa puede ser de demostración (`"pagina": { "estado": "demostracion" }` en su `playa.json`) para enseñar cómo se vería sin haber hecho el trabajo de campo. La primera es Las Alcaravaneras: zonas dibujadas sobre la ortofoto, capacidad con el mismo método que el Confital y parámetros orientativos, y respuestas, conteos y avisos inventados. Lo que se simula está en `config/playas/<id>/simulacion.json`; `npm run demo:simular -- <id>` lo carga en una base **local, en memoria** (PGlite), lo exporta con el mismo código que los datos reales (mismas reglas de publicación) y escribe `datos/agregados/<campaña>.json` y `datos/playas/<id>.json`.
+
+**Por qué.** Jose quería enseñar una segunda playa en la demo para el Cabildo, y una sola playa no deja ver que el método sirve para cualquiera. Las respuestas parten del reparto de la encuesta del Confital, con retoques al azar (con semilla: siempre salen las mismas) y ajustes de playa urbana. *Descartado:* escribir los agregados a mano (no pasarían por las reglas de publicación) e inventar citas de personas (los avisos simulados no llevan texto).
+
+**Consecuencias.**
+- Todo lo de una playa de demostración lo dice: su ficha de la portada y su página llevan «Demostración · datos simulados»; cada cifra, «Dato simulado»; sus páginas de detalle y de datos, la etiqueta junto a la miga; su campaña se llama «Demostración…» y su pie lo explica. Un test comprueba que solo las playas de demostración tienen campañas «Demostración…».
+- Los datos simulados **nunca** se cargan en la nube: el generador se niega con una playa que no sea de demostración y no tiene forma de conectarse a Supabase. La exportación desde la nube no toca los archivos de las campañas que no están allí, así que no los borra.
+- En la portada, primero la playa destacada, después las de estudio y al final las de demostración.

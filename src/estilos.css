@@ -297,6 +297,10 @@ p {
   font-size: 0.95rem;
   color: var(--gris);
 }
+.miga .chip {
+  margin-left: 8px;
+  font-size: 0.8rem;
+}
 .miga a {
   color: var(--azul-oscuro);
 }

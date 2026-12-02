@@ -1,0 +1,63 @@
+{
+  "id": "alcaravaneras",
+  "prefijo": "AL",
+  "nombre": "Las Alcaravaneras",
+  "municipio": "Las Palmas de Gran Canaria",
+  "isla": "Gran Canaria",
+  "pagina": {
+    "estado": "demostracion",
+    "lugar": "Alcaravaneras",
+    "resumen": "Playa urbana junto al muelle deportivo. Una demostración, con datos simulados, de cómo se vería otra playa.",
+    "entrada": "Esta página es una demostración: las zonas están dibujadas sobre la foto aérea, pero las respuestas, los conteos y los avisos son inventados. Así se vería una playa urbana dentro del proyecto.",
+    "uso": "B",
+    "apartados": {
+      "cabe": "Cuatro zonas: el agua, la arena, el paseo y las canchas. Cada una con su cálculo, como en el Confital.",
+      "opina": "Respuestas simuladas para enseñar cómo se verían los resultados de la encuesta.",
+      "mejorar": "Puntos simulados en el mapa: basura en la orilla, aseos, accesos, carteles…"
+    },
+    "estudio": "Las zonas, la capacidad, los conteos y los avisos, como se verían en un estudio de verdad. Todo con datos simulados."
+  },
+  "centro": [
+    -15.4289,
+    28.1305
+  ],
+  "tipo": [
+    "urbana"
+  ],
+  "idiomas": [
+    "es",
+    "en"
+  ],
+  "modulos": [],
+  "pie": {
+    "fuentes": "Demostración: respuestas, conteos y avisos simulados; zonas dibujadas sobre la ortofoto."
+  },
+  "zonasCompuestas": [
+    {
+      "id": "arena",
+      "nombre": "Arena",
+      "usos": [
+        "B"
+      ]
+    }
+  ],
+  "conteos": {
+    "periodos": [
+      "Junio",
+      "Julio",
+      "Agosto",
+      "Septiembre"
+    ],
+    "franjas": "8:30–18:30, tramos de una hora",
+    "picos": {
+      "entradas": [
+        "11:30–12:30",
+        "16:30–17:30"
+      ],
+      "salidas": [
+        "13:30–14:30",
+        "17:30–18:30"
+      ]
+    }
+  }
+}

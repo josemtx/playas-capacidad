@@ -11,7 +11,7 @@ test("portada", async ({ page }) => {
   const r = await abrir(page, "/");
   await expect(page.locator("h1")).toHaveText("¿Cuánta gente cabe en nuestras playas?");
   for (const texto of MENU) await expect(page.locator(".cab__menu").getByRole("link", { name: texto, exact: true })).toBeVisible();
-  await expect(page.locator(".pin-playa")).toHaveText(["1El Confital"]);
+  await expect(page.locator(".pin-playa")).toHaveText(["1El Confital", "2Las Alcaravaneras"]);
   await expect(page.locator(".promesa h3")).toHaveText(["Cuánta gente cabe", "Qué opina quien la visita", "Qué se puede mejorar", "Qué proponemos"]);
   expect(await sinDesborde(page)).toBe(0);
   expect(await axe(page)).toEqual([]);
@@ -39,6 +39,16 @@ test("página corta de una playa", async ({ page }) => {
   await expect(page).toHaveURL(/\/playas\/confital\/datos\/$/);
   await page.locator(".miga-barra").getByRole("link", { name: "El Confital" }).click();
   await expect(page).toHaveURL(/\/playas\/confital\/$/);
+});
+
+test("una playa de demostración: su página y su detalle dicen que los datos son simulados", async ({ page }) => {
+  for (const ruta of ["/playas/alcaravaneras/", "/playas/alcaravaneras/estudio/"]) {
+    const r = await abrir(page, ruta);
+    await expect(page.locator(".chip--demo").first()).toHaveText("Demostración · datos simulados");
+    expect(await sinDesborde(page)).toBe(0);
+    expect(await axe(page)).toEqual([]);
+    expect(r.errores).toEqual([]);
+  }
 });
 
 test("el proyecto", async ({ page }) => {

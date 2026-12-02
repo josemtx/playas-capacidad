@@ -1,0 +1,45 @@
+{
+  "nota": "DEMOSTRACIÓN. Datos inventados para enseñar cómo se vería esta playa. Nunca se cargan en la base real: los genera «npm run demo:simular -- alcaravaneras» en una base local, en memoria, y van a datos/ marcados como simulados.",
+  "semilla": 2026,
+  "campana": {
+    "id": "alcaravaneras-demo",
+    "nombre": "Demostración · respuestas simuladas",
+    "inicio": "2026-06-01",
+    "fin": "2026-09-30",
+    "cuestionario": "troncal-1.0"
+  },
+  "respuestas": 236,
+  "parecidoA": "confital-estudio-tfm",
+  "zonas": { "A": 0.2, "B": 0.52, "C": 0.18, "D": 0.1 },
+  "ajustes": {
+    "perfil.procedencia": { "mismo_municipio": 1.6, "turismo_internacional": 1.3 },
+    "uso.medio": { "caminando": 1.3, "transporte_publico": 1.8, "coche": 1.3 },
+    "uso.actividad": { "pasear": 0.25, "surf": 0, "bano": 8, "solarium": 2.2, "reposo": 3, "pesca": 0.2, "cientificas": 0 },
+    "motivo.valora": { "tranquilidad": 0.3, "cercania": 5, "ambiente": 8, "naturalidad": 0.4, "espacio_virgen": 0.2, "entorno": 6 },
+    "espacio": { "muy_amplio": 0.5, "amplio": 0.8, "adecuado": 1.4, "insuficiente": 2.2, "muy_insuficiente": 2 },
+    "saturacion": { "muy_bajo": 0.4, "bajo": 0.5, "alto": 2.4, "muy_alto": 2.5 },
+    "comodidad": { "muy_comodo": 0.6, "incomodo": 1.8 },
+    "servicio.socorrismo": { "bueno": 1.8, "muy_bueno": 1.6 },
+    "servicio.accesibilidad": { "bueno": 1.6, "muy_bueno": 1.4 }
+  },
+  "lugares": {
+    "mismo_municipio": { "Alcaravaneras": 30, "Ciudad Jardín": 12, "Arenales": 10, "Guanarteme": 14, "La Isleta": 6 }
+  },
+  "conteos": {
+    "zona": "arena",
+    "franjas": ["8:30–9:30", "9:30–10:30", "10:30–11:30", "11:30–12:30", "12:30–13:30", "13:30–14:30", "14:30–15:30", "15:30–16:30", "16:30–17:30", "17:30–18:30"],
+    "entradas": [80, 170, 290, 330, 240, 170, 190, 260, 200, 100],
+    "salidas": [10, 30, 80, 160, 240, 210, 130, 170, 280, 330],
+    "otrosAccesos": 1.6,
+    "periodos": { "Junio": 0.75, "Julio": 0.9, "Agosto": 1, "Septiembre": 0.7 },
+    "valle": 0.45
+  },
+  "conflictos": [
+    { "categoria": "LIM", "titulo": "Basura en la orilla después de los fines de semana", "descripcion": "Latas, plásticos y colillas en la orilla los lunes por la mañana.", "estado": "validado", "abierto": "2026-07-13", "avisos": 6, "punto": [-15.4285, 28.1293] },
+    { "categoria": "SER", "titulo": "Pocas duchas y aseos para tanta gente en verano", "descripcion": "Colas en los aseos del paseo en las horas de más gente.", "estado": "asignado", "abierto": "2026-07-02", "avisos": 4, "punto": [-15.4296, 28.1322] },
+    { "categoria": "INF", "titulo": "Baldosas sueltas en una rampa de acceso", "descripcion": "Baldosas levantadas en la rampa que baja del paseo a la arena.", "estado": "resuelto", "abierto": "2026-06-20", "resuelto": "2026-08-05", "avisos": 3, "punto": [-15.42965, 28.1304] },
+    { "categoria": "USO", "titulo": "Juegos de pelota entre quienes toman el sol", "descripcion": "Partidos en la arena junto a la gente tumbada en las horas de más afluencia.", "estado": "validado", "abierto": "2026-08-10", "avisos": 5, "punto": [-15.42925, 28.1311] },
+    { "categoria": "SEN", "titulo": "No hay carteles sobre la calidad del agua", "descripcion": "Nada en la playa dice si el agua es apta para el baño ese día.", "estado": "en_actuacion", "abierto": "2026-06-28", "avisos": 2, "punto": [-15.42955, 28.1293] },
+    { "categoria": "BAN", "titulo": "Barcos fondeados muy cerca de la zona de baño", "descripcion": "Embarcaciones fondeadas a pocos metros de quienes se bañan.", "estado": "validado", "abierto": "2026-08-17", "avisos": 3, "punto": [-15.4282, 28.1316] }
+  ]
+}

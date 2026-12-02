@@ -80,6 +80,26 @@ describe("páginas de la web", () => {
     expect(ejemplo).toContain('<span class="chip">En preparación</span>');
   });
 
+  test("una playa de demostración lo dice en su ficha de la portada, en sus cifras y arriba en todas sus páginas", () => {
+    const portada = generadas["index.html"];
+    // Primero la destacada (estudio real); la de demostración, después
+    expect(portada.indexOf('href="playas/confital/"')).toBeLessThan(portada.indexOf('href="playas/alcaravaneras/"'));
+    expect(portada).toContain('<span class="chip chip--demo">Demostración · datos simulados</span>');
+    const demo = generadas["playas/alcaravaneras/index.html"];
+    expect(demo).toContain('<span class="chip chip--demo">Demostración · datos simulados</span>');
+    expect(cifras(infoPlaya("alcaravaneras")).every((c) => c.nota === "Dato simulado: esta playa es una demostración.")).toBe(true);
+    for (const pagina of ["estudio", "datos"]) expect(generadas[`playas/alcaravaneras/${pagina}/index.html`]).toMatch(/<p class="contenedor miga">.*<span class="chip chip--demo">Demostración · datos simulados<\/span><\/p>/);
+    expect(generadas["playas/confital/datos/index.html"]).not.toContain("chip--demo");
+  });
+
+  test("los datos simulados solo existen para playas de demostración y su campaña lo dice en el nombre", () => {
+    for (const f of readdirSync("datos/agregados").filter((x) => x.endsWith(".json"))) {
+      const ag = JSON.parse(readFileSync(join("datos/agregados", f), "utf-8"));
+      const demo = leerPlaya(ag.playa).playa.pagina?.estado === "demostracion";
+      expect(ag.campana.nombre.startsWith("Demostración"), f).toBe(demo);
+    }
+  });
+
   test("las cifras salen de la configuración y de los datos públicos; sin datos, solo la capacidad", () => {
     expect(cifras(infoPlaya("confital")).map((c) => c.valor)).toEqual(["24", "1.250", "74 %", "174"]);
     expect(cifras(infoPlaya("ejemplo")).map((c) => c.texto)).toEqual([expect.stringMatching(/^personas a la vez caben hoy en /)]);
