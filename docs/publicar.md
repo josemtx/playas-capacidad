@@ -1,42 +1,35 @@
 # Publicar la web (GitHub Pages)
 
-> **Todavía no se ha hecho nunca.** El repositorio no tiene remoto y los flujos de `.github/workflows/` no se han ejecutado. Esto es lo que hay que hacer cuando exista la organización de GitHub. Nada de esto se hace sin el visto bueno de Jose.
+> **Desde el 2/12/2026, la web está en `https://josemtx.github.io/playas-capacidad/`** (repositorio público `josemtx/playas-capacidad`, nombre neutro porque «GeoLab» es provisional). La web antigua, `josemtx.github.io/geolab-confital/`, sigue donde estaba. Ningún cambio en GitHub sin el visto bueno de Jose.
 
-## Qué hace la publicación automática
+## Qué hace la publicación, hoy
 
-`.github/workflows/desplegar.yml` (ADR-015), cada día a las 05:17 UTC y también a mano:
+`.github/workflows/desplegar.yml` (ADR-015), **cada vez que cambia `main`** y también a mano (*Actions → Desplegar → Run workflow*):
 
-1. **Exporta** de la base en la nube los recuentos públicos, con la clave pública (`npm run datos:nube`). Antes comprueba que con esa clave no se pueden leer respuestas, reportes, conflictos sin publicar ni roles; si se pudiera, se para.
-2. **Revisa lo exportado** (`tests/publicado.test.ts`): ningún grupo con menos de 10 respuestas, solo preguntas y respuestas del cuestionario, lugares de las listas, cruces de los que publica la web. Si algo falla, no se publica.
-3. **Guarda en git** los archivos de `datos/` que hayan cambiado, con un commit «Datos: exportación del AAAA-MM-DD». Así cada cifra publicada queda en el historial.
-4. **Compila y despliega** la web en GitHub Pages.
+1. Pasa los tests y valida la configuración de las playas.
+2. Compila la web y la despliega en GitHub Pages.
 
-Al cambiar `main` (un cambio de código o de configuración) se despliega sin exportar.
+Publica **lo que está en el repositorio**, `datos/` incluido. **La exportación diaria desde la base está apagada** (decisión de Jose, 2/12/2026) y **el repositorio no tiene claves de la base**: los formularios publicados (encuesta y avisos) dicen que el envío no está configurado y no mandan nada. Ninguno está enlazado desde la web hasta validar el texto legal (B-04).
 
-De paso, la consulta diaria mantiene activo el proyecto gratuito de Supabase, que se pausa tras una semana sin uso.
+Para actualizar las cifras publicadas a mano: `npm run datos:nube` en local, revisar el cambio (`npx vitest run tests/publicado.test.ts`), guardarlo en git y subirlo.
 
-## Pasos, la primera vez
+## Volver a encender la exportación diaria (cuando Jose lo decida)
 
-1. **Crear el repositorio** en la organización (vacío, sin README) y subir este:
-   ```
-   git remote add origin https://github.com/<organización>/<repositorio>.git
-   git push -u origin main
-   ```
-   Antes de subir: `git log` no debe tener nada que no se quiera publicar (este repositorio nació limpio: sin datos personales ni claves).
-2. **Secretos** (*Settings → Secrets and variables → Actions → New repository secret*):
-   - `SUPABASE_URL`: la dirección del proyecto (`https://<referencia>.supabase.co`);
-   - `SUPABASE_CLAVE_PUBLICA`: la clave pública (`sb_publishable_…`).
-   
-   No son secretos de verdad (van dentro de la página del formulario), pero así no quedan escritos en el repositorio y se cambian sin tocar el código. **La contraseña de la base y la clave secreta no se ponen aquí ni en ningún sitio.**
-3. **Pages:** *Settings → Pages → Build and deployment → Source: GitHub Actions*.
-4. **Permiso de escritura del flujo:** *Settings → Actions → General → Workflow permissions* puede quedarse en «Read repository contents»: el flujo pide el permiso de escritura solo en el trabajo que guarda los datos.
-5. **Primera ejecución, a mano:** *Actions → Desplegar → Run workflow*. Revisar que los tres trabajos (datos, construir y publicar) acaban en verde y abrir la dirección que da el último.
-6. **CI:** el flujo `CI` (tests, build, navegador y Lighthouse) se ejecuta solo en cada cambio. `Informe mensual` valida el PDF con veraPDF por primera vez: mirar su resultado.
+1. **Secretos** (*Settings → Secrets and variables → Actions*): `SUPABASE_URL` y `SUPABASE_CLAVE_PUBLICA` (la pública, `sb_publishable_…`). No son secretos de verdad (van dentro de la página del formulario), pero así no quedan escritos en el repositorio. **La contraseña de la base y la clave secreta no se ponen aquí ni en ningún sitio.** Ojo: con los secretos puestos, los formularios publicados empiezan a enviar a la base.
+2. **Recuperar el trabajo `datos`** de `desplegar.yml` desde el historial de git (commit «Publicar…» del 2/12/2026 y anteriores): exporta con la clave pública tras comprobar que con ella no se lee nada privado, revisa lo exportado con `tests/publicado.test.ts`, guarda en git lo que cambie («Datos: exportación del AAAA-MM-DD») y despliega. Volver a poner el `schedule` (`cron: "17 5 * * *"`) y el `env` con los secretos en el paso de compilar.
+3. De paso, la consulta diaria mantiene activo el proyecto gratuito de Supabase, que se pausa tras una semana sin uso.
+
+## Cómo se hizo la primera vez (2/12/2026)
+
+1. Revisión del historial antes de subir: sin claves reales, sin la dirección de la base, sin datos personales ni correos (solo los de prueba `@ejemplo.org`); construcción y tests en una copia limpia sin `.env`.
+2. `gh repo create josemtx/playas-capacidad --public --source . --push`.
+3. Pages con *Source: GitHub Actions* (`gh api -X POST repos/josemtx/playas-capacidad/pages -f build_type=workflow`).
+4. El primer `push` lanza `Desplegar`; se comprueba que acaba en verde y que la dirección responde.
 
 ## Avisos
 
-- **Protección de `main`:** si se exige que todo cambio entre por *pull request*, el commit automático de los datos será rechazado. O se permite a `github-actions[bot]` saltarse esa regla, o se deja `main` sin esa regla mientras el equipo sea de dos o tres personas.
+- **CI:** el flujo `CI` (tests, build, navegador y Lighthouse) se ejecuta en cada cambio; si falla, no impide publicar, pero hay que mirarlo. `Informe mensual` se ejecuta el día 1 de cada mes y valida el PDF con veraPDF en GitHub.
 - **Flujos programados:** GitHub los desactiva en un repositorio público tras 60 días sin actividad y avisa por correo; se reactivan con un botón.
-- **El formulario** se compila con el resto de la web, pero no está enlazado ni indexado, y solo acepta respuestas si hay una campaña abierta en la base. **No abrir una campaña al público hasta validar el texto legal (B-04).**
+- **Playas de demostración:** sus datos simulados están en `datos/` y se publican con su etiqueta (ADR-024). Nunca se cargan en la base.
 - **Uso comercial:** las condiciones de GitHub Pages no permiten un servicio comercial; cuando lo sea, hay que cambiar de alojamiento (ADR-005).
 - **Dirección propia:** con un dominio, se configura en *Settings → Pages → Custom domain*; los carteles con QR deben generarse con esa dirección definitiva.
