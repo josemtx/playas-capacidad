@@ -82,7 +82,10 @@ test("se modera un reporte, se cambia el estado de un conflicto y se acepta un l
   // Se sugiere el conflicto parecido, pero no se elige solo.
   await expect(page.getByText("Se parece a: «Basura junto al paseo» (misma zona)")).toBeVisible();
   await expect(page.getByLabel("Validarlo como un conflicto nuevo")).toBeChecked();
-  // La foto, privada, se pide al pulsar; el sitio exacto, como coordenadas.
+  // Arriba, lo pendiente; la foto, privada, se pide al pulsar; el sitio exacto, en el plano de su playa.
+  await expect(page.locator(".ges-resumen")).toHaveText("1reporte por moderar1conflicto abierto1lugar por revisar");
+  await expect(page.getByRole("img", { name: "Plano de Playa de ejemplo (ficticia) con el sitio del aviso, en Arena" })).toBeVisible();
+  await expect(page.locator(".ges-plano .ges-marca")).toHaveCount(1);
   await expect(page.getByText("Sitio exacto: 28.00050, -15.49950")).toBeVisible();
   await page.getByRole("button", { name: "Ver la foto" }).click();
   await expect(page.getByRole("img", { name: "Foto del reporte: Basura, Arena" })).toBeVisible();

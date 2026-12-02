@@ -407,6 +407,7 @@ export function paginas(api?: Api): Record<string, string> {
   const conApi = api?.url && api.clave ? { url: api.url.replace(/\/$/, ""), clave: api.clave } : null;
   salida["gestion/index.html"] = rellenar(plantilla("gestion/pagina.html"), { raiz: "../", api: conApi ? new URL(conApi.url).origin : "" }, {
     api_json: JSON.stringify(conApi).replace(/</g, "\\u003c"),
+    planos: idsPlayas().map((id) => `<template data-plano="${id}">${svgZonas(leerPlaya(id))}</template>`).join("\n    "),
   });
   return salida;
 }

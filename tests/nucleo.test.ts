@@ -2,6 +2,7 @@
 import { describe, expect, test } from "vitest";
 import { capacidadEfectiva, capacidadFisica, capacidadReal, capacidadRealPasoAPaso, simularServicios } from "../src/nucleo/capacidad.ts";
 import { conAviso, diferencia, formatoIntervalo, hayCambio, margenMaximo, publicable, wilson } from "../src/nucleo/estadistica.ts";
+import { lonLatDe, xyDe } from "../src/nucleo/reporte.ts";
 
 const PASARELA = [
   { nombre: "Precipitación", conserva: 0.81 },
@@ -51,4 +52,12 @@ describe("intervalos de confianza (Wilson, 95 %)", () => {
     expect(hayCambio(diferencia({ exitos: 80, n: 100 }, { exitos: 40, n: 100 }))).toBe(true);
   });
   test("rechaza proporciones imposibles", () => expect(() => wilson(5, 4)).toThrow());
+});
+
+describe("plano de zonas", () => {
+  test("un punto del plano y sus coordenadas van y vuelven", () => {
+    const proyeccion = "0.88 -13.6 -28.14 50000 10";
+    const [x, y] = xyDe(proyeccion, -15.4289, 28.1305);
+    expect(lonLatDe(proyeccion, x, y)).toEqual([-15.4289, 28.1305]);
+  });
 });

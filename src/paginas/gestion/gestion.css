@@ -200,3 +200,73 @@ select {
   align-items: center;
   text-decoration: none;
 }
+
+/* Lo pendiente, arriba: tres cifras que llevan a su sección */
+.ges-resumen {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0 0 32px;
+}
+.ges-cifra {
+  display: block;
+  padding: 16px 18px;
+  color: inherit;
+  text-decoration: none;
+  background: #f3f4f6;
+  border-radius: 14px;
+}
+.ges-cifra b {
+  display: block;
+  font-size: 2.25rem;
+  line-height: 1.1;
+}
+.ges-cifra--pendiente {
+  color: #fff;
+  background: #0038ff;
+}
+.ges-cifra:hover span {
+  text-decoration: underline;
+}
+@media (max-width: 560px) {
+  .ges-resumen {
+    grid-template-columns: 1fr;
+  }
+  .ges-cifra b {
+    display: inline;
+    margin-right: 8px;
+    font-size: 1.5rem;
+  }
+}
+
+/* El sitio del aviso, sobre el plano de zonas */
+.ges-plano {
+  margin: 12px 0;
+}
+.ges-plano svg {
+  display: block;
+  width: 100%;
+  max-width: 320px;
+  height: auto;
+  background: #f3f4f6;
+  border-radius: 12px;
+}
+.ges-plano path {
+  stroke: #fff;
+  stroke-width: 1.5;
+}
+.ges-plano text {
+  font-size: 13px;
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+  fill: #111827;
+  stroke: #fff;
+  stroke-width: 3px;
+  paint-order: stroke;
+}
+.ges-marca {
+  fill: #e02020;
+  stroke: #fff;
+  stroke-width: 3;
+}

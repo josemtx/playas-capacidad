@@ -7,6 +7,7 @@ import "./gestion.css";
 // Sin tipos generados de la base: las funciones y vistas que usa el panel se describen aquí abajo.
 import { createClient, type Session, type SupabaseClient } from "@supabase/supabase-js";
 import { ESTADOS, mensajeDe, porque, SIGUIENTES } from "../../nucleo/gestion.ts";
+import { xyDe } from "../../nucleo/reporte.ts";
 
 type Hijo = Node | string | null | undefined | false;
 const h = <K extends keyof HTMLElementTagNameMap>(etiqueta: K, atributos: Record<string, string | boolean | undefined> = {}, ...hijos: Hijo[]) => {
@@ -94,6 +95,7 @@ function iniciar(sb: SupabaseClient<any>) {
       return void panel.replaceChildren(h("h1", {}, "Encuestar en persona"), seccionEncuestar(encuestar, true), seccionClave());
     panel.replaceChildren(
       h("h1", {}, "Panel de gestión"),
+      resumen(reportes.data as Reporte[], ks, lugares.data as Lugar[]),
       seccionReportes(reportes.data as Reporte[], ks),
       seccionConflictos(ks),
       seccionLugares(lugares.data as Lugar[]),
@@ -109,6 +111,36 @@ function iniciar(sb: SupabaseClient<any>) {
     if (data.session) await dentro(data.session);
     avisar(hecho);
   };
+
+  // --- Lo pendiente, de un vistazo --------------------------------------------------------------
+  function resumen(rs: Reporte[], ks: Conflicto[], ls: Lugar[]) {
+    const abiertos = ks.filter((k) => !["nuevo", "resuelto", "descartado"].includes(k.estado)).length;
+    const cifra = (n: number, texto: string, ancla: string) =>
+      h("a", { class: `ges-cifra${n ? " ges-cifra--pendiente" : ""}`, href: `#${ancla}` }, h("b", {}, String(n)), h("span", {}, texto));
+    return h(
+      "nav",
+      { class: "ges-resumen", "aria-label": "Lo pendiente" },
+      cifra(rs.length, rs.length === 1 ? "reporte por moderar" : "reportes por moderar", "t-reportes"),
+      cifra(abiertos, abiertos === 1 ? "conflicto abierto" : "conflictos abiertos", "t-conflictos"),
+      cifra(ls.length, ls.length === 1 ? "lugar por revisar" : "lugares por revisar", "t-lugares"),
+    );
+  }
+
+  // El sitio exacto que marcó quien avisa, sobre el plano de zonas de su playa.
+  function enPlano(r: Reporte) {
+    const [lon, lat] = r.punto!.coordinates;
+    const texto = `Sitio exacto: ${lat.toFixed(5)}, ${lon.toFixed(5)}`;
+    const plano = document.querySelector<HTMLTemplateElement>(`template[data-plano="${CSS.escape(r.playa_id)}"]`)?.content.querySelector("svg")?.cloneNode(true) as SVGSVGElement | undefined;
+    if (!plano) return h("p", { class: "ges-meta" }, texto);
+    const [x, y] = xyDe(plano.dataset.proyeccion!, lon, lat);
+    const marca = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    for (const [k, v] of Object.entries({ cx: x, cy: y, r: 7, class: "ges-marca" })) marca.setAttribute(k, String(v));
+    plano.append(marca);
+    plano.setAttribute("role", "img");
+    plano.setAttribute("aria-label", `Plano de ${playa(r.playa_id)} con el sitio del aviso${r.unidad_nombre ? `, en ${r.unidad_nombre}` : ""}`);
+    plano.removeAttribute("aria-hidden");
+    return h("figure", { class: "ges-plano" }, plano, h("figcaption", { class: "ges-meta" }, texto));
+  }
 
   // --- Reportes nuevos -------------------------------------------------------------------------
   function seccionReportes(rs: Reporte[], ks: Conflicto[]) {
@@ -137,7 +169,7 @@ function iniciar(sb: SupabaseClient<any>) {
       h("h3", { id: `${id}-t` }, `${r.categoria_nombre} · ${r.unidad_nombre ?? "sin zona"}`),
       h("p", { class: "ges-meta" }, `${fecha(r.dia)} · ${playa(r.playa_id)}${r.sensible ? " · categoría sensible: nunca se publica con su punto ni su texto" : ""}`),
       r.texto ? h("blockquote", {}, r.texto) : h("p", { class: "ges-ayuda" }, "Sin texto."),
-      r.punto && h("p", { class: "ges-meta" }, `Sitio exacto: ${r.punto.coordinates[1].toFixed(5)}, ${r.punto.coordinates[0].toFixed(5)}`),
+      r.punto && enPlano(r),
       r.tiene_foto && verFoto(r),
       h(
         "fieldset",
