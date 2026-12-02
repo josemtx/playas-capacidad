@@ -1,9 +1,9 @@
-<!-- Pie común de las páginas de cada playa (scripts/paginas.ts). -->
+<!-- Pie común de las páginas públicas (scripts/paginas.ts). Lo del equipo técnico va aparte, discreto. -->
     <footer class="pie">
       <div class="contenedor pie__rejilla">
         <div>
-          <img src="{{raiz}}img/logo-128.webp" alt="Logotipo de {{marca}}" width="64" height="58" />
-          <p><strong>{{marca}}</strong><br />Plataforma de divulgación científica y participación ciudadana.</p>
+          <h3>GeoLab</h3>
+          <p>{{lema}}</p>
         </div>
         <div>
           <h3>Equipo</h3>
@@ -13,5 +13,6 @@
           <h3>Datos y licencias</h3>
           <p>{{{licencias}}}</p>
         </div>
+        <p class="pie__tecnico">Acceso para el equipo técnico: {{{tecnico}}}</p>
       </div>
     </footer>

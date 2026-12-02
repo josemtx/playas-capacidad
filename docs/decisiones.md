@@ -229,3 +229,21 @@ Aprobado por Jose («otras zonas», 30/11/2026). *Descartado:* tapar también el
 **Consecuencias.**
 - El día de apertura de un conflicto nacido de un aviso es el del primer aviso: dice que alguien estuvo allí ese día, no quién.
 - La exportación lee columnas nuevas: hay que aplicar la migración 0015 en la nube antes de `npm run datos:nube`.
+
+## ADR-023 · La cara nueva: la portada presenta el proyecto y cada playa lo enseña funcionando (2/12/2026)
+
+**Decisión.** Desde el cambio de rumbo del 2/12 (una demo que entienda a la primera alguien sin conocimientos técnicos), la web se reorganiza con los bocetos aprobados por Jose (`docs/bocetos/` del proyecto):
+- **Portada** (`index.html`, generada desde `config/web/`): la pregunta, la isla, el mapa con las playas y sus fichas (más un hueco para «la próxima playa»), las cuatro cosas que obtiene cada playa enseñadas con la destacada, cómo se suma una playa en tres pasos y el enlace a «El proyecto».
+- **Página corta de cada playa** (`playas/<id>/`): cifras en azul y sin semáforo, calculadas con su configuración y sus datos públicos (lo técnico, en «¿Qué significa?»); los cuatro apartados con los mismos nombres y el mismo orden que la portada (cuánta gente cabe, qué opina quien la visita, qué se puede mejorar, qué proponemos); participar; y el enlace a su estudio completo.
+- **Estudio completo** (`playas/<id>/estudio/`): la historia del Confital, intacta, o la ficha de las demás. Cada apartado de la página corta lleva a su sección (`historia.json` → `pagina.apartados`) o al panel de datos.
+- **«El proyecto»** (`proyecto/`, texto en `config/web/proyecto.html`): de dónde viene (el TFG y el TFM de Adrián; no hay convenio), cómo se hace, privacidad y equipo.
+- **Menú común de cuatro entradas** en todas las páginas públicas, también en el móvil: Inicio · Playas · El proyecto · Participa. Las que cuelgan de una playa dicen dónde se está («Playas / El Confital / …»). Desaparecen el menú por capítulos de la historia y la barra transparente.
+- **Lo del equipo técnico**, en el pie y discreto: panel de gestión e informe del último mes.
+
+**Por qué.** La revisión con ojos del político (`docs/REVISION_DEMO_POLITICO.md` del proyecto) encontró que no había puerta de entrada, que el ciclo no se veía y que la historia del Confital ocupaba 57 pantallas con 11 entradas de menú. Ahora la página del Confital ocupa 3,5 pantallas en el ordenador y 6 en el móvil, y la portada 4,3 y 8,3. *Descartado:* el semáforo de «salud» (a Jose no le parece agradable para un político ver su playa en rojo, aunque sea la realidad) y dibujar el ciclo como un esquema (lo cuentan las cuatro promesas).
+
+**Consecuencias.**
+- La encuesta no se enlaza desde la página de la playa hasta que el texto legal esté validado (B-04): `encuestaEnlazada` en `config/web/web.json`. Mientras, «Participa» dice que llegará muy pronto (o enlaza el aviso de problemas, si la playa lo admite).
+- La portada y «El proyecto» se generan como las páginas de las playas: `index.html` y `proyecto/` salen de git.
+- Las imágenes de la portada y de los apartados son capturas de la web; hay que rehacerlas cuando cambien las páginas que enseñan (p. ej., tras quitar la jerga).
+- La playa ficticia de las pruebas no sale en la portada (`"enPortada": false`).

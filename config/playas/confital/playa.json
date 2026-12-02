@@ -4,6 +4,21 @@
   "nombre": "El Confital",
   "municipio": "Las Palmas de Gran Canaria",
   "isla": "Gran Canaria",
+  "pagina": {
+    "estado": "estudio",
+    "periodo": "2024–2026",
+    "lugar": "La Isleta",
+    "resumen": "Playa semiurbana de La Isleta. Zonas medidas, personas escuchadas y una ruta propuesta.",
+    "entrada": "Una de las grandes playas semiurbanas de la isla. Aquí está lo que sabemos de ella y lo que se propone para cuidarla.",
+    "uso": "D",
+    "apartados": {
+      "cabe": "Ocho zonas, cada una con su cálculo. En los días de más gente, el área de reposo llega a superar las 83 personas que caben a la vez.",
+      "opina": "Sobre todo gente de la ciudad, que viene a menudo y a pie. La mayoría está cómoda; lo que más pide son servicios.",
+      "mejorar": "Diez puntos localizados junto a quienes la visitan: accesos, pasarela, carteles, aseos… Cada uno con su estado.",
+      "proponemos": "Una ruta de 7,3 km con dos recorridos, por la costa y por la cornisa, y 20 paneles para interpretar el paisaje."
+    },
+    "estudio": "Todo el trabajo de campo, contado paso a paso: cómo se midió, qué dijo la gente y cómo se llegó a la propuesta."
+  },
   "centro": [
     -15.4366,
     28.1622
@@ -24,11 +39,6 @@
     "espacio_protegido"
   ],
   "pie": {
-    "equipo": [
-      "Adrián Cabrera Sánchez (investigación)",
-      "José Mataix Pérez",
-      "Eric Joel Castaño Santana"
-    ],
     "fuentes": "Encuestas y conteos de campo, 2024–2026."
   },
   "estudio": {

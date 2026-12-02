@@ -3,12 +3,7 @@
     "titulo": "¿Cuánta gente cabe en el Confital?",
     "descripcion": "Plataforma de divulgación científica y participación ciudadana sobre la playa del Confital (La Isleta, Las Palmas de Gran Canaria): capacidad de carga, percepción de las personas usuarias y zonas de conflicto.",
     "resumen": "¿Cuánta gente cabe realmente en el Confital? Los resultados de la investigación, y tu voz, en un solo lugar.",
-    "menu": [
-      { "texto": "La historia", "ancla": "historia" },
-      { "texto": "Primera investigación", "ancla": "capacidad" },
-      { "texto": "Segunda investigación", "ancla": "percepcion" },
-      { "texto": "Propuesta", "ancla": "propuesta" }
-    ]
+    "apartados": { "cabe": "capacidad", "mejorar": "conflictos", "proponemos": "propuesta" }
   },
   "portada": {
     "desde": { "centro": [-15.6, 27.95], "zoom": 8.6 },

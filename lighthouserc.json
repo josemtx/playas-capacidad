@@ -2,7 +2,7 @@
   "ci": {
     "collect": {
       "staticDistDir": "./dist",
-      "url": ["http://localhost/playas/confital/", "http://localhost/playas/confital/datos/", "http://localhost/playas/ejemplo/", "http://localhost/playas/ejemplo/encuesta/?canal=EJ-A-01-v1"],
+      "url": ["http://localhost/", "http://localhost/playas/confital/", "http://localhost/playas/confital/estudio/", "http://localhost/playas/confital/datos/", "http://localhost/playas/ejemplo/encuesta/?canal=EJ-A-01-v1"],
       "numberOfRuns": 3,
       "settings": { "onlyCategories": ["performance", "accessibility", "best-practices"] }
     },

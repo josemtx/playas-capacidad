@@ -81,7 +81,7 @@ npm run campana:carteles confital confital-2026 https://<web>/   # carteles con 
 | `src/nucleo/` | Cálculos sin DOM: capacidad de carga, estadística y validación de la configuración y de los cuestionarios |
 | `src/graficos/` | Gráficos SVG (D3) que crean los nodos con la API del DOM |
 | `src/paginas/` | Páginas de la web (código y plantillas comunes): la historia o la ficha de cada playa, su panel de datos, su encuesta y el informe mensual |
-| `playas/` | **Generada, fuera de git:** las páginas de cada playa (`playas/<id>/` y `playas/<id>/datos/`), que `scripts/paginas.ts` crea al arrancar `npm run dev` o `npm run build` |
+| `playas/`, `index.html`, `proyecto/` | **Generadas, fuera de git** (ADR-023): la portada, «El proyecto» y, de cada playa, su página (`playas/<id>/`), su estudio completo (`estudio/`) y su panel (`datos/`), que `scripts/paginas.ts` crea al arrancar `npm run dev` o `npm run build` desde `config/web/` y `config/playas/` |
 | `src/web/` | Utilidades de las páginas: plantillas `html` que escapan los datos, scroll y mapas (MapLibre se carga bajo demanda) |
 | `src/datos/` | Forma de los agregados y carga de la configuración y los agregados en la web |
 | `datos/agregados/` | Agregados públicos por campaña (solo recuentos con n ≥ 10; se versionan) |

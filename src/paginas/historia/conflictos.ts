@@ -58,8 +58,8 @@ export function conflictos({ config, datos }: Contexto) {
   const cont = document.getElementById("mapa-conflictos");
   const panel = document.querySelector<HTMLElement>("[data-conflictos]");
   if (!cont || !panel) return;
-  // Enlace al formulario de avisos (playas/<id>/reportar/), solo si la playa los admite.
-  const avisar = config.playa.reportes?.abierto ? html`<p><a class="boton boton--primario boton--pequeno" href="reportar/">Avisar de un problema</a></p>` : "";
+  // Enlace al formulario de avisos (playas/<id>/reportar/, desde su estudio), solo si la playa los admite.
+  const avisar = config.playa.reportes?.abierto ? html`<p><a class="boton boton--primario boton--pequeno" href="../reportar/">Avisar de un problema</a></p>` : "";
   if (!datos.conflictos.length) {
     cont.closest<HTMLElement>(".conflictos__mapa")!.hidden = true;
     return void poner(panel, html`<p class="conflictos__ayuda">Todavía no hay conflictos publicados en esta playa. Si ves un problema, avísanos: una persona del equipo lo revisará.</p>${avisar}`);

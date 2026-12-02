@@ -4,6 +4,7 @@
   "nombre": "Playa de ejemplo (ficticia)",
   "municipio": "Municipio de ejemplo",
   "isla": "Isla de ejemplo",
+  "enPortada": false,
   "centro": [
     -15.5,
     28.0

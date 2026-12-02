@@ -1,0 +1,53 @@
+<!-- Texto de la página «El proyecto» (scripts/paginas.ts lo mete en src/paginas/proyecto/pagina.html). Lo escribe el equipo. -->
+      <section class="cabeza-proyecto">
+        <div class="contenedor contenedor--estrecho">
+          <p class="miga"><a href="{{raiz}}">Inicio</a> / El proyecto</p>
+          <h1 class="cabeza__titulo">El proyecto</h1>
+          <p class="cabeza__entrada">GeoLab responde a una pregunta sencilla: ¿cuánta gente cabe en una playa sin que se estropee ni deje de ser agradable? Para contestarla medimos su espacio y escuchamos a quien la visita.</p>
+        </div>
+      </section>
+
+      <section class="banda" aria-labelledby="titulo-origen">
+        <div class="contenedor contenedor--estrecho">
+          <h2 class="banda__titulo" id="titulo-origen">De dónde viene</h2>
+          <p class="banda__entrada">GeoLab nace de la investigación de Adrián Cabrera Sánchez sobre el Confital: su trabajo de fin de grado (Universidad de Las Palmas de Gran Canaria, 2025) y su trabajo de fin de máster (Universidad de Zaragoza, 2026). El método de cálculo está publicado en un <a href="https://doi.org/10.1016/j.jort.2026.101079">artículo científico</a>.</p>
+          <p class="banda__entrada">Esta web lleva ese método a cualquier playa, para que lo que piensa la gente llegue a quien puede cambiar las cosas.</p>
+        </div>
+      </section>
+
+      <section class="banda banda--gris" aria-labelledby="titulo-como">
+        <div class="contenedor">
+          <h2 class="banda__titulo" id="titulo-como">Cómo se hace</h2>
+          <ol class="etapas etapas--texto">
+            <li class="etapa">
+              <span class="num" aria-hidden="true">1</span>
+              <h3>El espacio</h3>
+              <p>Dividimos la playa en zonas según cómo es y cómo se usa. En cada una calculamos cuántas personas caben a la vez, con tres filtros: el espacio que hay; lo que lo limita, como la lluvia, el viento o el calor; y los servicios que tiene hoy, como el socorrismo, los aseos o los accesos.</p>
+            </li>
+            <li class="etapa">
+              <span class="num" aria-hidden="true">2</span>
+              <h3>La gente</h3>
+              <p>Contamos a mano cuántas personas entran y preguntamos, con una encuesta corta en el móvil, cómo viven la playa: si les sobra espacio, qué echan en falta, qué les molesta.</p>
+            </li>
+            <li class="etapa">
+              <span class="num" aria-hidden="true">3</span>
+              <h3>La propuesta</h3>
+              <p>Con todo eso se plantean mejoras: rutas, usos para cada zona y carteles que explican el paisaje.</p>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="banda" aria-labelledby="titulo-privacidad">
+        <div class="contenedor contenedor--estrecho">
+          <h2 class="banda__titulo" id="titulo-privacidad">Tu privacidad</h2>
+          <p class="banda__entrada">No pedimos nombre ni correo. Solo publicamos resultados de conjunto: los grupos de menos de 10 respuestas no se muestran, para que nadie pueda ser reconocido. Las fotos que acompañan un aviso se limpian en el propio móvil, sin ubicación ni datos de la cámara, y solo las ve el equipo técnico.</p>
+        </div>
+      </section>
+
+      <section class="banda banda--gris" aria-labelledby="titulo-equipo">
+        <div class="contenedor contenedor--estrecho">
+          <h2 class="banda__titulo" id="titulo-equipo">Quién lo hace</h2>
+          <p class="banda__entrada">{{{equipo}}}</p>
+        </div>
+      </section>

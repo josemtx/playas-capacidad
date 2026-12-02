@@ -19,7 +19,20 @@ export type Playa = {
   // Portada del informe mensual: quién lo firma (también, autor del PDF), logo (ruta en la web) y créditos
   informe?: { autoria: string; logo?: string; participantes?: string[]; instituciones?: string[] };
   conteos?: { periodos: string[]; franjas: string; picos: Record<string, string[]> };
-  pie?: { equipo?: string[]; fuentes?: string }; // pie de sus páginas: equipo y origen de los datos
+  pie?: { fuentes?: string }; // pie de sus páginas: origen de los datos
+  enPortada?: boolean; // false: no sale en la portada (la playa ficticia de las pruebas)
+  // Su página corta (ADR-023): estado del estudio, textos propios y el uso cuya capacidad se destaca.
+  // Sin textos, la página usa los genéricos de cada apartado.
+  pagina?: {
+    estado?: "estudio" | "demostracion";
+    periodo?: string;
+    lugar?: string; // barrio o zona: «La Isleta»
+    resumen?: string; // una línea, en su ficha de la portada
+    entrada?: string;
+    uso?: string;
+    apartados?: Partial<Record<"cabe" | "opina" | "mejorar" | "proponemos", string>>;
+    estudio?: string; // de qué trata su estudio completo
+  };
   // Reporte ciudadano de conflictos (ADR-020): si se admite (no abrirlo antes de validar el texto
   // legal, B-04), cuántos al día como mucho (50 por defecto) y el canal municipal de avisos, si lo hay.
   reportes?: { abierto: boolean; topeDiario?: number; avisos?: { nombre: string; url: string } };
@@ -104,6 +117,8 @@ export function validarPlaya(c: ConfigPlaya): Resultado {
     }
   }
   for (const z of playa.zonasCompuestas ?? []) for (const id of z.usos) error(usos.has(id), `Zona ${z.id}: el uso ${id} no existe en capacidad.json`);
+  error(!playa.pagina?.uso || usos.has(playa.pagina.uso), `pagina.uso: el uso ${playa.pagina?.uso} no existe en capacidad.json`);
+  error(!playa.pagina?.estado || ["estudio", "demostracion"].includes(playa.pagina.estado), `pagina.estado «${playa.pagina?.estado}»: «estudio» o «demostracion»`);
   for (const cod of playa.encuadreSin ?? []) error(enMapa.has(cod), `encuadreSin: la unidad ${cod} no está en unidades.geojson`);
 
   // Taxonomía de conflictos

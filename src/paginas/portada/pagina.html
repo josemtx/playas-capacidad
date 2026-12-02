@@ -1,0 +1,94 @@
+<!doctype html>
+<!-- Portada de la web: generada por scripts/paginas.ts con src/paginas/portada/pagina.html y config/web/. No editar a mano. -->
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; object-src 'none'; base-uri 'self'" />
+    <title>GeoLab · ¿Cuánta gente cabe en nuestras playas?</title>
+    <meta name="description" content="GeoLab mide el espacio de cada playa y escucha a quien la visita: cuánta gente cabe, qué opina, qué se puede mejorar y qué se propone." />
+    <meta property="og:title" content="GeoLab" />
+    <meta property="og:image" content="{{raiz}}img/logo-512.png" />
+    <meta name="theme-color" content="#0038FF" />
+    <link rel="icon" href="{{raiz}}img/favicon.png" />
+  </head>
+  <body>
+    <a class="saltar" href="#contenido">Saltar al contenido</a>
+{{{cabecera}}}
+
+    <main id="contenido">
+      <!-- 1. Qué es, en una frase -->
+      <section class="heroe">
+        <div class="contenedor heroe__rejilla">
+          <div>
+            <h1 class="heroe__titulo">¿Cuánta gente cabe en nuestras playas?</h1>
+            <p class="heroe__entrada">Medimos el espacio de cada playa y escuchamos a quien la visita. Así se sabe cuánta gente cabe, qué piensa la gente y qué se puede mejorar.</p>
+            <div class="botones">
+              <a class="boton boton--primario" href="#playas">Ver las playas</a>
+              <a class="boton boton--blanco" href="#obtiene">Qué obtiene cada playa</a>
+            </div>
+          </div>
+{{{isla}}}
+        </div>
+      </section>
+
+      <!-- 2. Las playas: las que hay y que la siguiente cabe -->
+      <section class="banda" id="playas" aria-labelledby="titulo-playas">
+        <div class="contenedor">
+          <h2 class="banda__titulo" id="titulo-playas">Las playas</h2>
+          <p class="banda__entrada">Cada playa tiene su página, con lo que se sabe de ella y lo que se propone. Elige una para verla o para participar.</p>
+{{{playas}}}
+        </div>
+      </section>
+
+      <!-- 3. Las cuatro cosas que obtiene cada playa: los mismos nombres y el mismo orden que en cada página de playa -->
+      <section class="banda banda--gris" id="obtiene" aria-labelledby="titulo-obtiene">
+        <div class="contenedor">
+          <h2 class="banda__titulo" id="titulo-obtiene">Qué obtiene cada playa</h2>
+          <p class="banda__entrada">{{obtiene}}</p>
+{{{cuatro}}}
+        </div>
+      </section>
+
+      <!-- 4. Cómo se suma una playa: la herramienta ya está hecha -->
+      <section class="banda" id="sumar" aria-labelledby="titulo-sumar">
+        <div class="contenedor">
+          <h2 class="banda__titulo" id="titulo-sumar">Cómo se suma una playa</h2>
+          <p class="banda__entrada">La herramienta ya está hecha. Para una playa nueva hacen falta tres pasos.</p>
+          <ol class="etapas">
+            <li class="etapa">
+              <img class="etapa__imagen etapa__imagen--contener" src="{{web}}img/medimos.webp" alt="" width="530" height="330" loading="lazy" />
+              <h3>1. Medimos la playa</h3>
+              <p>Unos días de trabajo de campo para dibujar sus zonas y medir su espacio.</p>
+            </li>
+            <li class="etapa">
+              <img class="etapa__imagen etapa__imagen--movil" src="{{web}}img/responde.webp" alt="La encuesta en un móvil: ¿en qué zona pasas más tiempo?" width="390" height="750" loading="lazy" />
+              <h3>2. La gente responde</h3>
+              <p>Carteles con un código QR en la playa. Unos minutos desde el móvil, sin nombre ni correo.</p>
+            </li>
+            <li class="etapa">
+              <img class="etapa__imagen" src="{{web}}img/publica.webp" alt="" width="700" height="562" loading="lazy" />
+              <h3>3. Los resultados se publican solos</h3>
+              <p>La web se pone al día con cada tanda de respuestas, siempre con resultados de conjunto y nunca respuestas sueltas.</p>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- 5. Para quien quiere saber más -->
+      <section class="banda banda--azul" aria-labelledby="titulo-proyecto">
+        <div class="contenedor banda__fila">
+          <div>
+            <h2 class="banda__titulo" id="titulo-proyecto">Un proyecto que nace de la investigación</h2>
+            <p class="banda__entrada">{{proyecto}}</p>
+          </div>
+          <a class="boton boton--blanco" href="proyecto/">Conocer el proyecto</a>
+        </div>
+      </section>
+    </main>
+
+{{{pie}}}
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

@@ -4,8 +4,8 @@
 import { expect, test } from "@playwright/test";
 import { abrir, axe, bajarHastaElFinal } from "./comun.ts";
 
-test("ficha de la playa de ejemplo", async ({ page }) => {
-  const r = await abrir(page, "/playas/ejemplo/");
+test("ficha de la playa de ejemplo (su estudio completo)", async ({ page }) => {
+  const r = await abrir(page, "/playas/ejemplo/estudio/");
   await bajarHastaElFinal(page);
   await expect(page.locator("h1")).toHaveText("Playa de ejemplo (ficticia)");
   // Un paso de entrada, uno por zona (Arena y Paseo) y el final con todas
@@ -15,7 +15,7 @@ test("ficha de la playa de ejemplo", async ({ page }) => {
   await expect(page.locator("canvas.maplibregl-canvas")).toHaveCount(1, { timeout: 30_000 });
   await expect(page.locator("#conteos, #percepcion")).toHaveCount(0);
   await expect(page.locator("#conflictos")).toContainText("Todavía no hay conflictos publicados en esta playa.");
-  await expect(page.getByRole("link", { name: "Avisar de un problema" })).toHaveAttribute("href", "reportar/");
+  await expect(page.getByRole("link", { name: "Avisar de un problema" })).toHaveAttribute("href", "../reportar/");
   await expect(page.locator(".conflictos__mapa")).toBeHidden();
   expect(await axe(page)).toEqual([]);
   expect(r.errores).toEqual([]);

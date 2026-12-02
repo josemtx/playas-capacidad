@@ -3,8 +3,9 @@
 import type { DatosPlaya } from "./agregados.ts";
 
 export type Historia = {
-  // Cabecera de su página (scripts/paginas.ts): título, descripción, resumen para compartir y menú.
-  pagina: { titulo: string; descripcion: string; resumen: string; menu: { texto: string; ancla: string }[] };
+  // Cabecera de su página (scripts/paginas.ts): título, descripción, resumen para compartir y la sección
+  // de la historia a la que lleva cada apartado de la página de la playa (ADR-023).
+  pagina: { titulo: string; descripcion: string; resumen: string; apartados: { cabe: string; mejorar?: string; proponemos?: string } };
   portada: { desde: { centro: [number, number]; zoom: number }; hasta: { zoom: number; pitch: number; bearing: number } };
   embudo: { uso: string };
   unidades: { codigos: string[]; titulo: string; texto: string }[];

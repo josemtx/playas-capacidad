@@ -129,7 +129,7 @@ try {
     await pestana.click();
     tarjetas.push(`${await pestana.textContent()}: ${await vista.locator("[data-vista] h3").count()}`);
   }
-  await vista.goto(`http://localhost:4178/playas/${playa}/`, { waitUntil: "networkidle" });
+  await vista.goto(`http://localhost:4178/playas/${playa}/estudio/`, { waitUntil: "networkidle" });
   const enFicha = await vista.locator("#percepcion").count();
   await conDatos.close();
   console.log(`  Panel: ${cifras.match(/^\d+/)?.[0]} voces escuchadas; tarjetas por apartado → ${tarjetas.join(" · ")}`);
@@ -142,7 +142,8 @@ try {
   console.log(`  Informe: ${informe?.archivo ?? "sin datos suficientes en el mes"}`);
   console.log(`  Carteles: ${carteles.archivo} (${carteles.carteles.length} páginas; el QR apunta a http://localhost:4180/)`);
   console.log("  Para verlo: npx vite preview --outDir dist-demo --port 4180");
-  console.log(`    http://localhost:4180/playas/${playa}/            la ficha, ya con «Lo que dice la gente»`);
+  console.log(`    http://localhost:4180/playas/${playa}/            su página, con sus cifras`);
+  console.log(`    http://localhost:4180/playas/${playa}/estudio/    la ficha, ya con «Lo que dice la gente»`);
   console.log(`    http://localhost:4180/playas/${playa}/datos/      el panel`);
   console.log(`    http://localhost:4180/playas/${playa}/encuesta/?canal=${k.campana.canales[0].codigo}   el formulario`);
 } finally {

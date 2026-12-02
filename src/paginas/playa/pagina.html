@@ -1,0 +1,77 @@
+<!doctype html>
+<!-- Página de {{nombre}}: generada por scripts/paginas.ts con src/paginas/playa/pagina.html y config/playas/{{id}}/. No editar a mano. -->
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; object-src 'none'; base-uri 'self'" />
+    <title>GeoLab · {{nombre}}</title>
+    <meta name="description" content="{{nombre}} ({{municipio}}, {{isla}}): cuánta gente cabe, qué opina quien la visita, qué se puede mejorar y qué se propone." />
+    <meta property="og:title" content="GeoLab · {{nombre}}" />
+    <meta property="og:image" content="{{raiz}}img/logo-512.png" />
+    <meta name="theme-color" content="#0038FF" />
+    <link rel="icon" href="{{raiz}}img/favicon.png" />
+  </head>
+  <body data-playa="{{id}}">
+    <a class="saltar" href="#contenido">Saltar al contenido</a>
+{{{cabecera}}}
+
+    <main id="contenido">
+      <div class="contenedor">
+        <p class="miga"><a href="{{raiz}}#playas">Playas</a> / {{nombre}}</p>
+        <!-- 1. Qué playa es, en una frase -->
+        <section class="cabeza">
+          <div>
+{{{chip}}}
+            <h1 class="cabeza__titulo">{{nombre}}</h1>
+            <p class="cabeza__lugar">{{lugar}}</p>
+            <p class="cabeza__entrada">{{entrada}}</p>
+          </div>
+{{{foto}}}
+        </section>
+
+        <!-- 2. Sus cifras, en azul y sin semáforo; lo técnico, en «¿Qué significa?» -->
+        <section class="cifras" aria-label="{{nombre}} en cifras">
+{{{cifras}}}
+        </section>
+      </div>
+
+      <!-- 3. Los cuatro apartados: los mismos que promete la portada, con los mismos nombres -->
+      <section class="banda banda--gris" aria-labelledby="titulo-sabemos">
+        <div class="contenedor">
+          <h2 class="banda__titulo" id="titulo-sabemos">Lo que sabemos {{del}}</h2>
+          <div class="apartados">
+{{{apartados}}}
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Participar -->
+      <section class="banda banda--azul" id="participa" aria-labelledby="titulo-participa">
+        <div class="contenedor banda__fila">
+          <div>
+            <h2 class="banda__titulo" id="titulo-participa">¿Has estado en {{el}}?</h2>
+            <p class="banda__entrada">{{participa}}</p>
+          </div>
+{{{botones}}}
+        </div>
+      </section>
+
+      <!-- 5. Para quien quiere todo el detalle -->
+      <section class="banda" aria-labelledby="titulo-estudio">
+        <div class="contenedor completa">
+          <div>
+            <h2 class="banda__titulo" id="titulo-estudio">{{estudioTitulo}}</h2>
+            <p class="banda__entrada">{{estudioTexto}}</p>
+            <div class="botones"><a class="boton boton--primario" href="estudio/">{{estudioBoton}}</a></div>
+          </div>
+{{{estudioFoto}}}
+        </div>
+      </section>
+    </main>
+
+{{{pie}}}
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

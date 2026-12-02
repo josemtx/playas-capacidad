@@ -1,0 +1,31 @@
+{
+  "lema": "Cuánta gente cabe en las playas y cómo las vive quien las visita.",
+  "proyecto": "GeoLab sale de dos trabajos universitarios sobre el Confital y lleva su método a cualquier playa. Cómo medimos, quién lo hace y cómo protegemos tu privacidad, en una página.",
+  "encuestaEnlazada": false,
+  "equipo": [
+    "Adrián Cabrera Sánchez (investigación)",
+    "José Mataix Pérez",
+    "Eric Joel Castaño Santana"
+  ],
+  "destacada": "confital",
+  "isla": {
+    "imagen": "img/isla.webp",
+    "texto": "Gran Canaria vista desde el aire",
+    "bbox": [
+      -15.86,
+      27.72,
+      -15.34,
+      28.2
+    ]
+  },
+  "mapa": {
+    "imagen": "img/mapa.webp",
+    "texto": "Las Palmas de Gran Canaria desde el aire, con La Isleta arriba",
+    "bbox": [
+      -15.4478,
+      28.118,
+      -15.398,
+      28.1783
+    ]
+  }
+}
