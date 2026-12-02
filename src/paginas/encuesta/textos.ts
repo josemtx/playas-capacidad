@@ -6,7 +6,7 @@ export type Idioma = "es" | "en";
 
 const es = {
   otroIdioma: "English",
-  borrador: "Borrador en pruebas: el texto legal está pendiente de validación. No difundir.",
+  borrador: "Versión de prueba: el texto legal está pendiente de revisión.",
   sinEnvio: "El envío no está configurado: las respuestas no saldrán de este dispositivo.",
   titulo: (playa: string) => `Cuéntanos cómo ves ${playa}`,
   entradilla: "Tu opinión ayuda a cuidar la playa y a mejorar sus servicios.",
@@ -59,7 +59,7 @@ const es = {
 
 const en: typeof es = {
   otroIdioma: "Español",
-  borrador: "Draft under test: the legal text is pending validation. Do not share.",
+  borrador: "Test version: the legal text is pending review.",
   sinEnvio: "Sending is not configured: answers will not leave this device.",
   titulo: (playa) => `Tell us how you find ${playa}`,
   entradilla: "Your opinion helps look after the beach and improve its services.",

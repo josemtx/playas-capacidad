@@ -119,7 +119,7 @@ p {
   padding-bottom: clamp(48px, 6vw, 80px);
 }
 .seccion--puente {
-  background: radial-gradient(ellipse at 50% 0%, #1a2a6b 0%, var(--noche) 70%);
+  background: var(--noche);
   color: #fff;
 }
 
@@ -341,9 +341,7 @@ p {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background:
-    linear-gradient(180deg, rgb(11 16 32 / 0.55) 0%, rgb(11 16 32 / 0) 25%),
-    linear-gradient(20deg, rgb(11 16 32 / 0.92) 0%, rgb(11 16 32 / 0.55) 40%, rgb(11 16 32 / 0) 75%);
+  background: rgb(11 16 32 / 0.6);
 }
 .portada__texto {
   position: relative;
@@ -351,6 +349,10 @@ p {
 }
 .portada .entradilla {
   max-width: 36ch;
+}
+/* Sobre la foto, el celeste se lee mal: en blanco */
+.portada .sobretitulo {
+  color: #fff;
 }
 
 /* --- Línea del tiempo --- */
@@ -368,7 +370,7 @@ p {
   top: 8px;
   bottom: 8px;
   width: 2px;
-  background: linear-gradient(var(--azul), var(--azul-claro));
+  background: var(--azul);
   transform-origin: top;
   transform: scaleY(var(--avance, 0));
 }

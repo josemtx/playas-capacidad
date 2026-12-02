@@ -42,7 +42,8 @@ const FIN = pantallas.length;
 
 // --- Estado, con borrador en el dispositivo (recargar la página no pierde lo respondido) -------
 const BORRADOR = `encuesta:${datos.campana.id}`;
-let idioma: Idioma = navigator.language.toLowerCase().startsWith("es") || !datos.playa.idiomas.includes("en") ? "es" : "en";
+// Siempre empieza en español; quien quiera, la pasa al inglés con su botón.
+let idioma: Idioma = "es";
 let valores: Valores = zonaInicial && preguntaZona ? { [preguntaZona]: zonaInicial } : {};
 let lugarOtro = "";
 let pantalla = -1; // -1: bienvenida; 0…: preguntas; FIN: gracias

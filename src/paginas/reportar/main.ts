@@ -96,25 +96,30 @@ function formulario() {
   const texto = h("textarea", { id: "rep-texto", rows: "4", maxlength: String(MAX_TEXTO), "aria-describedby": "rep-cuenta" });
   const cuenta = h("p", { id: "rep-cuenta", class: "enc-ayuda" }, `0 de ${MAX_TEXTO} caracteres`);
   texto.addEventListener("input", () => (cuenta.textContent = `${texto.value.length} de ${MAX_TEXTO} caracteres`));
-  const archivo = h("input", { type: "file", id: "rep-foto", accept: "image/*", "aria-describedby": "rep-foto-ayuda" });
+  // El selector del navegador («Seleccionar archivo», en su idioma) queda oculto; se pulsa nuestro botón.
+  const archivo = h("input", { type: "file", id: "rep-foto", class: "rep-archivo", accept: "image/*", "aria-describedby": "rep-foto-ayuda" });
+  const botonFoto = h("label", { for: "rep-foto", class: "enc-boton enc-boton--pequeno rep-boton-foto" }, "Añadir una foto");
   const vista = h("img", { class: "rep-vista", alt: "Vista previa de la foto", hidden: true });
   const cajaFoto = h(
     "div",
     { class: "enc-pregunta" },
     h("label", { for: "rep-foto" }, "Foto (opcional)"),
     archivo,
+    botonFoto,
     h("p", { id: "rep-foto-ayuda", class: "enc-ayuda" }, "La foto solo la ve el personal técnico y nunca se publica. Antes de enviarla le quitamos la ubicación y los datos de la cámara. Evita que salgan caras o matrículas."),
     vista,
   );
   archivo.addEventListener("change", async () => {
     foto = null;
     vista.hidden = true;
+    botonFoto.textContent = "Añadir una foto";
     const f = archivo.files?.[0];
     if (!f) return;
     try {
       foto = await limpiar(f);
       vista.src = `data:image/jpeg;base64,${foto}`;
       vista.hidden = false;
+      botonFoto.textContent = "Cambiar la foto";
     } catch {
       archivo.value = "";
       estado.textContent = "No hemos podido leer esa foto. Prueba con otra.";
