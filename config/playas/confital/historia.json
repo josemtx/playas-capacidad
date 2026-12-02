@@ -1,7 +1,7 @@
 {
   "pagina": {
     "titulo": "¿Cuánta gente cabe en el Confital?",
-    "descripcion": "Plataforma de divulgación científica y participación ciudadana sobre la playa del Confital (La Isleta, Las Palmas de Gran Canaria): capacidad de carga, percepción de las personas usuarias y zonas de conflicto.",
+    "descripcion": "Plataforma de divulgación científica y participación ciudadana sobre la playa del Confital (La Isleta, Las Palmas de Gran Canaria): cuánta gente cabe, cómo la vive quien la visita y qué problemas señala.",
     "resumen": "¿Cuánta gente cabe realmente en el Confital? Los resultados de la investigación, y tu voz, en un solo lugar.",
     "apartados": { "cabe": "capacidad", "mejorar": "conflictos", "proponemos": "propuesta" }
   },
@@ -11,13 +11,13 @@
   },
   "embudo": { "uso": "D" },
   "unidades": [
-    { "codigos": ["A2", "A1"], "titulo": "El mar: las zonas de surf", "texto": "La zona submareal, que nunca queda al descubierto, y la intermareal, que la marea cubre y descubre. En las dos se practica surf." },
-    { "codigos": ["B"], "titulo": "Área supramareal", "texto": "La franja de costa por encima de la marea alta. Apenas se usa, así que no se calcula su capacidad." },
-    { "codigos": ["C"], "titulo": "Área de reposo", "texto": "Donde la gente se tumba a descansar y tomar el sol. Aunque es una sola unidad, se calcula en dos partes: la plataforma de madera y las rocas de origen volcánico (depósitos hialoclastíticos)." },
+    { "codigos": ["A2", "A1"], "titulo": "El mar: las zonas de surf", "texto": "La parte que siempre está bajo el agua y la que la marea cubre y descubre. En las dos se practica surf." },
+    { "codigos": ["B"], "titulo": "La franja alta de la costa", "texto": "La franja de costa por encima de la marea alta. Apenas se usa, así que no se calcula su capacidad." },
+    { "codigos": ["C"], "titulo": "Área de reposo", "texto": "Donde la gente se tumba a descansar y tomar el sol. Aunque es una sola zona, se calcula en dos partes: la plataforma de madera y las rocas volcánicas (en el estudio, «depósitos hialoclastíticos»)." },
     { "codigos": ["D"], "titulo": "Pasarela de madera", "texto": "El camino de madera por el que se entra y se pasea junto al mar." },
-    { "codigos": ["E"], "titulo": "Depósitos eólicos", "texto": "Arenas que trae el viento, sobre roca volcánica. Se usan para tomar el sol y para descansar." },
+    { "codigos": ["E"], "titulo": "Arenas del viento", "texto": "Arenas que trae el viento, sobre roca volcánica. Se usan para tomar el sol y para descansar." },
     { "codigos": ["F"], "titulo": "Pista de tierra", "texto": "El camino de tierra que recorre el espacio: para ir en bici, andar o correr." },
-    { "codigos": ["G"], "titulo": "Talud", "texto": "La ladera, degradada por la antigua actividad extractiva y con desprendimientos. No se usa, así que no se calcula su capacidad." }
+    { "codigos": ["G"], "titulo": "La ladera", "texto": "La ladera, dañada por las antiguas canteras y con desprendimientos. No se usa, así que no se calcula su capacidad." }
   ],
   "procedencia": {
     "zona": { "nombre": "Ciudad Baja", "titulo": "Los barrios del istmo y la costa" }

@@ -103,16 +103,16 @@
       <!-- 3 · Primera investigación -->
       <section class="seccion seccion--capitulo" id="capacidad">
         <div class="contenedor contenedor--estrecho">
-          <p class="sobretitulo">Primera investigación · Análisis de la capacidad de acogida y de carga turística · 2024–2025</p>
+          <p class="sobretitulo">Primera investigación · Cuánta gente cabe · 2024–2025</p>
           <h2 class="titular titular--capitulo" data-revelar>¿Cuánta gente cabe en el Confital?</h2>
-          <p class="entradilla" data-revelar>El Confital no es un solo espacio: tiene zonas de surf, plataformas de madera, arenas, caminos y laderas, y cada una se usa de forma distinta. Por eso el primer paso fue dividirlo en <strong>unidades ambientales</strong>, según sus características naturales y su uso.</p>
+          <p class="entradilla" data-revelar>El Confital no es un solo espacio: tiene zonas de surf, plataformas de madera, arenas, caminos y laderas, y cada una se usa de forma distinta. Por eso el primer paso fue dividirlo en <strong>zonas</strong>, según cómo es el terreno y cómo se usa. En el estudio se llaman «unidades ambientales».</p>
         </div>
       </section>
 
-      <!-- 3a · Unidades ambientales (scroll con mapa) -->
-      <section class="scrolly scrolly--mapa" aria-label="Las ocho unidades ambientales del Confital">
+      <!-- 3a · Las zonas (unidades ambientales; scroll con mapa) -->
+      <section class="scrolly scrolly--mapa" aria-label="Las ocho zonas del Confital">
         <div class="scrolly__grafico">
-          <div class="mapa-unidades" id="mapa-unidades" role="img" aria-label="Mapa en 3D del Confital con sus unidades ambientales"></div>
+          <div class="mapa-unidades" id="mapa-unidades" role="img" aria-label="Mapa en 3D del Confital con sus zonas"></div>
           <p class="atribucion">Ortofoto: GRAFCAN – Gobierno de Canarias (CC BY 4.0)</p>
         </div>
         <div class="scrolly__pasos" data-pasos="unidades"></div>
@@ -123,7 +123,7 @@
         <div class="contenedor contenedor--estrecho">
           <p class="sobretitulo">Un ejemplo: la pasarela de madera</p>
           <h2 class="titular" data-revelar>Tres filtros para una cifra.</h2>
-          <p class="entradilla" data-revelar>Para calcular cuánta gente puede estar a la vez en cada unidad se aplican tres filtros, uno detrás de otro. Así funciona con la pasarela de madera por la que se entra a la playa.</p>
+          <p class="entradilla" data-revelar>Para calcular cuánta gente puede estar a la vez en cada zona se aplican tres filtros, uno detrás de otro. Así funciona con la pasarela de madera por la que se entra a la playa.</p>
         </div>
       </section>
       <section class="scrolly" aria-label="Cálculo de la capacidad de la pasarela de madera">
@@ -132,32 +132,33 @@
         </div>
         <div class="scrolly__pasos" data-pasos="embudo">
           <article class="paso">
-            <p class="paso__fase">1 · Capacidad de carga física</p>
+            <p class="paso__fase">Filtro 1 · El espacio</p>
             <h3>¿Cuánta gente cabe por espacio?</h3>
             <p>Se divide la superficie de la pasarela (<span data-embudo="superficie">565</span> metros) entre el espacio que ocupa cada persona al caminar (<span data-embudo="espacio">2</span> metros). Resultado: <strong><span data-embudo="ccf">283</span> personas</strong>.</p>
           </article>
           <article class="paso">
-            <p class="paso__fase">2 · Capacidad de carga real</p>
+            <p class="paso__fase">Filtro 2 · El tiempo y el terreno</p>
             <h3>No todos los días son buenos días</h3>
-            <p>Se descuentan los días en los que el tiempo o el terreno no invitan a ir: precipitación, viento fuerte, recolonización vegetal y estrés térmico.</p>
+            <p>Se descuentan los días en los que el tiempo o el terreno no invitan a ir: lluvia, viento fuerte, calor excesivo y los tramos donde vuelven a crecer las plantas.</p>
             <ul class="factores" data-factores></ul>
             <p>Quedan <strong><span data-embudo="ccr">94</span> personas</strong>.</p>
           </article>
           <article class="paso">
-            <p class="paso__fase">3 · Capacidad de carga efectiva</p>
+            <p class="paso__fase">Filtro 3 · Los servicios</p>
             <h3>Lo que permiten los servicios actuales</h3>
             <p>El último filtro mira los servicios que hay hoy (aseos, socorrismo, accesibilidad, personal…). Se estima que cubren el <strong data-embudo="manejo">25 %</strong> de lo necesario. Resultado: <strong><span data-embudo="cce">24</span> personas a la vez</strong>.</p>
             <p class="nota">Ojo: <span data-embudo="cce">24</span> no es el total del día, sino cuántas personas pueden estar <strong>al mismo tiempo</strong> en la pasarela.</p>
+            <p class="nota">En el estudio, estos tres filtros se llaman capacidad de carga física, real y efectiva.</p>
           </article>
           <article class="paso">
             <p class="paso__fase">¿Y si hubiera más servicios?</p>
             <h3>A más servicios, más capacidad</h3>
-            <p>A mayor cantidad de servicios ofertados, mayor será la cantidad de personas que pueden estar a la vez en una misma unidad. Pruébalo:</p>
+            <p>Cuantos más servicios tenga, más personas pueden estar a la vez en una misma zona sin que se estropee. Pruébalo:</p>
             <label class="deslizador">
               <span>Servicios cubiertos: <strong data-gestion-valor>25 %</strong></span>
               <input type="range" min="25" max="100" step="5" value="25" data-gestion aria-describedby="nota-gestion" />
             </label>
-            <p class="nota" id="nota-gestion">Simulación: capacidad efectiva = capacidad real (<span data-embudo="ccr">94</span>) × servicios cubiertos.</p>
+            <p class="nota" id="nota-gestion">Cómo se calcula: las <span data-embudo="ccr">94</span> personas que deja el segundo filtro, por el porcentaje de servicios cubiertos.</p>
           </article>
         </div>
       </section>
@@ -167,7 +168,7 @@
         <div class="contenedor">
           <div class="contenedor--estrecho sin-margen">
             <p class="sobretitulo">¿Se supera esa capacidad?</p>
-            <h2 class="titular" data-revelar>Conteos de personas con dispositivos manuales.</h2>
+            <h2 class="titular" data-revelar>Contando personas, una a una.</h2>
             <p class="entradilla" data-revelar>Para saberlo se contaron, a mano, las personas que entraban al Confital en días de baja afluencia (laborables) y en días de alta afluencia (fines de semana y festivos). En los días de alta afluencia entran <strong>más de 1.200 personas</strong>, con dos grandes picos: <strong>entre las 10:30 y las 11:30</strong> y <strong>entre las 15:30 y las 16:30</strong>.</p>
           </div>
           <figure class="grafico" data-revelar>
@@ -242,7 +243,7 @@
               <li><span class="muestra" style="--c: var(--pico)"></span>Día de alta afluencia</li>
               <li><span class="muestra muestra--linea"></span>Capacidad: <span data-capacidad-zona>83</span> personas a la vez</li>
             </ul>
-            <p class="fuente">Fuente: conteos manuales en el área de reposo. Capacidad efectiva de la plataforma de madera (11) y de los depósitos hialoclastíticos (72).</p>
+            <p class="fuente">Fuente: conteos manuales en el área de reposo. Capacidad de la plataforma de madera (11) y de las rocas volcánicas (72), con los servicios de hoy.</p>
           </figure>
         </div>
       </section>
@@ -250,7 +251,7 @@
       <!-- Puente a la segunda investigación -->
       <section class="seccion seccion--puente" id="percepcion">
         <div class="contenedor contenedor--estrecho centrado">
-          <p class="sobretitulo sobretitulo--claro">Segunda investigación · Análisis de la capacidad de carga perceptual · 2025–2026</p>
+          <p class="sobretitulo sobretitulo--claro">Segunda investigación · Cómo se siente la gente · 2025–2026</p>
           <h2 class="titular titular--capitulo" data-revelar>Pero un número no lo dice todo.<br /><span class="azul-claro">¿Cómo se siente la gente?</span></h2>
           <p class="entradilla entradilla--clara" data-revelar>Que se supere la capacidad no significa que la gente esté incómoda. Por eso, la segunda investigación preguntó a quienes visitan el Confital: quiénes son, por qué vienen, cómo usan el espacio, cómo se sienten y qué mejorarían.</p>
           <div class="fuente-datos" data-fuente></div>
@@ -290,10 +291,10 @@
         </div>
       </section>
 
-      <!-- 5 · Mapa de conflictos (SIG participativo) -->
+      <!-- 5 · Mapa de conflictos (SIG participativo: lo que la gente señala en el mapa) -->
       <section class="seccion" id="conflictos" aria-labelledby="titulo-conflictos">
         <div class="contenedor">
-          <p class="sobretitulo">Mapa de conflictos · SIG participativo</p>
+          <p class="sobretitulo">Mapa de conflictos · Lo que la gente señaló</p>
           <h2 class="titular" id="titulo-conflictos" data-revelar>¿Dónde están los problemas?</h2>
           <p class="entradilla" data-revelar>Quienes respondieron a la encuesta señalaron lo que les molesta o les preocupa del Confital. Cada número es un conflicto: púlsalo para ver en qué consiste y lo que dijeron.</p>
           <div class="conflictos">
@@ -309,15 +310,15 @@
       <!-- 6 · Propuesta de solución (ruta interpretativa de Castaño-Santana, 2025) -->
       <section class="seccion seccion--capitulo" id="propuesta">
         <div class="contenedor contenedor--estrecho">
-          <p class="sobretitulo">Propuesta de solución · Ruta interpretativa Las Coloradas–El Confital</p>
+          <p class="sobretitulo">Propuesta · Una ruta con carteles de Las Coloradas al Confital</p>
           <h2 class="titular titular--capitulo" data-revelar>¿Por dónde se puede pasar?</h2>
-          <p class="entradilla" data-revelar>Las personas usuarias piden saber cuáles son las zonas de libre tránsito y cuáles las restringidas. Por eso es esencial delimitar las áreas transitables y las que no lo son.</p>
-          <p class="entradilla" data-revelar>Hay dos antecedentes: los senderos del <strong>Plan Especial del Paisaje Protegido de La Isleta</strong> (BOC núm. 218, de 5 de noviembre de 2010) y la propuesta de <strong>Castaño-Santana (2025)</strong>: un sendero interpretativo con un conjunto de paneles informativos. Es la que planteamos.</p>
+          <p class="entradilla" data-revelar>Quienes visitan el Confital piden saber por dónde se puede pasar y por dónde no. Por eso hace falta marcar bien los caminos.</p>
+          <p class="entradilla" data-revelar>Hay dos antecedentes: los senderos del <strong>Plan Especial del Paisaje Protegido de La Isleta</strong> (BOC núm. 218, de 5 de noviembre de 2010) y la propuesta de <strong>Castaño-Santana (2025)</strong>: un sendero con carteles que explican el paisaje. Es la que planteamos.</p>
         </div>
       </section>
-      <section class="scrolly scrolly--mapa" aria-label="Propuesta de ruta interpretativa por la costa y la cornisa del Confital">
+      <section class="scrolly scrolly--mapa" aria-label="Propuesta de ruta por la costa y la parte alta del Confital">
         <div class="scrolly__grafico">
-          <div class="mapa-unidades mapa-propuesta" id="mapa-propuesta" role="region" aria-label="Mapa de la ruta interpretativa propuesta, con sus tramos y paneles"></div>
+          <div class="mapa-unidades mapa-propuesta" id="mapa-propuesta" role="region" aria-label="Mapa de la ruta propuesta, con sus tramos y carteles"></div>
           <p class="atribucion">Ortofoto: GRAFCAN – Gobierno de Canarias (CC BY 4.0) · Ruta: Castaño-Santana (2025)</p>
         </div>
         <div class="scrolly__pasos" data-pasos="propuesta"></div>

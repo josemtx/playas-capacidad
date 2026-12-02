@@ -80,7 +80,7 @@
             "espacioPorPersona": 2,
             "factores": [
               {
-                "nombre": "Precipitación",
+                "nombre": "Lluvia",
                 "icono": "🌧️",
                 "conserva": 0.81
               },
@@ -90,12 +90,12 @@
                 "conserva": 0.61
               },
               {
-                "nombre": "Recolonización vegetal",
+                "nombre": "Plantas que vuelven a crecer",
                 "icono": "🌱",
                 "conserva": 0.71
               },
               {
-                "nombre": "Estrés térmico",
+                "nombre": "Calor excesivo",
                 "icono": "🌡️",
                 "conserva": 0.95
               }

@@ -123,7 +123,7 @@ export function conflictos({ config, datos }: Contexto) {
       <h3 class="conflictos__titulo">${c.corto}</h3>
       <p class="conflictos__estado"><strong>${c.estado[0]}</strong><br />${c.estado[1]}</p>
       ${c.texto ? html`<p>${c.texto}</p>` : ""}
-      ${c.citas.length ? html`<h4>Lo que dicen las personas usuarias</h4>${c.citas.map((x) => html`<blockquote class="conflictos__cita"><p>«${x}»</p></blockquote>`)}` : ""}`,
+      ${c.citas.length ? html`<h4>Lo que dicen quienes la visitan</h4>${c.citas.map((x) => html`<blockquote class="conflictos__cita"><p>«${x}»</p></blockquote>`)}` : ""}`,
     );
   };
   panel.addEventListener("click", (e) => {

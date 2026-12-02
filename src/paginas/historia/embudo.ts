@@ -30,7 +30,7 @@ export function embudo({ config, historia }: Contexto) {
   const c = 24;
   const puntos = rango.map((r, i) => s("circle", { "data-r": r, cx: (i % COLS) * c + c / 2, cy: Math.floor(i / COLS) * c + c / 2, r: 8 }) as SVGCircleElement);
   const svg = s("svg", { viewBox: `0 0 ${COLS * c} ${Math.ceil(TOTAL / COLS) * c}`, role: "img", "aria-label": "Cada punto es una persona" }, ...puntos);
-  poner(cont, html`<div aria-live="polite"><div class="embudo__cifra" data-cifra>${TOTAL}</div><p class="embudo__etiqueta" data-etiqueta>personas · capacidad de carga física</p></div>`);
+  poner(cont, html`<div aria-live="polite"><div class="embudo__cifra" data-cifra>${TOTAL}</div><p class="embudo__etiqueta" data-etiqueta>personas caben por espacio</p></div>`);
   cont.prepend(svg);
   const cifra = cont.querySelector<HTMLElement>("[data-cifra]")!;
   const etiqueta = cont.querySelector<HTMLElement>("[data-etiqueta]")!;
@@ -84,7 +84,7 @@ export function embudo({ config, historia }: Contexto) {
     limpiar();
     if (i === 0) {
       pintar(TOTAL);
-      contar(TOTAL, "personas · capacidad de carga física");
+      contar(TOTAL, "personas caben por espacio");
     } else if (i === 1) {
       // Cada factor se come su parte, uno detrás de otro.
       ETAPAS.forEach((n, k) =>
@@ -92,13 +92,13 @@ export function embudo({ config, historia }: Contexto) {
           window.setTimeout(() => {
             lista?.querySelectorAll("li").forEach((li, j) => li.classList.toggle("activo", j === k));
             pintar(n);
-            contar(n, k === ETAPAS.length - 1 ? "personas · capacidad de carga real" : factores[k].nombre.toLowerCase());
+            contar(n, k === ETAPAS.length - 1 ? "personas, descontando el mal tiempo y el terreno" : factores[k].nombre.toLowerCase());
           }, k * 900),
         ),
       );
     } else if (i === 2) {
       pintar(EFECTIVA);
-      contar(EFECTIVA, "personas a la vez · capacidad de carga efectiva", "embudo__cifra--efectiva");
+      contar(EFECTIVA, "personas a la vez con los servicios de hoy", "embudo__cifra--efectiva");
     } else simular();
   });
 }

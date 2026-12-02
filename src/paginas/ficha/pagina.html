@@ -29,14 +29,15 @@
 
       <section class="seccion" id="zonas" aria-labelledby="titulo-zonas">
         <div class="contenedor contenedor--estrecho">
-          <p class="sobretitulo">Capacidad de carga</p>
+          <p class="sobretitulo">Cuánta gente cabe</p>
           <h2 class="titular" id="titulo-zonas" data-revelar>¿Cuánta gente cabe en cada zona?</h2>
-          <p class="entradilla" data-revelar>La playa se divide en <strong>unidades ambientales</strong> según sus características y su uso. Para cada una se calcula cuántas personas pueden estar <strong>a la vez</strong> con tres filtros: el espacio que hay (capacidad física), lo que lo limita, como el clima (capacidad real), y los servicios que hay hoy (capacidad efectiva).</p>
+          <p class="entradilla" data-revelar>La playa se divide en <strong>zonas</strong> según cómo es el terreno y cómo se usa. Para cada una se calcula cuántas personas pueden estar <strong>a la vez</strong> con tres filtros: el espacio que hay; lo que lo limita, como el mal tiempo; y los servicios que tiene hoy.</p>
+          <p class="nota">En el estudio, las zonas se llaman «unidades ambientales» y los tres filtros, capacidad de carga física, real y efectiva.</p>
         </div>
       </section>
-      <section class="scrolly scrolly--mapa" aria-label="Unidades ambientales {{del}}">
+      <section class="scrolly scrolly--mapa" aria-label="Las zonas {{del}}">
         <div class="scrolly__grafico">
-          <div class="mapa-unidades" id="mapa-unidades" role="img" aria-label="Mapa en 3D {{del}} con sus unidades ambientales"></div>
+          <div class="mapa-unidades" id="mapa-unidades" role="img" aria-label="Mapa en 3D {{del}} con sus zonas"></div>
           <p class="atribucion">Ortofoto: GRAFCAN – Gobierno de Canarias (CC BY 4.0)</p>
         </div>
         <div class="scrolly__pasos" data-pasos="unidades"></div>
@@ -46,7 +47,7 @@
       <section class="seccion seccion--gris" id="conteos" aria-labelledby="titulo-conteos">
         <div class="contenedor">
           <div class="contenedor--estrecho sin-margen">
-            <p class="sobretitulo">Conteos de campo</p>
+            <p class="sobretitulo">Contando personas</p>
             <h2 class="titular" id="titulo-conteos" data-revelar>¿Cuánta gente viene?</h2>
             <p class="entradilla" data-revelar>Se contaron a mano las personas que entraban a la playa en días de baja afluencia (laborables) y de alta afluencia (fines de semana y festivos).</p>
           </div>
@@ -67,7 +68,7 @@
           <figure class="grafico" data-revelar>
             <figcaption>
               <h3>Máximo de personas a la vez: {{zona}}</h3>
-              <p>El momento de mayor afluencia de cada día de conteo, frente a su capacidad efectiva.</p>
+              <p>El momento de mayor afluencia de cada día de conteo, frente a lo que cabe con los servicios de hoy.</p>
             </figcaption>
             <div class="grafico__lienzo" id="grafico-reposo"></div>
             <ul class="leyenda leyenda--fija">

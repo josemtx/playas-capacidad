@@ -7,7 +7,7 @@ const PESTANAS = ["quien", "motivos", "habitos", "sensacion", "gestion", "cruces
 test("panel de datos del Confital", async ({ page }) => {
   const r = await abrir(page, "/playas/confital/datos/");
   await expect(page.locator("[data-kpis] .kpi b")).toHaveText(["174", "58 %", "64 %", "74 %", "75 %"]);
-  await expect(page.locator("[data-kpis] .kpi small").first()).toContainText("IC 95 %");
+  await expect(page.locator("[data-kpis] .kpi small").first()).toContainText("Con su margen de error: entre");
   for (const id of PESTANAS) {
     await page.click(`[data-pestana="${id}"]`);
     await bajarHastaElFinal(page);

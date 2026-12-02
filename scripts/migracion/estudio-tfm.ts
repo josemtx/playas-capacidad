@@ -58,7 +58,7 @@ export function sqlEstudio(dir = DATOS_PILOTO) {
       preguntas: cuestionario.preguntas,
       publicada: dias[0],
     }),
-    insertar("campana", { id: CAMPANA, playa_id: "confital", version_id: VERSION, nombre: "Estudio TFM (línea de base)", inicio: dias[0], fin: dias[dias.length - 1], modo: "mixto", activa: false }),
+    insertar("campana", { id: CAMPANA, playa_id: "confital", version_id: VERSION, nombre: "Encuesta del estudio", inicio: dias[0], fin: dias[dias.length - 1], modo: "mixto", activa: false }),
   );
 
   for (const r of encuestas) {

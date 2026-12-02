@@ -18,11 +18,11 @@ const etiquetaUso = (u: Unidad, id: string, nombre: string) =>
 
 const ficha = (unidades: Unidad[], varias: boolean): Html =>
   html`${unidades.map(
-    (u) => html`<div class="cifras-unidad"><span class="chip-unidad" style="--c:${u.color}"><i></i>${varias ? u.nombre : `Unidad ${u.codigo}`}</span>${
+    (u) => html`<div class="cifras-unidad"><span class="chip-unidad" style="--c:${u.color}"><i></i>${varias ? u.nombre : `Zona ${u.codigo}`}</span>${
       u.usos.length
         ? u.usos.map((x) => {
             const etq = etiquetaUso(u, x.id, x.nombre);
-            return html`${etq ? html`<p class="cifras-unidad__uso">${etq}</p>` : ""}${fila("Capacidad de carga física", x.ccf, x.ccf)}${fila("Capacidad de carga real", x.ccr, x.ccf)}${fila("Capacidad de carga efectiva", x.cce, x.ccf, true)}`;
+            return html`${etq ? html`<p class="cifras-unidad__uso">${etq}</p>` : ""}${fila("Por espacio", x.ccf, x.ccf)}${fila("Con el tiempo y el terreno", x.ccr, x.ccf)}${fila("Con los servicios de hoy", x.cce, x.ccf, true)}`;
           })
         : html`<p class="nota">${u.nota ?? "Sin cálculo"}</p>`
     }</div>`,
@@ -42,9 +42,9 @@ export function unidades({ config, historia }: Contexto) {
 
   poner(
     pasosEl,
-    html`<article class="paso"><p class="paso__fase">Zonificación</p><h3>${config.unidades.features.length} unidades ambientales</h3><p>Cada unidad agrupa una porción de ${config.playa.nombre} con características y usos parecidos. ${historia ? "Vamos a recorrerlas del mar a la ladera." : "Vamos a recorrerlas una a una."}</p></article>${PASOS.map(
-      (p) => html`<article class="paso"><p class="paso__fase">Unidad ${p.codigos.join(" y ")}</p><h3>${p.titulo}</h3><p>${p.texto}</p>${ficha(de(p.codigos), p.codigos.length > 1)}</article>`,
-    )}<article class="paso"><p class="paso__fase">Todas juntas</p><h3>${config.playa.nombre}, pieza a pieza</h3><p>Ahora puedes tocar cualquier unidad del mapa para ver su ficha.</p><div data-ficha-libre><p class="nota">Toca una unidad del mapa.</p></div></article>`,
+    html`<article class="paso"><p class="paso__fase">Las zonas</p><h3>${config.unidades.features.length} zonas</h3><p>Cada zona agrupa una porción de ${config.playa.nombre} con características y usos parecidos. ${historia ? "Vamos a recorrerlas del mar a la ladera." : "Vamos a recorrerlas una a una."}</p></article>${PASOS.map(
+      (p) => html`<article class="paso"><p class="paso__fase">Zona ${p.codigos.join(" y ")}</p><h3>${p.titulo}</h3><p>${p.texto}</p>${ficha(de(p.codigos), p.codigos.length > 1)}</article>`,
+    )}<article class="paso"><p class="paso__fase">Todas juntas</p><h3>${config.playa.nombre}, pieza a pieza</h3><p>Ahora puedes tocar cualquier zona del mapa para ver su ficha.</p><div data-ficha-libre><p class="nota">Toca una zona del mapa.</p></div></article>`,
   );
 
   const zonas = config.unidades;
@@ -56,7 +56,7 @@ export function unidades({ config, historia }: Contexto) {
   alAcercarse(cont, async () => {
     const { MapaGL, estiloOrto } = await cargarMapa();
     type Expr = import("../../web/mapa-gl.ts").ExpressionSpecification;
-    const mapa = new MapaGL({ container: cont, style: estiloOrto(), locale: { "Map.Title": "Mapa de las unidades ambientales" }, bounds: unir(todas), fitBoundsOptions: { padding: 40 }, pitch: 55, bearing: 40, attributionControl: false, fadeDuration: 0 });
+    const mapa = new MapaGL({ container: cont, style: estiloOrto(), locale: { "Map.Title": "Mapa de las zonas" }, bounds: unir(todas), fitBoundsOptions: { padding: 40 }, pitch: 55, bearing: 40, attributionControl: false, fadeDuration: 0 });
     // Sin gestos (el scroll es de la página), pero con clics para la ficha final.
     mapa.scrollZoom.disable();
     mapa.dragPan.disable();

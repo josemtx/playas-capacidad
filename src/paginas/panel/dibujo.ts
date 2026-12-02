@@ -59,9 +59,9 @@ export function dibujarKpis(el: Element, kpis: Kpi[]) {
       d.append(h("b", undefined, k.valor), h("span", undefined, k.texto));
       if (k.ic) {
         const ic = h("small");
-        const abbr = h("abbr", undefined, "IC 95 %");
-        abbr.title = "intervalo de confianza del 95 %";
-        ic.append(abbr, `: ${Math.round(100 * k.ic.inf)}–${Math.round(100 * k.ic.sup)} %`);
+        // En palabras llanas; el nombre técnico queda en la ayuda emergente.
+        ic.title = "Intervalo de confianza del 95 %";
+        ic.textContent = `Con su margen de error: entre ${Math.round(100 * k.ic.inf)} y ${Math.round(100 * k.ic.sup)} %`;
         d.append(ic);
       }
       return d;

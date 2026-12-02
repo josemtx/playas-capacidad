@@ -2,7 +2,7 @@
   "playa": "confital",
   "campana": {
     "id": "confital-estudio-tfm",
-    "nombre": "Estudio TFM (línea de base)",
+    "nombre": "Encuesta del estudio",
     "inicio": "2025-12-30",
     "fin": "2026-04-21",
     "cuestionario": "estudio-tfm-2025"
