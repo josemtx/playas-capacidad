@@ -22,25 +22,6 @@ export const numeroES = (n: number) => Math.round(n).toLocaleString("es-ES", { u
 export const pct = (a: number, b: number) => `${Math.round((100 * a) / (b || 1))} %`;
 export const lista = (xs: string[]) => (xs.length > 1 ? `${xs.slice(0, -1).join(", ")} y ${xs.at(-1)}` : (xs[0] ?? ""));
 
-// Titulares que aparecen palabra a palabra (solo texto escrito en la página, nunca datos).
-export function partirPalabras(raiz: ParentNode = document) {
-  raiz.querySelectorAll<HTMLElement>("[data-palabras]").forEach((el) => {
-    let i = 0;
-    const trozos = [...el.childNodes].flatMap((n): (string | Node)[] => (n.nodeName === "BR" ? [n] : (n.textContent ?? "").split(/\s+/).filter(Boolean)));
-    el.replaceChildren(
-      ...trozos.flatMap((t, k): (string | Node)[] => {
-        if (typeof t !== "string") return [t];
-        const fuera = document.createElement("span"), dentro = document.createElement("span");
-        fuera.className = "palabra";
-        dentro.style.transitionDelay = `${i++ * 70}ms`;
-        dentro.textContent = t;
-        fuera.append(dentro);
-        return k < trozos.length - 1 && typeof trozos[k + 1] === "string" ? [fuera, " "] : [fuera];
-      }),
-    );
-    el.setAttribute("data-revelar", "");
-  });
-}
 
 // Aparición suave de todo lo marcado con data-revelar.
 export function revelar() {

@@ -78,7 +78,7 @@ async function informe() {
         ${autoria?.logo ? html`<img class="informe-portada__logo" src="../${autoria.logo}" alt="${autoria.autoria}" width="96" height="86" />` : ""}
         <p class="sobretitulo">Informe mensual de percepción</p>
         <h1 class="informe-portada__titulo">${config.playa.nombre} <span>${nombreMes(mes)}</span></h1>
-        <p class="informe-portada__lugar">${config.playa.municipio} · ${config.playa.isla}</p>
+        <p class="informe-portada__lugar">${config.playa.municipio}, ${config.playa.isla}</p>
       </div>
       <dl class="informe-datos">
         <div><dt>Respuestas del mes</dt><dd>${r.n} (${modos})</dd></div>

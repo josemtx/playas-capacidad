@@ -43,8 +43,8 @@
   --tracking-titular: -0.02em;
 
   /* --- Forma: 3 radios --- */
-  --r-pequeno: 6px; /* etiquetas, avisos, controles pequeños */
-  --r-medio: 12px; /* tarjetas, imágenes, mapas, botones y campos */
+  --r-pequeno: 6px; /* controles de hasta 44 px de alto (menú, pestañas, filtros), etiquetas y avisos */
+  --r-medio: 12px; /* tarjetas, imágenes, mapas, botones grandes y campos; las tarjetas, sin sombra */
   --r-redondo: 999px; /* círculos: puntos, pines, barras de progreso */
 }
 

@@ -173,7 +173,7 @@ export function cifras({ config, publicos, ag }: Info) {
 }
 
 const chip = (p: Playa) =>
-  p.pagina?.estado === "estudio" ? `<span class="chip chip--estudio">Estudio completo${p.pagina.periodo ? ` · ${esc(p.pagina.periodo)}` : ""}</span>`
+  p.pagina?.estado === "estudio" ? `<span class="chip chip--estudio">Estudio completo${p.pagina.periodo ? `, ${esc(p.pagina.periodo)}` : ""}</span>`
   : p.pagina?.estado === "demostracion" ? `<span class="chip chip--demo">Demostración · datos simulados</span>`
   : `<span class="chip">En preparación</span>`;
 // Ancho y alto de una imagen WebP, leídos de su cabecera: con ellos la página no salta al cargarla.
@@ -286,7 +286,7 @@ function paginasWeb(web: Web, infos: Info[]): Record<string, string> {
         `                <span class="num" aria-hidden="true">${k + 1}</span>`,
         `                <h3>${a.titulo}</h3>`,
         `                <p>${a.texto}</p>`,
-        ...(destacada && destino ? [`                <a class="enlace" href="playas/${destacada.id}/${destino}">Verlo en ${esc(destacada.el)}<span aria-hidden="true"> →</span></a>`] : []),
+        ...(destacada && destino ? [`                <a class="enlace" href="playas/${destacada.id}/${destino}">Verlo en ${esc(destacada.el)}</a>`] : []),
         `              </div>`,
         `            </li>`,
       ].join("\n");
@@ -328,7 +328,7 @@ function paginaPlaya(web: Web, info: Info, encuesta: boolean) {
       `                <span class="num" aria-hidden="true">${k + 1}</span>`,
       `                <h3>${a.titulo}</h3>`,
       `                <p>${esc(texto)}</p>`,
-      ...(destino ? [`                <span class="enlace">${a.ver}<span aria-hidden="true"> →</span></span>`] : []),
+      ...(destino ? [`                <span class="enlace">${a.ver}</span>`] : []),
       `              </div>`,
     ];
     return destino
@@ -346,7 +346,7 @@ function paginaPlaya(web: Web, info: Info, encuesta: boolean) {
     : "Muy pronto podrás contarnos cómo la ves, desde aquí o con los códigos QR de la playa.";
   return rellenar(leer("src/paginas/playa/pagina.html"), {
     id, raiz, nombre: playa.nombre, municipio: playa.municipio, isla: playa.isla, el: info.el, del: info.del,
-    lugar: playa.pagina?.lugar ? `${playa.pagina.lugar} · ${playa.municipio}` : playa.municipio,
+    lugar: playa.pagina?.lugar ? `${playa.pagina.lugar}, ${playa.municipio}` : playa.municipio,
     entrada: playa.pagina?.entrada ?? `Playa de ${playa.municipio} (${playa.isla}).`,
     participa,
     estudioTitulo: historia ? "La investigación completa" : "Todo el detalle",

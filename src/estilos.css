@@ -7,7 +7,6 @@
   --ancho: 1200px;
   --ancho-estrecho: 760px;
   --alto-cab: 68px; /* la cabecera común, fija arriba */
-  --sombra: 0 1px 2px rgb(12 22 36 / 0.04), 0 12px 32px rgb(12 22 36 / 0.08);
   --muelle: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -114,10 +113,8 @@ p {
 .sobretitulo {
   font-size: var(--t-pequeno);
   font-weight: var(--peso-medio);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
   color: var(--azul);
-  margin-bottom: 20px;
+  margin-bottom: 12px;
 }
 .sobretitulo--claro {
   color: var(--azul-claro);
@@ -183,11 +180,11 @@ p {
   align-items: center;
   gap: 8px;
   padding: 16px 28px;
-  border-radius: var(--r-redondo);
+  border-radius: var(--r-medio);
   font-weight: var(--peso-medio);
   font-size: var(--t-cuerpo);
   text-decoration: none;
-  transition: transform 0.3s var(--muelle), background 0.2s, box-shadow 0.3s;
+  transition: transform 0.3s var(--muelle), background 0.2s;
 }
 .boton:hover {
   transform: translateY(-2px);
@@ -195,24 +192,21 @@ p {
 .boton--primario {
   background: var(--azul);
   color: #fff;
-  box-shadow: 0 8px 24px rgb(0 56 255 / 0.35);
 }
 .boton--primario:hover {
   background: var(--azul-oscuro);
 }
 .boton--claro {
-  background: rgb(255 255 255 / 0.14);
   color: #fff;
-  border: 1px solid rgb(255 255 255 / 0.4);
-  backdrop-filter: blur(8px);
+  border: 2px solid #fff;
 }
 .boton--claro:hover {
-  background: rgb(255 255 255 / 0.24);
+  background: rgb(255 255 255 / 0.14);
 }
 .boton--pequeno {
   padding: 10px 20px;
+  border-radius: var(--r-pequeno);
   font-size: var(--t-pequeno);
-  box-shadow: none;
 }
 
 /* --- Cabecera común (ADR-023): la marca y cuatro entradas, también en el móvil --- */
@@ -255,7 +249,7 @@ p {
   min-height: 44px; /* objetivo táctil cómodo: se usa en la playa, con una mano */
   white-space: nowrap;
   padding: 0 14px;
-  border-radius: var(--r-redondo);
+  border-radius: var(--r-pequeno);
   color: var(--tinta);
   font-size: var(--t-cuerpo);
   font-weight: var(--peso-medio);
@@ -420,7 +414,6 @@ p {
 }
 .linea__fotos img {
   border-radius: var(--r-medio);
-  box-shadow: var(--sombra);
   width: 100%;
   height: auto;
 }
@@ -451,9 +444,8 @@ p {
 .paso {
   margin-bottom: 70vh;
   padding: 28px 28px 20px;
-  background: rgb(255 255 255 / 0.96);
+  background: var(--fondo);
   border-radius: var(--r-medio);
-  box-shadow: var(--sombra);
   border: 1px solid var(--linea);
   transform: translateY(16px);
   transition: opacity 0.5s, transform 0.6s var(--muelle);
@@ -479,10 +471,8 @@ p {
   color: var(--tinta);
 }
 .paso__fase {
-  font-size: var(--t-mini) !important;
+  font-size: var(--t-pequeno) !important;
   font-weight: var(--peso-medio);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
   color: var(--azul) !important;
   margin-bottom: 8px;
 }
@@ -591,10 +581,8 @@ p {
   margin-bottom: 8px;
 }
 .conflictos__grupo {
-  font-size: var(--t-mini);
+  font-size: var(--t-pequeno);
   font-weight: var(--peso-fuerte);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
   color: var(--azul);
   margin: 18px 0 6px;
 }
@@ -636,10 +624,8 @@ p {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: var(--t-mini);
+  font-size: var(--t-pequeno);
   font-weight: var(--peso-medio);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   color: var(--gris);
   margin-bottom: 8px;
 }
@@ -693,8 +679,8 @@ p {
   margin: 0 0 10px;
   padding: 12px 14px;
   background: #fff;
-  border-left: 4px solid var(--azul);
-  border-radius: 0 var(--r-medio) var(--r-medio) 0;
+  border: 1px solid var(--linea);
+  border-radius: var(--r-medio);
 }
 .conflictos__cita p {
   margin: 0;
@@ -948,7 +934,7 @@ p {
   object-fit: cover;
   object-position: top;
   border-radius: var(--r-medio);
-  box-shadow: var(--sombra);
+  border: 1px solid var(--linea);
   transition: transform 0.3s var(--muelle);
 }
 .cartel:hover img {
@@ -973,7 +959,6 @@ p {
 }
 .panel-dialogo::backdrop {
   background: rgb(12 22 36 / 0.6);
-  backdrop-filter: blur(2px);
 }
 .panel-dialogo__cerrar {
   position: sticky;
@@ -996,10 +981,8 @@ p {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: var(--t-mini);
+  font-size: var(--t-pequeno);
   font-weight: var(--peso-medio);
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
   color: var(--gris);
 }
 .panel-dialogo h3 {
@@ -1232,7 +1215,6 @@ p {
   background: var(--fondo);
   border-radius: var(--r-medio);
   padding: clamp(20px, 3vw, 40px);
-  box-shadow: var(--sombra);
   border: 1px solid var(--linea);
 }
 .seccion:not(.seccion--gris) .grafico {
@@ -1279,7 +1261,7 @@ p {
   flex-wrap: wrap;
   gap: 4px;
   padding: 4px;
-  border-radius: var(--r-redondo);
+  border-radius: var(--r-medio);
   background: var(--fondo-2);
   margin-bottom: 20px;
 }
@@ -1288,7 +1270,7 @@ p {
   font-size: var(--t-pequeno);
   font-weight: var(--peso-medio);
   border: 0;
-  border-radius: var(--r-redondo);
+  border-radius: var(--r-pequeno);
   padding: 10px 18px;
   background: transparent;
   color: var(--gris);
@@ -1296,9 +1278,8 @@ p {
   transition: background 0.2s, color 0.2s;
 }
 .selector button[aria-pressed="true"] {
-  background: var(--fondo);
-  color: var(--tinta);
-  box-shadow: 0 1px 3px rgb(0 0 0 / 0.1);
+  background: var(--azul);
+  color: #fff;
 }
 .leyenda {
   list-style: none;
@@ -1372,28 +1353,12 @@ p {
   opacity: 1;
   transform: none;
 }
-.palabra {
-  display: inline-block;
-  overflow: hidden;
-  vertical-align: top;
-  padding-bottom: 0.08em;
-  margin-bottom: -0.08em;
-}
-.palabra > span {
-  display: inline-block;
-  transform: translateY(105%);
-  transition: transform 1.1s var(--muelle);
-}
-.visible .palabra > span {
-  transform: none;
-}
 
 @media print, (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
   [data-revelar],
-  .palabra > span,
   .paso,
   .tarjeta {
     opacity: 1 !important;
@@ -1451,7 +1416,7 @@ p {
   font-size: var(--t-pequeno);
   font-weight: var(--peso-medio);
   padding: 10px 18px;
-  border-radius: var(--r-redondo);
+  border-radius: var(--r-pequeno);
   border: 1px solid rgb(255 255 255 / 0.3);
 }
 .indice-panel a:hover {
@@ -1484,7 +1449,6 @@ p {
   border: 1px solid var(--linea);
   border-radius: var(--r-medio);
   padding: clamp(18px, 2.4vw, 32px);
-  box-shadow: var(--sombra);
   opacity: 0;
   transform: translateY(24px);
   transition: opacity 0.8s var(--muelle), transform 0.9s var(--muelle);
@@ -1544,7 +1508,7 @@ p {
   color: var(--azul);
   background: var(--azul-suave);
   padding: 8px 14px;
-  border-radius: var(--r-redondo);
+  border-radius: var(--r-pequeno);
 }
 .boton-descarga:hover {
   background: color-mix(in oklch, var(--azul-suave), var(--azul) 12%);
@@ -1578,8 +1542,8 @@ p {
   font-size: var(--t-pequeno);
   font-weight: var(--peso-medio);
   padding: 8px 14px;
-  border-radius: var(--r-redondo);
-  border: 1px solid var(--linea);
+  border-radius: var(--r-pequeno);
+  border: 1px solid var(--gris);
   background: var(--fondo);
   color: var(--gris);
   cursor: pointer;
@@ -1687,11 +1651,11 @@ p {
   border-radius: var(--r-medio);
   border: 1px solid var(--linea);
   margin-bottom: 6px;
-  transition: transform 0.3s var(--muelle), box-shadow 0.3s;
+  transition: transform 0.3s var(--muelle), border-color 0.2s;
 }
 .mapas-descarga a:hover img {
   transform: translateY(-2px);
-  box-shadow: var(--sombra);
+  border-color: var(--azul);
 }
 
 /* Fuente de los datos (estudio / en directo) */
@@ -1743,8 +1707,7 @@ p {
   position: sticky;
   top: var(--alto-cab);
   z-index: 40;
-  background: rgb(255 255 255 / 0.92);
-  backdrop-filter: saturate(180%) blur(16px);
+  background: var(--fondo);
   border-bottom: 1px solid var(--linea);
 }
 /* La fila llega hasta el borde de la pantalla: si no caben, la pestaña siguiente asoma cortada y se
@@ -1765,7 +1728,7 @@ p {
   font-size: var(--t-pequeno);
   font-weight: var(--peso-medio);
   padding: 10px 18px;
-  border-radius: var(--r-redondo);
+  border-radius: var(--r-pequeno);
   border: 0;
   background: transparent;
   color: var(--gris);
@@ -1857,12 +1820,14 @@ p {
 .boton--borde:hover {
   background: rgb(255 255 255 / 0.14);
 }
+/* Sin flecha: el subrayado dice que es un enlace (también dentro de una tarjeta que lo es entera) */
 .enlace {
   display: inline-block;
   margin-top: 14px;
   color: var(--azul-oscuro);
   font-weight: var(--peso-fuerte);
-  text-decoration: none;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
 }
 .num {
   display: inline-grid;
@@ -1880,7 +1845,7 @@ p {
   display: inline-block;
   margin-bottom: 10px;
   padding: 4px 12px;
-  border-radius: var(--r-redondo);
+  border-radius: var(--r-pequeno);
   background: var(--fondo-2);
   color: var(--gris);
   font-size: var(--t-mini);
@@ -2152,6 +2117,10 @@ img.etapa__imagen--contener {
   font-weight: var(--peso-medio);
   color: var(--gris);
 }
+/* El estado del estudio, como dato bajo el lugar (no como etiqueta encima del nombre) */
+.cabeza .chip {
+  margin: 12px 0 0;
+}
 .cabeza__entrada {
   margin: 16px 0 0;
   font-size: var(--t-sub);
@@ -2287,9 +2256,7 @@ a.apartado:hover {
 .pie h3 {
   margin-bottom: 8px;
   color: var(--tinta);
-  font-size: var(--t-mini);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-size: var(--t-pequeno);
 }
 .pie p {
   margin: 0;

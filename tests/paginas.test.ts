@@ -57,7 +57,7 @@ describe("páginas de la web", () => {
     const portada = generadas["index.html"];
     expect(portada).toContain('<a class="pin-playa" href="playas/confital/"');
     expect(portada).toContain('<a class="ficha-playa" href="playas/confital/">');
-    expect(portada).toContain('<span class="chip chip--estudio">Estudio completo · 2024–2026</span>');
+    expect(portada).toContain('<span class="chip chip--estudio">Estudio completo, 2024–2026</span>');
     expect(portada).not.toContain("playas/ejemplo/");
     expect(portada).toContain('<span class="isla__punto isla__punto--izquierda"');
     expect(portada.match(/<li class="promesa">/g)).toHaveLength(4);

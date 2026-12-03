@@ -3,7 +3,7 @@
 // Aquí solo va lo necesario para pintar la portada; el resto (secciones.ts, con los
 // datos) se descarga después, y MapLibre, cuando un mapa se acerca a la pantalla.
 import "../../estilos.css";
-import { partirPalabras, revelar, trasPrimerPintado } from "../../web/comun.ts";
+import { revelar, trasPrimerPintado } from "../../web/comun.ts";
 
 function lineaDelTiempo() {
   // La línea del tiempo se dibuja según se avanza.
@@ -20,7 +20,6 @@ function lineaDelTiempo() {
 
 const id = document.body.dataset.playa;
 if (id) {
-  partirPalabras();
   revelar();
   lineaDelTiempo();
   // El resto, después del primer pintado: así no compite con la portada por la red (MapLibre y

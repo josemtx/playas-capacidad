@@ -86,7 +86,7 @@
   word-break: break-all;
 }
 .informe-aviso {
-  border-left: 4px solid var(--acento-oscuro);
+  border: 0.4mm solid var(--acento-oscuro);
   background: var(--fondo-2);
   padding: 3mm 4mm;
   margin: 0;

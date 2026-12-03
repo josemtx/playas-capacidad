@@ -129,7 +129,7 @@ select {
   margin: 8px 0;
   padding: 8px 12px;
   background: var(--fondo-2);
-  border-left: 4px solid var(--azul);
+  border-radius: var(--r-pequeno);
 }
 .ges-tarjeta fieldset {
   display: grid;
