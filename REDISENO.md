@@ -153,5 +153,5 @@ Lo que quedaba pendiente al cerrar la fase 5, hecho:
 - `rediseno-capturas/antes/` y `rediseno-capturas/despues/`: las mismas seis páginas (portada, Confital, historia, panel de datos, encuesta y gestión) a 375, 768 y 1440 px, con los mismos nombres. Se comparan abriendo el mismo archivo en las dos carpetas.
   - La historia va pantalla a pantalla (`historia-<ancho>/`) y en una hoja con las diez primeras pantallas (`historia-<ancho>-pantallas.jpg`).
   - En las capturas de la historia, el mapa de la portada sale con un triángulo gris: es un fallo del programa de captura (ya pasaba antes); en un navegador normal se ve entero.
-- `rediseno-capturas/fase4/`: detalles de la fase 4 (la ficha de hallazgos, la cronología, el capítulo de la propuesta, «Barrios» y el panel de gestión).
-- `rediseno-capturas/direcciones/` y `rediseno-maquetas/`: las dos direcciones que se compararon en la fase 4.
+- Las capturas de cada fase intermedia (tipografías, las dos direcciones, detalles de la fase 4) y las maquetas de las dos direcciones se borraron el 3 dic 2026, con las decisiones ya tomadas.
+- Las carpetas de capturas no van en el repositorio: están solo en el ordenador del equipo.
