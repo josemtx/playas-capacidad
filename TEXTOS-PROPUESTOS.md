@@ -1,6 +1,6 @@
 # Textos propuestos (pendientes de tu OK)
 
-Cambios de texto visible que salen del rediseño. Ninguno está aplicado: la web sigue diciendo lo de la columna «Texto actual» hasta que digas cuáles sí. El número entre corchetes es el de la auditoría (`AUDITORIA.md`).
+Cambios de texto visible que salen del rediseño. Solo están aplicados los que lo dicen en su título; en el resto, la web sigue diciendo lo de la columna «Texto actual» hasta que digas cuáles sí. El número entre corchetes es el de la auditoría (`AUDITORIA.md`).
 
 **Fuera de esta lista, por decisión tuya:** los textos del punto C2 se quedan como están («Participa», «Los resultados se publican solos», «Son unos 3 minutos», la banda «¿Has estado en…?» y «Informe del último mes»).
 
@@ -29,7 +29,7 @@ No cambia ninguna palabra; solo signos.
 
 Las flechas que indican hacia dónde se va («← Todos los conflictos» y «← anterior / siguiente →» en los paneles de la ruta) se quedan: ahí la flecha dice algo.
 
-### Titulares de discurso [señal 5] y sobretítulos encadenados [señal 7]
+### Titulares de discurso [señal 5] y sobretítulos encadenados [señal 7] — aprobados y aplicados (3 dic 2026)
 
 Todos están en `config/playas/confital/historia.html` salvo el último. Los titulares de discurso son frases cortas con punto final y a tamaño enorme. En castellano los títulos no llevan punto final, y un titular que dice qué muestra la sección se entiende mejor que un eslogan.
 

@@ -136,9 +136,6 @@ p {
   font-size: var(--t-display);
   letter-spacing: var(--tracking-titular);
 }
-.azul-claro {
-  color: var(--azul-claro);
-}
 .entradilla {
   font-size: var(--t-sub);
   line-height: 1.5;
