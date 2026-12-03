@@ -25,6 +25,7 @@ export type Color = (k: string, i: number, n: number, rango: number) => string;
 export const colorDe = (p: Pregunta | undefined): Color => (k, _i, n, rango) => {
   const o = opcion(p, k);
   if (o?.color) return o.color;
+  if (k === "Otro") return PALETA.gris; // los lugares con menos de 5 personas, juntos y en gris
   if (p?.color === "semaforo" && p.opciones) return SEMAFORO[Math.round((Math.max(0, p.opciones.indexOf(o!)) * 4) / Math.max(1, p.opciones.length - 1))];
   return p?.color === "tono" ? escalaTono(rango, n) : AZUL;
 };
@@ -154,7 +155,7 @@ export function definir(ag: Agregados, config: ConfigPlaya, cuestionario: Cuesti
     () => ({
       titulo: `Barrios de ${config.playa.municipio}`, n: total(barrios), ancha: true, nota: notaLugar,
       destacado: `${barrios[0].etiqueta} es, con diferencia, el barrio que más visitantes aporta (${barrios[0].n} personas).${cola("barrios")}`,
-      dibujar: (el) => barras(el, barrios, { titulo: "Barrios", vertical: true, sinPct: true }),
+      dibujar: (el) => barras(el, barrios, { titulo: "Barrios", sinPct: true }),
     }),
     () => ({
       titulo: `Otros municipios de ${config.playa.isla}`, n: total(munis), nota: notaLugar,

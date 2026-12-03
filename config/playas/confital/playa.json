@@ -10,7 +10,16 @@
     "lugar": "La Isleta",
     "resumen": "Playa semiurbana de La Isleta. Zonas medidas, personas escuchadas y una ruta propuesta.",
     "entrada": "Una de las grandes playas semiurbanas de la isla. Aquí está lo que sabemos de ella y lo que se propone para cuidarla.",
-    "uso": "D",
+    "capacidad": {
+      "pregunta": "¿Se supera la capacidad del Confital?",
+      "respuesta": "Algunos días, en el área de reposo.",
+      "texto": "En los días de más gente se superan las 83 personas que caben a la vez en el área de reposo. Cada zona tiene su propio límite:",
+      "zonas": [
+        "area_reposo",
+        "A1",
+        "D"
+      ]
+    },
     "apartados": {
       "cabe": "Ocho zonas, cada una con su cálculo. En los días de más gente, el área de reposo llega a superar las 83 personas que caben a la vez.",
       "opina": "Sobre todo gente de la ciudad, que viene a menudo y a pie. La mayoría está cómoda; lo que más pide son servicios.",
@@ -23,6 +32,34 @@
     -15.4366,
     28.1622
   ],
+  "aerea": {
+    "imagen": "img/pagina/aerea.webp",
+    "movil": "img/pagina/aerea-1280.webp",
+    "bbox": [
+      -1719372.0,
+      3268607.9375,
+      -1717722.0,
+      3269536.0625
+    ],
+    "texto": "El Confital desde el aire, con sus zonas de estudio dibujadas encima, cada una de un color",
+    "etiquetas": [
+      {
+        "zona": "area_reposo",
+        "x": 80,
+        "y": 24
+      },
+      {
+        "zona": "D",
+        "x": 83,
+        "y": 66
+      },
+      {
+        "zona": "A1",
+        "x": 70,
+        "y": 86
+      }
+    ]
+  },
   "tipo": [
     "periurbana",
     "natural"

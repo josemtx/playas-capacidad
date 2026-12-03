@@ -4,7 +4,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { describe, expect, test } from "vitest";
-import { cifras, conBloques, infoPlaya, leerWeb, paginas, posicion, rellenar, seccionesFicha } from "../scripts/paginas.ts";
+import { cifras, conBloques, infoPlaya, leerWeb, paginas, posicion, rellenar, respuestaCapacidad, seccionesFicha } from "../scripts/paginas.ts";
 import { idsCampanas, idsPlayas, leerPlaya } from "../scripts/playas.ts";
 
 const generadas = paginas();
@@ -59,7 +59,10 @@ describe("páginas de la web", () => {
     expect(portada).toContain('<a class="ficha-playa" href="playas/confital/">');
     expect(portada).toContain('<span class="chip chip--estudio">Estudio completo, 2024–2026</span>');
     expect(portada).not.toContain("playas/ejemplo/");
-    expect(portada).toContain('<span class="isla__punto isla__punto--izquierda"');
+    // Arriba, la foto aérea de la playa destacada con sus zonas; debajo, su respuesta
+    expect(portada).toContain('<div class="escena"');
+    expect(portada.match(/<path class="escena__zona"/g)?.length).toBeGreaterThan(3);
+    expect(portada).toContain('<p class="destacada__respuesta">Algunos días, en el área de reposo.</p>');
     expect(portada.match(/<li class="promesa">/g)).toHaveLength(4);
     expect(portada).toContain('<a class="enlace" href="playas/confital/estudio/#capacidad">Verlo en el Confital');
     expect(portada).toContain('<a class="enlace" href="playas/confital/datos/">Verlo en el Confital');
@@ -68,13 +71,18 @@ describe("páginas de la web", () => {
 
   test("la página de una playa: sus cifras, sus cuatro apartados y, si no hay nada abierto, sin botones de participar", () => {
     const confital = generadas["playas/confital/index.html"];
+    // Primero, la respuesta para la playa entera con sus zonas; después, las demás cifras
+    expect(confital).toContain('<h2 class="cifra__pregunta">¿Se supera la capacidad del Confital?</h2>');
+    expect([...confital.matchAll(/<span class="zonas-cabe__nombre">([^<]+)<\/span>.*?<b>([^<]+)<\/b>/g)].map((m) => [m[1], m[2]])).toEqual([
+      ["Área de reposo", "83"],
+      ["Zona de surf intermareal", "34"],
+      ["Pasarela de madera", "24"],
+    ]);
     expect([...confital.matchAll(/<div class="cifra">\s*<b>([^<]+)<\/b><span>([^<]+)<\/span>/g)].map((m) => [m[1], m[2]])).toEqual([
-      ["24", "personas a la vez caben hoy en la pasarela de madera"],
-      ["1.250", "personas entraron el día con más gente"],
+      ["1.250", "personas entraron el día con más gente, a lo largo de todo el día"],
       ["74 %", "siente que hay espacio de sobra"],
       ["174", "personas han contado cómo la viven"],
     ]);
-    expect(confital).toContain("Con más servicios, cabrían hasta 94.");
     expect(confital).toContain("Entre diciembre de 2025 y abril de 2026.");
     for (const [id, href] of [["cabe", "estudio/#capacidad"], ["opina", "datos/"], ["mejorar", "estudio/#conflictos"], ["proponemos", "estudio/#propuesta"]])
       expect(confital).toContain(`<a class="apartado" id="${id}" href="${href}">`);
@@ -112,9 +120,16 @@ describe("páginas de la web", () => {
     }
   });
 
-  test("las cifras salen de la configuración y de los datos públicos; sin datos, solo la capacidad", () => {
-    expect(cifras(infoPlaya("confital")).map((c) => c.valor)).toEqual(["24", "1.250", "74 %", "174"]);
-    expect(cifras(infoPlaya("ejemplo")).map((c) => c.texto)).toEqual([expect.stringMatching(/^personas a la vez caben hoy en /)]);
+  test("las cifras salen de los datos públicos; la capacidad, de la configuración, también sin datos", () => {
+    expect(cifras(infoPlaya("confital")).map((c) => c.valor)).toEqual(["1.250", "74 %", "174"]);
+    expect(cifras(infoPlaya("ejemplo"))).toEqual([]);
+    // Con respuesta configurada, sus zonas en su orden; sin ella, las tres que más gente acogen
+    expect(respuestaCapacidad(infoPlaya("confital")).zonas.map((z) => z.cce)).toEqual([83, 34, 24]);
+    const ejemplo = respuestaCapacidad(infoPlaya("ejemplo"));
+    expect(ejemplo.pregunta).toBeUndefined();
+    expect(ejemplo.zonas.length).toBeGreaterThan(0);
+    expect(ejemplo.zonas.length).toBeLessThanOrEqual(3);
+    expect(ejemplo.zonas.map((z) => z.cce)).toEqual([...ejemplo.zonas.map((z) => z.cce)].sort((a, b) => b - a));
   });
 
   test("los puntos de los mapas caen donde dicen sus coordenadas, o no salen", () => {

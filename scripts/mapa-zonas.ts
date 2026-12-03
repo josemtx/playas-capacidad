@@ -22,7 +22,7 @@ function simplificar(puntos: Punto[], tolerancia: number): Punto[] {
 }
 
 // Un anillo empieza y acaba en el mismo punto: se parte por el punto más lejano y se simplifica cada mitad.
-function simplificarAnillo(anillo: Punto[], tolerancia: number): Punto[] {
+export function simplificarAnillo(anillo: Punto[], tolerancia: number): Punto[] {
   let lejos = 0, indice = 0;
   anillo.forEach((p, i) => {
     const d = Math.hypot(p[0] - anillo[0][0], p[1] - anillo[0][1]);
@@ -31,7 +31,7 @@ function simplificarAnillo(anillo: Punto[], tolerancia: number): Punto[] {
   return [...simplificar(anillo.slice(0, indice + 1), tolerancia).slice(0, -1), ...simplificar(anillo.slice(indice), tolerancia)];
 }
 
-const area = (anillo: Punto[]) => Math.abs(anillo.reduce((s, p, i) => s + p[0] * anillo[(i + 1) % anillo.length][1] - anillo[(i + 1) % anillo.length][0] * p[1], 0) / 2);
+export const area = (anillo: Punto[]) => Math.abs(anillo.reduce((s, p, i) => s + p[0] * anillo[(i + 1) % anillo.length][1] - anillo[(i + 1) % anillo.length][0] * p[1], 0) / 2);
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
 export function svgZonas({ playa, capacidad, unidades }: ConfigPlaya): string {

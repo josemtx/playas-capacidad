@@ -49,7 +49,13 @@ export function vigilarOrto(mapa: MapaGL) {
     const [oeste, sur, este, norte] = fotoFija.bbox;
     mapa.addSource("respaldo", { type: "image", url: urlFotoFija, coordinates: [[oeste, norte], [este, norte], [este, sur], [oeste, sur]] });
     mapa.addLayer({ id: "respaldo", type: "raster", source: "respaldo" }, "orto");
-    mapa.getContainer().classList.add("sin-orto");
+    const cont = mapa.getContainer();
+    cont.classList.add("sin-orto");
+    const aviso = document.createElement("p");
+    aviso.className = "aviso-orto";
+    aviso.setAttribute("role", "status");
+    aviso.textContent = "Foto aérea de respaldo: el servicio de GRAFCAN no responde ahora mismo.";
+    cont.append(aviso);
   });
 }
 

@@ -6,6 +6,8 @@ Cambios de texto visible que salen del rediseño. Solo están aplicados los que 
 
 ## Fase 1 — Fallos
 
+Aplicados en la fase 4: tomé tu «apruebo los textos» del 3 dic 2026 como OK también a estos dos, que seguían pendientes. Si no era así, se deshacen en un momento.
+
 | # | Dónde | Texto actual | Propuesto | Motivo |
 |---|---|---|---|---|
 | 1 | Panel de gestión cuando falta la configuración [B2] (`src/paginas/gestion/main.ts:33`) | «El panel no está configurado: falta la dirección de la base (SUPABASE_URL y SUPABASE_CLAVE_PUBLICA al compilar).» | «El panel no está disponible ahora mismo.» (el detalle técnico, solo en la consola del navegador) | Si alguna vez pasa, lo lee un técnico del Ayuntamiento, no quien programa la web. |
@@ -51,3 +53,56 @@ Todos están en `config/playas/confital/historia.html` salvo el último. Los tit
 | 14 | Carteles (`:331-332`) | «Así serían los carteles.» | «Así serían los carteles» | Solo el punto final |
 | 15 | Pasos del embudo (`:135`, `:140`, `:147`) | «Filtro 1 · El espacio», «Filtro 2 · El tiempo y el terreno», «Filtro 3 · Los servicios» | «Filtro 1: el espacio», «Filtro 2: el tiempo y el terreno», «Filtro 3: los servicios» | Sin cadena |
 | 16 | Fichas sin historia propia (`src/paginas/ficha/pagina.html:99`) | «Algunos resultados de la última encuesta.» | «Algunos resultados de la última encuesta» | Solo el punto final |
+
+## Fase 4 — Textos nuevos de las maquetas (aprobados el 3 dic 2026, con la dirección A: aplicados los #17–26; los #27–32 eran de B y no se usan)
+
+Solo hacen falta los de la dirección que elijas. Las cifras son las que ya publica la web; lo nuevo son las frases que las presentan. Los textos que las maquetas copian tal cual de la web no aparecen aquí.
+
+### En las dos direcciones
+
+| # | Dónde | Texto actual | Propuesto | Motivo |
+|---|---|---|---|---|
+| 17 | Historia, entradilla de la portada | La entradilla larga de la portada de la historia | «Dos investigaciones han medido cuánta gente puede acoger y cómo se siente quien la visita. Aquí están sus resultados.» | Más corta, para que «Qué hemos encontrado» entre en la primera pantalla [A2] |
+| 18 | Historia, bloque nuevo «Qué hemos encontrado» [A2] | *(no existe)* | «83 personas caben a la vez en el área de reposo, y algunos días de mucha gente se superan.» / «74 % de quienes respondieron siente que hay espacio de sobra; lo que más pide son servicios.» / «10 problemas localizados junto a quienes la visitan, cada uno con su estado.» Enlaces: «Cuánta gente cabe», «Cómo se siente la gente», «Mapa de conflictos» | Lo que convence, al empezar y con un enlace a su capítulo |
+| 19 | Historia, nota de fuentes del bloque anterior | *(no existe)* | «Fuentes: TFG (ULPGC, 2025), TFM (Universidad de Zaragoza, 2026), 174 encuestas y conteos de diciembre de 2024 a octubre de 2025.» | Las cifras, con su origen al lado |
+| 20 | Portada, paso 1 de «Cómo se suma una playa» (texto alternativo de la imagen nueva) | *(otra imagen)* | «Las ocho zonas del Confital dibujadas sobre la foto aérea, cada una de un color» | Imagen nueva [M7] |
+| 21 | Portada, paso 3 (texto alternativo de la imagen nueva) | *(otra imagen)* | «El resumen del informe mensual del Confital: cada porcentaje con su intervalo y su número de respuestas» | Ídem |
+
+### Solo en A, «El Confital como prueba»
+
+| # | Dónde | Propuesto | Motivo |
+|---|---|---|---|
+| 22 | Portada, bloque del Confital [A1] | «El Confital, la primera playa estudiada (2024–2026)» / «¿Se supera la capacidad del Confital?» / «Algunos días, en el área de reposo.» / «En los días de más gente se superan las 83 personas que caben a la vez en el área de reposo. Cada zona tiene su propio límite:» / enlace «Ver las ocho zonas» | Una respuesta para la playa entera; las zonas, debajo y con su nombre |
+| 23 | Portada, cifra de entradas | «personas entraron el día con más gente, a lo largo de todo el día» (hoy: «… el día con más gente») | Que nadie lo lea como «1.250 a la vez» y lo compare con las 83 |
+| 24 | Portada, pie de la foto del proyecto | «Presentación del estudio en el Foro de la Microárea Ecoturística de Las Canteras, marzo de 2026.» | La foto real sustituye a la banda azul |
+| 25 | Historia, cronología plegada | Tres hitos a la vista («Primera investigación: ¿cuánta gente cabe?», con «Trabajo de Fin de Grado, con conteos a mano de diciembre de 2024 a octubre de 2025.»; «Segunda investigación: ¿cómo se siente la gente?», con «Trabajo de Fin de Máster, con encuestas en la playa.»; «Publicación científica», con «En Journal of Outdoor Recreation and Tourism.») y el botón «Ver los 12 hitos» | [A2] |
+| 26 | Historia, frase tras los hallazgos | «Y una propuesta: una ruta de 7,3 km con dos recorridos y 20 paneles.» y el enlace «Ver la propuesta» | La cuarta cifra, más discreta |
+
+### Solo en B, «Informe público»
+
+| # | Dónde | Propuesto | Motivo |
+|---|---|---|---|
+| 27 | Portada, ficha [A1] | «El Confital, en tres respuestas» con «2024–2026» debajo / «¿Se supera su capacidad?» → «Algunos días, en el área de reposo, donde caben 83 personas a la vez.» / «¿Cómo se siente quien la visita?» → «El 74 % siente que hay espacio de sobra.» con «174 respuestas; con su margen de error, entre el 67 y el 80 %.» / «¿Qué falla?» → «10 problemas localizados en el mapa, cada uno con su estado.» / «Fuentes: TFG (ULPGC, 2025) y TFM (Universidad de Zaragoza, 2026).» | Una respuesta para la playa entera |
+| 28 | Portada, «Qué obtiene cada playa» | Entradilla: «Cuatro respuestas, con datos y en lenguaje claro. Al lado, cómo salieron en el Confital.» Cabeceras «Cada playa obtiene» y «En el Confital». Cifras: «83 personas a la vez en el área de reposo; 34 en la zona de surf intermareal.», «174 respuestas y el 74 % siente que hay espacio de sobra.», «10 problemas localizados en el mapa, cada uno con su estado.», «7,3 km de ruta, con dos recorridos y 20 paneles.» Enlaces «Ver las ocho zonas», «Ver la encuesta», «Ver el mapa», «Ver la propuesta» | La promesa, con la cifra que la demuestra al lado [A7] |
+| 29 | Portada, el proyecto | «El método, publicado», el título del artículo entre comillas, «Journal of Outdoor Recreation and Tourism, 2026.» y «Leer el artículo» | El artículo como prueba, en vez de la banda azul |
+| 30 | Historia, cuarta fila de los hallazgos | «7,3 km de ruta propuesta, con dos recorridos y 20 paneles.» y «Ver la propuesta» | [A2] |
+| 31 | Historia, cronología por años | Los 12 hitos en una línea cada uno, agrupados en 2024, 2025 y 2026 (con «(hasta octubre de 2025)» y «(hasta marzo de 2026)» en los dos que duran meses), y el botón «Leer cada hito con sus detalles» | [A2] |
+| 32 | Historia, arranque del capítulo 1 | «83» en grande con «personas a la vez en el área de reposo» | [A7] |
+
+## Fase 4 — Textos que han salido al montar la dirección A en la web (dime si alguno no te gusta)
+
+| # | Dónde | Texto | Motivo |
+|---|---|---|---|
+| 33 | Portada, texto alternativo de la foto aérea grande | «El Confital desde el aire, con sus zonas de estudio dibujadas encima, cada una de un color» | Imagen nueva |
+| 34 | Portada, pie de la foto aérea | «**El Confital**, en La Isleta. Ortofoto: GRAFCAN – Gobierno de Canarias (CC BY 4.0)» | Sustituye al «El Confital, la primera playa estudiada (2024–2026)» del #22: encima del título habría sido un sobretítulo más, justo lo que la auditoría pide quitar. El pie dice qué playa es y da el crédito obligatorio de la foto |
+| 35 | Portada, etiquetas sobre la foto | El nombre de cada zona (el de la configuración) y «83 a la vez», «24 a la vez», «34 a la vez» | Las cifras, encima de su sitio |
+| 36 | Portada, bloque del Confital | La nota del 74 %: «174 respuestas; con su margen de error, entre el 67 y el 80 %.» (la de la maqueta B) y el botón «Leer la historia del Confital» | Cada porcentaje, con su margen de error, como en el informe |
+| 37 | Historia, texto alternativo de la foto que abre el capítulo de la propuesta | «El Confital desde la montaña de La Isleta: los caminos bajan por la ladera hasta la playa, con la ciudad y el puerto al fondo» | La foto ya estaba en la carpeta de la propuesta; ahora abre el capítulo |
+
+### Textos que desaparecen
+
+| Dónde | Texto | Por qué |
+|---|---|---|
+| Página de la playa, primera cifra | «24 personas a la vez caben hoy en la pasarela de madera» y su nota «Con más servicios, cabrían hasta 94.» | Ahora abre la respuesta para la playa entera (#22) con sus tres zonas, y la pasarela es una de ellas (24). Lo de «con más servicios» sigue en la historia, en el deslizador del capítulo 1 |
+| Historia, portada | La primera frase de la entradilla («En la península de La Isleta…») y el botón «Explora los resultados» | #17: la ficha «Qué hemos encontrado» ya lleva a cada capítulo |
+

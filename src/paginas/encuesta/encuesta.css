@@ -49,10 +49,9 @@ body {
   border-bottom: 1px solid var(--linea);
 }
 .enc-marca {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: var(--t-cuerpo);
+  font-size: var(--t-sub);
+  font-weight: var(--peso-fuerte);
+  letter-spacing: -0.01em;
 }
 .enc-marca strong {
   color: var(--azul);
