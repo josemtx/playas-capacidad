@@ -132,7 +132,7 @@ try {
   await vista.goto(`http://localhost:4178/playas/${playa}/estudio/`, { waitUntil: "networkidle" });
   const enFicha = await vista.locator("#percepcion").count();
   await conDatos.close();
-  console.log(`  Panel: ${cifras.match(/^\d+/)?.[0]} voces escuchadas; tarjetas por apartado → ${tarjetas.join(" · ")}`);
+  console.log(`  Panel: ${cifras.match(/^\d+/)?.[0]} respuestas; tarjetas por apartado → ${tarjetas.join(" · ")}`);
   if (errores.length || !cifras.startsWith(`${cuantas}voces`) || !enFicha) throw new Error(`El panel o la ficha no se ven bien con los datos de la demostración: ${errores.join("; ") || "faltan las cifras"}`);
   rmSync("dist-demo", { recursive: true, force: true });
   mkdirSync("dist-demo");

@@ -14,7 +14,7 @@
   margin: 16mm 15mm 18mm;
 }
 .informe-pagina {
-  background: #fff;
+  background: var(--fondo);
 }
 #informe {
   max-width: 180mm;
@@ -28,6 +28,11 @@
   #informe {
     padding: 0;
   }
+}
+/* Líneas de unos 75 caracteres; las tablas y los gráficos, a todo el ancho */
+#informe p,
+#informe li {
+  max-width: 75ch;
 }
 #informe h2 {
   font-size: 18pt;

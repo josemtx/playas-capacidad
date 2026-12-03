@@ -84,7 +84,7 @@ p {
 /* Sobre fondos oscuros, azules o fotos el anillo azul no se ve: anillo blanco con un borde oscuro por
    dentro, que se distingue sobre cualquier fondo, también alrededor de un botón blanco. */
 :is(.heroe, .destacada, .portada, .seccion--capitulo, .banda--azul, .cabecera-datos, .mapa-playas, .mapa-unidades, .mapa-conflictos, .conflictos__mapa, .maplibregl-map) :focus-visible {
-  outline-color: #fff;
+  outline-color: var(--blanco);
   box-shadow: 0 0 0 3px var(--noche);
 }
 
@@ -116,7 +116,7 @@ p {
 }
 .seccion--puente {
   background: var(--noche);
-  color: #fff;
+  color: var(--blanco);
 }
 
 /* --- Tipografía --- */
@@ -198,14 +198,14 @@ p {
 }
 .boton--primario {
   background: var(--azul);
-  color: #fff;
+  color: var(--blanco);
 }
 .boton--primario:hover {
   background: var(--azul-oscuro);
 }
 .boton--claro {
-  color: #fff;
-  border: 2px solid #fff;
+  color: var(--blanco);
+  border: 2px solid var(--blanco);
 }
 .boton--claro:hover {
   background: rgb(255 255 255 / 0.14);
@@ -221,7 +221,7 @@ p {
   position: sticky;
   top: 0;
   z-index: 50;
-  background: #fff;
+  background: var(--fondo);
   border-bottom: 1px solid var(--linea);
 }
 .cab__fila {
@@ -264,7 +264,7 @@ p {
 }
 .cab__menu .cab__participa {
   background: var(--azul);
-  color: #fff;
+  color: var(--blanco);
   margin-left: 6px;
 }
 .cab__menu .cab__participa:hover {
@@ -323,7 +323,7 @@ p {
   min-height: min(70svh, 680px);
   display: flex;
   align-items: flex-end;
-  color: #fff;
+  color: var(--blanco);
   background: var(--noche);
   overflow: hidden;
 }
@@ -347,7 +347,7 @@ p {
 }
 /* Sobre la foto, el celeste se lee mal: en blanco */
 .portada .sobretitulo {
-  color: #fff;
+  color: var(--blanco);
 }
 
 /* Cuando GRAFCAN no responde, el mapa usa una foto fija y lo dice */
@@ -799,7 +799,7 @@ p {
 }
 .conflictos__lista button:hover,
 .conflictos__lista button:focus-visible {
-  background: #fff;
+  background: var(--fondo);
 }
 .conflictos__volver {
   border: 0;
@@ -869,7 +869,7 @@ p {
 .conflictos__cita {
   margin: 0 0 10px;
   padding: 12px 14px;
-  background: #fff;
+  background: var(--fondo);
   border: 1px solid var(--linea);
   border-radius: var(--r-medio);
 }
@@ -909,7 +909,7 @@ p {
   font-size: var(--t-mini);
   font-weight: var(--peso-fuerte);
   line-height: 1;
-  border: 2px solid #fff;
+  border: 2px solid var(--blanco);
   box-shadow: 0 1px 4px rgb(0 0 0 / 0.45);
 }
 .pin--mini {
@@ -1056,7 +1056,7 @@ p {
   color: var(--tinta);
   font: var(--peso-fuerte) var(--t-mini)/1 var(--fuente);
   font-style: normal;
-  border: 2px solid #fff;
+  border: 2px solid var(--blanco);
   box-shadow: 0 1px 4px rgb(0 0 0 / 0.35);
 }
 .pin-ruta--mapa {
@@ -1239,7 +1239,7 @@ p {
 .mapa-etiqueta {
   font-size: var(--t-mini);
   font-weight: var(--peso-medio);
-  color: #fff;
+  color: var(--blanco);
   max-width: 11em;
   line-height: 1.2;
   text-shadow: 0 1px 3px rgb(0 0 0 / 0.9), 0 0 8px rgb(0 0 0 / 0.6);
@@ -1470,7 +1470,7 @@ p {
 }
 .selector button[aria-pressed="true"] {
   background: var(--azul);
-  color: #fff;
+  color: var(--blanco);
 }
 .leyenda {
   list-style: none;
@@ -1493,9 +1493,14 @@ p {
   color: inherit;
   background: none;
   border: 0;
+  min-height: 44px;
   padding: 4px 6px;
   border-radius: var(--r-pequeno);
   cursor: pointer;
+}
+/* Botones de 44 px: ya traen su aire, sin hueco extra entre filas */
+.leyenda:has(button) {
+  row-gap: 0;
 }
 .leyenda button[aria-pressed="true"] {
   background: var(--fondo-2);
@@ -1522,7 +1527,7 @@ p {
   position: absolute;
   pointer-events: none;
   background: var(--tinta);
-  color: #fff;
+  color: var(--blanco);
   font-size: var(--t-mini);
   padding: 8px 12px;
   border-radius: var(--r-medio);
@@ -1585,7 +1590,7 @@ p {
   font-size: var(--t-seccion);
   font-weight: var(--peso-fuerte);
   letter-spacing: var(--tracking-titular);
-  color: #fff;
+  color: var(--blanco);
   line-height: 1;
   margin-bottom: 8px;
 }
@@ -1602,7 +1607,7 @@ p {
   gap: 8px;
 }
 .indice-panel a {
-  color: #fff;
+  color: var(--blanco);
   text-decoration: none;
   font-size: var(--t-pequeno);
   font-weight: var(--peso-medio);
@@ -1742,7 +1747,7 @@ p {
 .chips button[aria-pressed="true"] {
   background: var(--azul);
   border-color: var(--azul);
-  color: #fff;
+  color: var(--blanco);
 }
 .percepcion__datos h4 {
   font-size: var(--t-cuerpo);
@@ -1860,7 +1865,7 @@ p {
   color: rgb(255 255 255 / 0.75);
 }
 .selector--oscuro button[aria-pressed="true"] {
-  background: #fff;
+  background: var(--fondo);
   color: var(--tinta);
 }
 .fuente-vivo {
@@ -1888,7 +1893,7 @@ p {
 }
 .cabecera-datos {
   background: var(--noche); /* color plano (sin el halo radial del piloto) */
-  color: #fff;
+  color: var(--blanco);
   padding: 72px 0 56px;
 }
 .cabecera-datos .entradilla {
@@ -1931,7 +1936,7 @@ p {
 }
 .pestanas button[aria-selected="true"] {
   background: var(--azul);
-  color: #fff;
+  color: var(--blanco);
 }
 .pestanas .pestana--informe {
   margin-left: auto;
@@ -1972,7 +1977,7 @@ p {
 }
 .banda--azul {
   background: var(--azul);
-  color: #fff;
+  color: var(--blanco);
 }
 .banda__titulo {
   font-size: var(--t-titulo);
@@ -1989,7 +1994,7 @@ p {
   color: var(--azul-suave);
 }
 .banda--azul a:not(.boton) {
-  color: #fff;
+  color: var(--blanco);
 }
 .banda__fila {
   display: grid;
@@ -2001,12 +2006,12 @@ p {
   margin-top: 0;
 }
 .boton--blanco {
-  background: #fff;
+  background: var(--fondo);
   color: var(--azul-oscuro);
 }
 .boton--borde {
-  border: 2px solid #fff;
-  color: #fff;
+  border: 2px solid var(--blanco);
+  color: var(--blanco);
 }
 .boton--borde:hover {
   background: rgb(255 255 255 / 0.14);
@@ -2028,7 +2033,7 @@ p {
   margin-bottom: 12px;
   border-radius: var(--r-redondo);
   background: var(--azul);
-  color: #fff;
+  color: var(--blanco);
   font-size: var(--t-pequeno);
   font-weight: var(--peso-fuerte);
 }
@@ -2061,7 +2066,7 @@ p {
   justify-content: flex-end;
   min-height: min(calc(100svh - var(--alto-cab)), 920px);
   background: var(--noche);
-  color: #fff;
+  color: var(--blanco);
   overflow: hidden;
 }
 .heroe__texto {
@@ -2097,7 +2102,7 @@ p {
   font-size: var(--t-mini);
 }
 .heroe__pie b {
-  color: #fff;
+  color: var(--blanco);
   font-weight: var(--peso-medio);
 }
 /* El lienzo tiene la proporción de la foto y la cubre entera (como object-fit: cover, con el foco en
@@ -2127,17 +2132,17 @@ p {
 }
 .escena__zona {
   fill-opacity: 0.62;
-  stroke: #fff;
+  stroke: var(--blanco);
   stroke-width: 4;
   stroke-linejoin: round;
 }
 .escena__guia {
   fill: none;
-  stroke: #fff;
+  stroke: var(--blanco);
   stroke-width: 3;
 }
 .escena__punto {
-  fill: #fff;
+  fill: var(--blanco);
   stroke: var(--noche);
   stroke-width: 4;
 }
@@ -2148,7 +2153,7 @@ p {
   margin: 0;
   padding: 7px 12px 8px;
   border-radius: var(--r-pequeno);
-  background: #fff;
+  background: var(--fondo);
   color: var(--tinta);
   font-size: var(--t-mini);
   line-height: 1.25;
@@ -2222,7 +2227,7 @@ p {
 .destacada {
   padding-block: clamp(72px, 10vw, 128px);
   background: var(--noche);
-  color: #fff;
+  color: var(--blanco);
 }
 .destacada__rejilla {
   display: grid;
@@ -2254,7 +2259,7 @@ p {
   margin-top: 36px;
 }
 .destacada .enlace {
-  color: #fff;
+  color: var(--blanco);
 }
 .destacada__datos {
   display: grid;
@@ -2359,16 +2364,16 @@ p {
   place-items: center;
   width: 34px;
   height: 34px;
-  border: 3px solid #fff;
+  border: 3px solid var(--blanco);
   border-radius: var(--r-redondo);
   background: var(--azul);
-  color: #fff;
+  color: var(--blanco);
   font-size: var(--t-pequeno);
 }
 .pin-playa span {
   padding: 5px 10px;
   border-radius: var(--r-pequeno);
-  background: #fff;
+  background: var(--fondo);
   color: var(--tinta);
   font-size: var(--t-pequeno);
   font-weight: var(--peso-fuerte);
@@ -2385,7 +2390,7 @@ p {
   padding: 14px;
   border: 1px solid var(--linea);
   border-radius: var(--r-medio);
-  background: #fff;
+  background: var(--fondo);
   color: var(--tinta);
   text-decoration: none;
 }
@@ -2464,7 +2469,7 @@ img.apartado__foto--grafico,
 img.etapa__imagen--contener {
   object-fit: contain;
   padding: 14px;
-  background: #fff;
+  background: var(--fondo);
 }
 
 /* Portada: cómo se suma una playa; «El proyecto»: cómo se hace */
@@ -2530,7 +2535,7 @@ img.etapa__imagen--contener {
 .etapas--linea .etapa__imagen {
   height: 260px;
   border: 1px solid var(--linea);
-  background: #fff;
+  background: var(--fondo);
 }
 .etapas--linea .etapa__imagen--movil {
   width: 100%;
@@ -2543,7 +2548,7 @@ img.etapa__imagen--contener {
 .etapas--texto .etapa {
   padding: 24px;
   border-radius: var(--r-medio);
-  background: #fff;
+  background: var(--fondo);
 }
 .etapas--texto .etapa h3 {
   margin-top: 0;
@@ -2687,7 +2692,7 @@ img.etapa__imagen--contener {
   grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
   overflow: hidden;
   border-radius: var(--r-medio);
-  background: #fff;
+  background: var(--fondo);
   color: var(--tinta);
   text-decoration: none;
 }

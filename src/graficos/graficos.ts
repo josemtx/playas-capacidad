@@ -193,7 +193,7 @@ export function construirBarras(cats: Cat[], o: OpcionesBarras, w: number, comp 
       }),
     );
   }
-  const fila = comp ? 23 : 34, letra = comp ? 12 : 14, etq = Math.min(260, w * 0.42), valW = 56;
+  const fila = comp ? 26 : 34, letra = 14, etq = Math.min(260, w * 0.42), valW = 56;
   const x = scaleLinear([0, max], [0, w - etq - valW - 12]);
   return lienzo(
     w,

@@ -40,7 +40,7 @@ export type Playa = {
   // al WMS de GRAFCAN en EPSG:3857 y «bbox» es su encuadre en metros (oeste, sur, este, norte); «movil»,
   // una copia más pequeña. «etiquetas»: las zonas que llevan su capacidad escrita, con la posición de la
   // etiqueta en % de la foto.
-  aerea?: { imagen: string; movil?: string; bbox: [number, number, number, number]; texto: string; etiquetas?: { zona: string; x: number; y: number }[] };
+  aerea?: { imagen: string; versiones?: string[]; bbox: [number, number, number, number]; texto: string; etiquetas?: { zona: string; x: number; y: number }[] };
   // Reporte ciudadano de conflictos (ADR-020): si se admite (no abrirlo antes de validar el texto
   // legal, B-04), cuántos al día como mucho (50 por defecto) y el canal municipal de avisos, si lo hay.
   reportes?: { abierto: boolean; topeDiario?: number; avisos?: { nombre: string; url: string } };

@@ -18,7 +18,7 @@ body {
   font-size: var(--t-cuerpo);
   line-height: 1.5;
   color: var(--tinta);
-  background: #fff;
+  background: var(--fondo);
 }
 [hidden] {
   display: none !important;
@@ -36,7 +36,7 @@ body {
   top: 12px;
   z-index: 10;
   padding: 10px 14px;
-  background: #fff;
+  background: var(--fondo);
   color: var(--azul-oscuro);
 }
 
@@ -62,7 +62,7 @@ body {
   font: inherit;
   font-weight: var(--peso-medio);
   color: var(--azul-oscuro);
-  background: #fff;
+  background: var(--fondo);
   border: 2px solid var(--azul-oscuro);
   border-radius: var(--r-pequeno);
   cursor: pointer;
@@ -77,12 +77,6 @@ body {
 .enc-borrador {
   margin: 0 0 12px;
   font-size: var(--t-mini);
-  color: var(--gris);
-}
-.enc-sobre {
-  margin: 8px 0 0;
-  font-size: var(--t-pequeno);
-  font-weight: var(--peso-medio);
   color: var(--gris);
 }
 /* Sin palabras sueltas al final de los títulos ni de las preguntas */
@@ -189,7 +183,7 @@ p {
   font: inherit;
   font-weight: var(--peso-fuerte);
   color: var(--azul-oscuro);
-  background: #fff;
+  background: var(--fondo);
   border: 2px solid var(--azul-oscuro);
   border-radius: var(--r-medio);
   cursor: pointer;
@@ -197,7 +191,7 @@ p {
 .enc-boton--primario {
   flex: 1;
   width: 100%;
-  color: #fff;
+  color: var(--blanco);
   background: var(--azul);
   border-color: var(--azul);
 }
@@ -270,7 +264,7 @@ p {
   gap: 12px;
   min-height: 56px;
   padding: 10px 14px;
-  background: #fff;
+  background: var(--fondo);
   border: 2px solid var(--linea);
   border-radius: var(--r-medio);
   cursor: pointer;
@@ -315,7 +309,7 @@ p {
   padding: 0 14px;
   font: inherit;
   color: var(--tinta);
-  background: #fff;
+  background: var(--fondo);
   border: 2px solid var(--linea);
   border-radius: var(--r-medio);
 }
@@ -385,7 +379,7 @@ p {
   border-radius: var(--r-medio);
 }
 .enc-plano path {
-  stroke: #fff;
+  stroke: var(--blanco);
   stroke-width: 1.5;
   cursor: pointer;
 }
@@ -399,7 +393,7 @@ p {
   text-anchor: middle;
   dominant-baseline: central;
   fill: var(--tinta);
-  stroke: #fff;
+  stroke: var(--blanco);
   stroke-width: 3.5;
   paint-order: stroke;
   pointer-events: none;
@@ -417,7 +411,7 @@ p {
 /* Reporte de conflictos: el sitio tocado en el plano y la vista previa de la foto */
 .enc-plano .rep-marca {
   fill: var(--azul);
-  stroke: #fff;
+  stroke: var(--blanco);
   stroke-width: 2.5;
   pointer-events: none;
 }

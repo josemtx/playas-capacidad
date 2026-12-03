@@ -1,6 +1,6 @@
 # Rediseño de la web, diciembre de 2026
 
-Qué se ha cambiado a partir de [AUDITORIA.md](AUDITORIA.md), cómo se ha comprobado y qué queda pendiente. Todo está en la rama `rediseno`, en seis commits (uno o dos por fase), sin publicar.
+Qué se ha cambiado a partir de [AUDITORIA.md](AUDITORIA.md), cómo se ha comprobado y qué queda pendiente. Todo está en la rama `rediseno`, con uno o dos commits por fase, sin publicar.
 
 ## En una frase por fase
 
@@ -10,7 +10,8 @@ Qué se ha cambiado a partir de [AUDITORIA.md](AUDITORIA.md), cómo se ha compro
 | 2. Sistema de diseño | `8fbcf74`, `ff99b91` | Un solo archivo de colores, tamaños y radios para toda la web. Paleta propia a partir del azul #0038FF. 7 tamaños de letra, 3 pesos y 3 radios. Letra Source Sans 3 en lugar de Inter. |
 | 3. Señales de web hecha con IA | `3338fb2`, `af3e78d` | Fuera las mayúsculas espaciadas, el brillo azul, el cristal esmerilado, las píldoras, las flechas pegadas a los enlaces y la aparición palabra a palabra. Titulares que dicen qué muestra cada sección. |
 | 4. Estructura (dirección A, «El Confital como prueba») | `0714ef1` | La portada abre con la foto aérea del Confital y sus zonas dibujadas encima. Debajo va la respuesta para la playa entera: «Algunos días, en el área de reposo». La historia empieza por «Qué hemos encontrado», pliega la cronología y sus capítulos ya no empiezan igual. La marca va solo en letra. |
-| 5. Verificación | (este) | Comprobaciones de este documento y los arreglos que salieron de ellas (ver «Arreglado en la fase 5»). |
+| 5. Verificación | `ab3a6ac` | Comprobaciones de este documento y los arreglos que salieron de ellas (ver «Arreglado en la fase 5»). |
+| Remate | (este) | Textos #39–41 y las cuatro mejoras pequeñas que quedaban (ver «Remate»). |
 
 ## Estado de cada punto de la auditoría
 
@@ -39,8 +40,8 @@ Qué se ha cambiado a partir de [AUDITORIA.md](AUDITORIA.md), cómo se ha compro
 | M12 | Resumen del panel sin jerarquía | Arreglado (fase 4): solo «reportes por moderar» en azul |
 | B1 | Informe sin parámetros | Arreglado (fase 1) |
 | B2 | Mensaje técnico en el panel | Arreglado (fase 4, texto #1) |
-| B3 | Línea redundante en la encuesta | **Pendiente de tu OK**: texto #40 |
-| B4 | «Panel de datos» y «voces escuchadas» | **Pendiente de tu OK**: textos #39 y #41 |
+| B3 | Línea redundante en la encuesta | Arreglado (remate, texto #40) |
+| B4 | «Panel de datos» y «voces escuchadas» | Arreglado (remate, textos #39 y #41): «Qué opina quien visita el Confital» y «174 respuestas» |
 | B5 | Palabras sueltas en los títulos | Arreglado (fase 1) |
 | B6 | CSS muerto | Arreglado (fase 1) |
 | B7 | Logo ilegible | Arreglado (fase 4): el nombre en letra |
@@ -63,7 +64,7 @@ Qué se ha cambiado a partir de [AUDITORIA.md](AUDITORIA.md), cómo se ha compro
 |---|---|---|---|
 | Accesibilidad | 3 | 4 | Foco visible en todos los fondos, enlaces de 44 px, nada oculto sin JavaScript, el movimiento solo si no se pide reducirlo, tablas para lector de pantalla en los gráficos |
 | Rendimiento | 3 | 3 | Primeras pantallas mucho más ligeras (tabla de abajo). Queda la foto aérea en escritorio: 398 KB, que podría bajar con una versión intermedia |
-| Colores y tokens | 2 | 3 | Un solo sistema para las tres hojas. Quedan unos 19 colores escritos a mano, casi todos blancos en la encuesta |
+| Colores y tokens | 2 | 3 | Un solo sistema para las tres hojas. Al cerrar la fase 5 quedaban unos 19 colores escritos a mano, casi todos blancos; en el remate pasan a tokens |
 | Adaptación a pantallas | 3 | 3 | Nada se sale de ancho en ninguna página; los avisos y el panel de gestión ya caben. Quedan los botones de los meses en los gráficos de la historia, de 34 px de alto: por encima del mínimo de WCAG AA (24), por debajo de los 44 recomendados |
 | Integridad del diseño | 2 | 3 | El detector de Impeccable pasa de 17 hallazgos (escritorio) y 16 (móvil) a 0 en las páginas que miró la auditoría. Quedan los textos pendientes B3 y B4 |
 
@@ -129,16 +130,18 @@ De los 68 fallos que quedan:
   - En el móvil, la foto aérea baja la versión de 1.280 px en lugar de la de 2.560.
 - **«Verlo en el Confital».** Cada uno de los cuatro enlaces dice adónde lleva cuando lo lee un lector de pantalla (texto #38).
 
+## Remate
+
+Lo que quedaba pendiente al cerrar la fase 5, hecho:
+- **Textos #39–41**, aprobados: el panel de datos se titula «Qué opina quien visita el Confital» (o «las Alcaravaneras»), su primera cifra dice «174 respuestas» y la encuesta ya no abre con «Las Palmas de Gran Canaria, Gran Canaria».
+- **Foto aérea de la portada**: versión intermedia de 1.920 px. Una pantalla de escritorio normal baja 225 KB en lugar de 398; las pantallas de alta densidad siguen recibiendo la de 2.560.
+- **Botones de los meses** en los gráficos de la historia y del panel: de 34 a 44 px de alto, sin más hueco entre filas.
+- **Blancos escritos a mano**: los 63 de las cuatro hojas de estilo pasan a ser tokens (`--fondo` para los fondos y `--blanco`, nuevo, para texto, trazos y bordes sobre fondos oscuros, fotos y el azul).
+- **Informe**: párrafos de unos 75 caracteres (antes, unos 100) y etiquetas de los gráficos a 14 px (antes, 12). Las tablas y los gráficos siguen a todo el ancho.
+
 ## Lo que queda
 
-**Pendiente de tu OK:**
-- Textos #39, #40 y #41 de [TEXTOS-PROPUESTOS.md](TEXTOS-PROPUESTOS.md) (B3 y B4).
-
-**Mejoras pequeñas, sin urgencia:**
-- Una versión intermedia, de 1.920 px, de la foto aérea para escritorio (de 398 KB a unos 230).
-- Los botones de los meses en los gráficos de la historia, a 44 px de alto.
-- Los blancos escritos a mano en la hoja de la encuesta, como token.
-- El informe: líneas de unos 100 caracteres en su hoja A4 y ejes de los gráficos a 12 px. Es el formato del PDF.
+- El informe sigue llevando en su portada el logo antiguo («GeoLab Confital»), que sale de la configuración de la playa. Cambiarlo es un cambio visible: pendiente de que decidas la marca.
 
 **Decisiones tuyas que se mantienen:**
 - Los textos de C2.

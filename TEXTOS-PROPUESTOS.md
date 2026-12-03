@@ -114,7 +114,7 @@ Solo hacen falta los de la dirección que elijas. Las cifras son las que ya publ
 |---|---|---|---|
 | 38 | Portada, los cuatro enlaces «Verlo en el Confital» | Con lector de pantalla suenan «Verlo en el Confital: cuánta gente cabe», «…: qué opina quien la visita», «…: qué se puede mejorar» y «…: qué proponemos». En pantalla no cambia nada | M5: eran cuatro enlaces que sonaban igual |
 
-### Pendientes de tu OK (no aplicados)
+### Aprobados y aplicados (3 dic 2026)
 
 | # | Dónde | Texto actual | Propuesto | Motivo |
 |---|---|---|---|---|

@@ -34,7 +34,7 @@
   ],
   "aerea": {
     "imagen": "img/pagina/aerea.webp",
-    "movil": "img/pagina/aerea-1280.webp",
+    "versiones": ["img/pagina/aerea-1280.webp", "img/pagina/aerea-1920.webp"],
     "bbox": [
       -1719372.0,
       3268607.9375,

@@ -132,7 +132,7 @@ export function definir(ag: Agregados, config: ConfigPlaya, cuestionario: Cuesti
   // Cifras clave
   const proc = cats("perfil.procedencia"), medio = cats("uso.medio"), sup = cats("espacio"), serv = cats("servicios.suficientes");
   const kpis: Kpi[] = [
-    { valor: String(n("contexto.modo")), texto: "voces escuchadas" },
+    { valor: String(n("contexto.modo")), texto: "respuestas" },
     kpi(suma(proc, ["mismo_municipio"]), total(proc), `vive en ${config.playa.municipio}`),
     kpi(suma(medio, ["caminando"]), total(medio), "llega caminando"),
     kpi(suma(sup, ["muy_amplio", "amplio"]), total(sup), "siente que hay espacio de sobra"),

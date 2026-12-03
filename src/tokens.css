@@ -15,6 +15,7 @@
   --gris: #515c6c; /* texto secundario (6,8:1) y bordes de los controles */
   --linea: #dbe0e8; /* separadores y bordes de tarjeta */
   --fondo: #ffffff;
+  --blanco: #ffffff; /* texto, trazos y bordes sobre fondos oscuros, fotos y el azul */
   --fondo-2: #f3f6fa; /* bandas y superficies de apoyo */
   --acento: #e5b46e; /* arena: realces y segunda serie de los gráficos (relleno, no texto) */
   --acento-oscuro: #a06024; /* la arena cuando tiene que leerse o verse sobre blanco: 5,0:1 */

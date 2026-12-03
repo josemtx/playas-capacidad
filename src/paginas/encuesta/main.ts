@@ -93,7 +93,6 @@ function bienvenida() {
   return h(
     "section",
     { class: "enc-bienvenida" },
-    h("p", { class: "enc-sobre" }, `${datos.playa.municipio}, ${datos.playa.isla}`),
     titulo,
     h("p", { class: "enc-entradilla" }, t().entradilla),
     zona && h("p", { class: "enc-zona-cartel" }, `${t().estasEn} `, h("strong", {}, zona.nombre)),

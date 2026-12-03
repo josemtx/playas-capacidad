@@ -218,7 +218,7 @@ function puntoDentro(anillo: Punto[], [ex, ey]: Punto): Punto {
 export function escena(info: Info, raiz: string) {
   const { config, id } = info, a = config.playa.aerea;
   if (!a) return "";
-  const ruta = `${RAIZ_PLAYAS}/${id}/${a.imagen}`, movil = a.movil && `${RAIZ_PLAYAS}/${id}/${a.movil}`;
+  const ruta = `${RAIZ_PLAYAS}/${id}/${a.imagen}`, versiones = (a.versiones ?? []).map((v) => `${RAIZ_PLAYAS}/${id}/${v}`);
   const [W, H] = tamWebp(ruta)!;
   const [o, s, e, n] = a.bbox;
   const px = (p: Punto): Punto => {
@@ -238,7 +238,7 @@ export function escena(info: Info, raiz: string) {
     const hasta: Punto = [(et.x / 100) * W, (et.y / 100) * H];
     return { ...et, k, z, desde: puntoDentro(mayor, hasta), hasta };
   });
-  const srcset = movil ? ` srcset="${esc(raiz + movil)} ${tamWebp(movil)![0]}w, ${esc(raiz + ruta)} ${W}w" sizes="(max-width: 860px) min(max(142vw, 534px), 854px), 100vw"` : "";
+  const srcset = versiones.length ? ` srcset="${[...versiones, ruta].map((v) => `${esc(raiz + v)} ${tamWebp(v)![0]}w`).join(", ")}" sizes="(max-width: 860px) min(max(142vw, 534px), 854px), 100vw"` : "";
   return [
     `      <div class="escena" style="--ar: ${(W / H).toFixed(4)}">`,
     `        <div class="escena__lienzo">`,
