@@ -57,7 +57,7 @@ export function svgZonas({ playa, capacidad, unidades }: ConfigPlaya): string {
       // Etiqueta: en el centro de la caja del anillo mayor, dentro del encuadre.
       const cx = Math.min(ANCHO - 12, Math.max(12, (Math.min(...mayor.map((p) => p[0])) + Math.max(...mayor.map((p) => p[0]))) / 2));
       const cy = Math.min(alto - 8, Math.max(14, (Math.min(...mayor.map((p) => p[1])) + Math.max(...mayor.map((p) => p[1]))) / 2));
-      const color = capacidad.unidades.find((u) => u.codigo === z.codigo)?.color ?? "#9ca3af";
+      const color = capacidad.unidades.find((u) => u.codigo === z.codigo)?.color ?? "#dbe0e8"; // --linea (src/tokens.css)
       const d = anillos.map((a) => `M${a.map((p) => `${n(p[0])} ${n(p[1])}`).join("L")}Z`).join("");
       return { ...z, d, cx, cy, color, area: anillos.reduce((s, a) => s + area(a), 0) };
     })

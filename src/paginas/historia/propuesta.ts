@@ -7,6 +7,7 @@
 import { imagenPlaya, propuestaPlaya } from "../../datos/historia.ts";
 import { alAcercarse, animar, esMovil, html, pasos, poner, type Html } from "../../web/comun.ts";
 import { cajaDe, cargarMapa, coordenadas, type Caja } from "../../web/mapa.ts";
+import { PALETA } from "../../web/paleta.ts";
 import type { Contexto } from "./contexto.ts";
 
 type Linea = { type: string; coordinates: unknown };
@@ -17,8 +18,8 @@ type Panel = { id: string; ruta: "costa" | "cornisa"; orden: number; titulo: str
 type TextosWeb = { medidas: Record<"costa" | "cornisa", string>; confi: Record<"inicio" | "costa" | "cornisa" | "final", string>; notaUsos: string; paneles: Record<"costa" | "cornisa", string> };
 type Propuesta = { general: { titulo: string; textos: string[]; foto: string }; confi: { textos: string[]; poses: string[] }; rutas: Ruta[]; usos: Uso[]; paneles: Panel[]; web: TextosWeb };
 
-const COLOR_RUTA = { costa: "#38bdf8", cornisa: "#facc15" };
-const COLOR_USO: Record<string, string> = { paseo: "#22c55e", deportivo: "#f97316", compartido: "#a855f7", adaptado: "#2563eb" };
+const COLOR_RUTA = { costa: PALETA.azulClaro, cornisa: PALETA.acento };
+const COLOR_USO: Record<string, string> = { paseo: PALETA.verdeClaro, deportivo: PALETA.acento, compartido: PALETA.rojoClaro, adaptado: PALETA.azulClaro };
 const NOMBRE_RUTA = { costa: "Costa", cornisa: "Cornisa" };
 const km = (m: number) => `${(m / 1000).toLocaleString("es-ES", { maximumFractionDigits: 1 })} km`;
 
@@ -146,7 +147,7 @@ export async function propuesta({ id: playa }: Contexto) {
         mapa.addLayer({ id: `ruta-${r.id}`, type: "line", source: `ruta-${r.id}`, layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-width": 5, "line-gradient": ["step", ["line-progress"], COLOR_RUTA[r.id], 0.0001, transparente] as ExpressionSpecification } });
       mapa.addSource("usos", { type: "geojson", data: { type: "FeatureCollection", features: d.usos.map((u) => ({ type: "Feature", properties: { id: u.id }, geometry: u.geometry })) } as GeoJSONSourceSpecification["data"] });
       const colorUso = ["match", ["get", "id"], ...Object.entries(COLOR_USO).flat(), "#fff"] as unknown as ExpressionSpecification;
-      mapa.addLayer({ id: "usos-sombra", type: "line", source: "usos", layout: { visibility: "none", "line-cap": "round", "line-join": "round" }, paint: { "line-color": "#0b1020", "line-opacity": 0.5, "line-width": 9 } });
+      mapa.addLayer({ id: "usos-sombra", type: "line", source: "usos", layout: { visibility: "none", "line-cap": "round", "line-join": "round" }, paint: { "line-color": PALETA.tinta, "line-opacity": 0.5, "line-width": 9 } });
       mapa.addLayer({ id: "usos", type: "line", source: "usos", layout: { visibility: "none", "line-cap": "round", "line-join": "round" }, paint: { "line-color": colorUso, "line-width": 5.5 } });
       pintar();
     });

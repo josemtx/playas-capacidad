@@ -15,9 +15,9 @@
     {
       "id": "perfil.sexo", "tipo": "unica", "columna": "Sexo", "modos": ["presencial", "en_linea"], "obligatoria": true,
       "opciones": [
-        { "codigo": "hombre", "es": "Hombre", "en": "Man", "color": "#2563eb" },
-        { "codigo": "mujer", "es": "Mujer", "en": "Woman", "color": "#ec4899" },
-        { "codigo": "otro", "es": "Otro", "en": "Other", "color": "#9ca3af" }
+        { "codigo": "hombre", "es": "Hombre", "en": "Man", "color": "#515c6c" },
+        { "codigo": "mujer", "es": "Mujer", "en": "Woman", "color": "#e5b46e" },
+        { "codigo": "otro", "es": "Otro", "en": "Other", "color": "#dbe0e8" }
       ]
     },
     {
@@ -55,10 +55,10 @@
     {
       "id": "uso.estancia", "tipo": "unica", "columna": "Tiempo_estancia", "modos": ["presencial", "en_linea"], "obligatoria": true,
       "opciones": [
-        { "codigo": "menos_1h", "es": "Menos de 1 hora", "en": "Less than 1 hour", "color": "#bfdbfe" },
-        { "codigo": "1h_2h", "es": "Entre 1 y 2 horas", "en": "1 to 2 hours", "color": "#60a5fa" },
-        { "codigo": "2h_4h", "es": "Entre 2 y 4 horas", "en": "2 to 4 hours", "color": "#2563eb" },
-        { "codigo": "mas_4h", "es": "Más de 4 horas", "en": "More than 4 hours", "color": "#1e3a8a" }
+        { "codigo": "menos_1h", "es": "Menos de 1 hora", "en": "Less than 1 hour", "color": "#d1def9" },
+        { "codigo": "1h_2h", "es": "Entre 1 y 2 horas", "en": "1 to 2 hours", "color": "#97b7f8" },
+        { "codigo": "2h_4h", "es": "Entre 2 y 4 horas", "en": "2 to 4 hours", "color": "#0038ff" },
+        { "codigo": "mas_4h", "es": "Más de 4 horas", "en": "More than 4 hours", "color": "#0026b4" }
       ]
     },
     {
@@ -159,19 +159,19 @@
     {
       "id": "situacion", "tipo": "escala", "columna": "Situacion_playa", "modos": ["presencial"], "obligatoria": true,
       "opciones": [
-        { "codigo": "mucho_menos", "es": "Mucho menos concurrido de lo que desearía", "en": "Much less crowded than I would like", "corto": "Mucha menos gente", "color": "#3b82f6" },
-        { "codigo": "algo_menos", "es": "Algo menos concurrido de lo que desearía", "en": "Somewhat less crowded than I would like", "corto": "Algo menos gente", "color": "#93c5fd" },
-        { "codigo": "ideal", "es": "En un nivel ideal", "en": "At an ideal level", "corto": "Nivel ideal", "color": "#16a34a" },
-        { "codigo": "algo_mas", "es": "Algo más concurrida de lo que desearía", "en": "Somewhat more crowded than I would like", "corto": "Algo más gente", "color": "#f97316" },
-        { "codigo": "mucho_mas", "es": "Mucho más concurrida de lo que desearía", "en": "Much more crowded than I would like", "corto": "Mucha más gente", "color": "#dc2626" }
+        { "codigo": "mucho_menos", "es": "Mucho menos concurrido de lo que desearía", "en": "Much less crowded than I would like", "corto": "Mucha menos gente", "color": "#0038ff" },
+        { "codigo": "algo_menos", "es": "Algo menos concurrido de lo que desearía", "en": "Somewhat less crowded than I would like", "corto": "Algo menos gente", "color": "#97b7f8" },
+        { "codigo": "ideal", "es": "En un nivel ideal", "en": "At an ideal level", "corto": "Nivel ideal", "color": "#1d7d3e" },
+        { "codigo": "algo_mas", "es": "Algo más concurrida de lo que desearía", "en": "Somewhat more crowded than I would like", "corto": "Algo más gente", "color": "#e88f87" },
+        { "codigo": "mucho_mas", "es": "Mucho más concurrida de lo que desearía", "en": "Much more crowded than I would like", "corto": "Mucha más gente", "color": "#ba2b28" }
       ]
     },
     {
       "id": "tolerancia.dejaria", "tipo": "unica", "columna": "Condicionante_mayor_afluencia", "modos": ["presencial", "en_linea"], "obligatoria": true,
       "opciones": [
-        { "codigo": "si", "es": "Sí", "en": "Yes", "color": "#dc2626" },
-        { "codigo": "no", "es": "No", "en": "No", "color": "#16a34a" },
-        { "codigo": "depende", "es": "Depende", "en": "It depends", "color": "#9ca3af" }
+        { "codigo": "si", "es": "Sí", "en": "Yes", "color": "#ba2b28" },
+        { "codigo": "no", "es": "No", "en": "No", "color": "#1d7d3e" },
+        { "codigo": "depende", "es": "Depende", "en": "It depends", "color": "#dbe0e8" }
       ]
     },
     {
@@ -187,17 +187,17 @@
     {
       "id": "tolerancia.acoger", "tipo": "unica", "columna": "Capacidad_acoger_mas_gente", "modos": ["presencial", "en_linea"], "obligatoria": true,
       "opciones": [
-        { "codigo": "muchas_mas", "es": "Sí, muchas más", "en": "Yes, many more", "color": "#15803d" },
-        { "codigo": "algunas_mas", "es": "Sí, algunas más", "en": "Yes, some more", "color": "#84cc16" },
-        { "codigo": "en_su_limite", "es": "No, está en su límite", "en": "No, it is at its limit", "color": "#f97316" },
-        { "codigo": "saturada", "es": "No, ya está saturada", "en": "No, it is already overcrowded", "color": "#dc2626" }
+        { "codigo": "muchas_mas", "es": "Sí, muchas más", "en": "Yes, many more", "color": "#1d7d3e" },
+        { "codigo": "algunas_mas", "es": "Sí, algunas más", "en": "Yes, some more", "color": "#8fc990" },
+        { "codigo": "en_su_limite", "es": "No, está en su límite", "en": "No, it is at its limit", "color": "#e88f87" },
+        { "codigo": "saturada", "es": "No, ya está saturada", "en": "No, it is already overcrowded", "color": "#ba2b28" }
       ]
     },
     {
       "id": "servicios.suficientes", "tipo": "unica", "columna": "Servicios_suficientes", "modos": ["presencial"], "obligatoria": true, "porFrecuencia": true,
       "opciones": [
-        { "codigo": "si", "es": "Sí", "en": "Yes", "color": "#16a34a" },
-        { "codigo": "no", "es": "No", "en": "No", "color": "#dc2626" }
+        { "codigo": "si", "es": "Sí", "en": "Yes", "color": "#1d7d3e" },
+        { "codigo": "no", "es": "No", "en": "No", "color": "#ba2b28" }
       ]
     },
     {
@@ -263,22 +263,22 @@
     {
       "id": "condicionante.cierre_bano", "tipo": "unica", "columna": "Cierre_bano", "modos": ["presencial", "en_linea"], "obligatoria": true,
       "opciones": [
-        { "codigo": "si", "es": "Sí", "en": "Yes", "color": "#dc2626" },
-        { "codigo": "no", "es": "No", "en": "No", "color": "#16a34a" }
+        { "codigo": "si", "es": "Sí", "en": "Yes", "color": "#ba2b28" },
+        { "codigo": "no", "es": "No", "en": "No", "color": "#1d7d3e" }
       ]
     },
     {
       "id": "condicionante.cierre_trafico", "tipo": "unica", "columna": "Cierre_coches", "modos": ["presencial", "en_linea"], "obligatoria": true,
       "opciones": [
-        { "codigo": "si", "es": "Sí", "en": "Yes", "color": "#dc2626" },
-        { "codigo": "no", "es": "No", "en": "No", "color": "#16a34a" }
+        { "codigo": "si", "es": "Sí", "en": "Yes", "color": "#ba2b28" },
+        { "codigo": "no", "es": "No", "en": "No", "color": "#1d7d3e" }
       ]
     },
     {
       "id": "contexto.tipo_dia", "tipo": "unica", "columna": "Tipo_dia", "modos": ["presencial", "en_linea"], "obligatoria": true,
       "opciones": [
-        { "codigo": "pico", "es": "Pico", "en": "Peak day", "corto": "Día de alta afluencia", "color": "#ef4444" },
-        { "codigo": "valle", "es": "Valle", "en": "Off-peak day", "corto": "Día de baja afluencia", "color": "#38bdf8" }
+        { "codigo": "pico", "es": "Pico", "en": "Peak day", "corto": "Día de alta afluencia", "color": "#a06024" },
+        { "codigo": "valle", "es": "Valle", "en": "Off-peak day", "corto": "Día de baja afluencia", "color": "#0038ff" }
       ]
     },
     {

@@ -10,6 +10,7 @@ import type { ConflictoPublico } from "../../datos/agregados.ts";
 import { colorDe, delEstudio, estadoDe, resuelto } from "../../nucleo/conflictos.ts";
 import { alAcercarse, esMovil, html, poner } from "../../web/comun.ts";
 import { cajaDe, cargarMapa, coordenadas, type Caja } from "../../web/mapa.ts";
+import { PALETA } from "../../web/paleta.ts";
 import type { Contexto } from "./contexto.ts";
 
 type Geometria = { type: string; coordinates?: unknown; geometries?: Geometria[] };
@@ -88,7 +89,7 @@ export function conflictos({ config, datos }: Contexto) {
   const porId = new Map(lista.map((c) => [c.id, c]));
   const sensibles = datos.conflictosPorZona.filter((z) => z.sensible);
   const nSensibles = sensibles.reduce((a, z) => a + z.conflictos, 0), uno = nSensibles === 1;
-  const pin = (c: Conflicto, extra = "") => html`<span class="pin ${extra}" style="--c:${c.color};--t:${claro(c.color) ? "#111827" : "#fff"}">${c.num}</span>`;
+  const pin = (c: Conflicto, extra = "") => html`<span class="pin ${extra}" style="--c:${c.color};--t:${claro(c.color) ? PALETA.tinta : "#fff"}">${c.num}</span>`;
 
   let elegido: string | null = null;
   let alElegir = (_id: string | null) => {};
@@ -178,7 +179,7 @@ export function conflictos({ config, datos }: Contexto) {
         el.type = "button";
         el.className = "pin pin--mapa";
         el.style.setProperty("--c", c.color);
-        el.style.setProperty("--t", claro(c.color) ? "#111827" : "#fff");
+        el.style.setProperty("--t", claro(c.color) ? PALETA.tinta : "#fff");
         el.textContent = String(c.num);
         el.setAttribute("aria-label", `${c.num}. ${c.corto}`);
         el.addEventListener("click", (e) => {

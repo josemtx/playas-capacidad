@@ -8,6 +8,7 @@ import { capaPlaya } from "../../datos/historia.ts";
 import { tablaAccesible } from "../../graficos/graficos.ts";
 import { alAcercarse, animar, esMovil, html, lista, pasos, pct, poner } from "../../web/comun.ts";
 import { cajaDe, cargarMapa, coordenadas, type Caja } from "../../web/mapa.ts";
+import { PALETA } from "../../web/paleta.ts";
 import type { Contexto } from "./contexto.ts";
 
 type Lugar = { nombre: string; n: number };
@@ -16,7 +17,7 @@ const personas = (n: number) => `${n} ${n === 1 ? "persona" : "personas"}`;
 const MISMO = "mismo_municipio", OTRO = "otro_municipio"; // códigos de la pregunta perfil.procedencia
 // Líneas naranjas; barrios y municipios en violeta, más intenso cuantas más personas aportan;
 // la zona destacada (la Ciudad Baja), en turquesa. Colores que contrastan entre sí y con la ortofoto.
-const FLUJO = "#ff7a1a", ZONA_POCA = "#d8b4fe", ZONA_MUCHA = "#7c3aed", BAJA = "#2dd4bf";
+const FLUJO = PALETA.acento, ZONA_POCA = PALETA.azulClaro, ZONA_MUCHA = PALETA.azul, BAJA = "#ffffff";
 
 // Arco suave del origen a la playa (curva cuadrática, en grados: a esta escala basta).
 const arco = (o: number[], d: number[], N = 48) => {
@@ -166,7 +167,7 @@ export function procedencia({ id, config, historia, ag }: Contexto) {
       for (const [capa, fc] of [["barrios", barriosFC], ["municipios", munisFC]] as const) {
         mapa.addSource(capa, { type: "geojson", data: fc as never });
         mapa.addLayer({ id: `${capa}-relleno`, type: "fill", source: capa, paint: { "fill-color": tono, "fill-opacity": encendida } });
-        mapa.addLayer({ id: `${capa}-borde`, type: "line", source: capa, paint: { "line-color": "#3b0764", "line-opacity": 0.55, "line-width": 0.7 } });
+        mapa.addLayer({ id: `${capa}-borde`, type: "line", source: capa, paint: { "line-color": PALETA.tinta, "line-opacity": 0.55, "line-width": 0.7 } });
       }
       mapa.addSource("ciudad-baja", { type: "geojson", data: baja as never });
       mapa.addLayer({ id: "ciudad-baja-relleno", type: "fill", source: "ciudad-baja", layout: { visibility: "none" }, paint: { "fill-color": BAJA, "fill-opacity": 0.35 } });
@@ -175,11 +176,11 @@ export function procedencia({ id, config, historia, ag }: Contexto) {
       const ancho: Expr = ["interpolate", ["linear"], ["get", "n"], 1, 1.6, 30, 15];
       for (const escala of ["barrio", "municipio"]) {
         const filtro: Expr = ["==", ["get", "escala"], escala];
-        mapa.addLayer({ id: `flujos-${escala}-sombra`, type: "line", source: "flujos", filter: filtro, layout: { "line-cap": "round" }, paint: { "line-color": "#3a1600", "line-opacity": 0.55, "line-width": ["+", ancho, 3] } });
+        mapa.addLayer({ id: `flujos-${escala}-sombra`, type: "line", source: "flujos", filter: filtro, layout: { "line-cap": "round" }, paint: { "line-color": PALETA.tinta, "line-opacity": 0.55, "line-width": ["+", ancho, 3] } });
         mapa.addLayer({ id: `flujos-${escala}`, type: "line", source: "flujos", filter: filtro, layout: { "line-cap": "round" }, paint: { "line-color": FLUJO, "line-opacity": 0.95, "line-width": ancho } });
       }
       mapa.addSource("destino", { type: "geojson", data: { type: "Point", coordinates: destino } });
-      mapa.addLayer({ id: "destino", type: "circle", source: "destino", paint: { "circle-radius": 7, "circle-color": "#ffffff", "circle-stroke-color": "#0038ff", "circle-stroke-width": 3 } });
+      mapa.addLayer({ id: "destino", type: "circle", source: "destino", paint: { "circle-radius": 7, "circle-color": "#ffffff", "circle-stroke-color": PALETA.azul, "circle-stroke-width": 3 } });
       redibujar = (cambiaVista) => {
         pintar();
         if (cambiaVista) mapa.fitBounds(paso >= 5 ? vistaIsla() : vistaCiudad(), { padding: esMovil() ? { top: 30, bottom: 130, left: 12, right: 12 } : 60, duration: 2400 });

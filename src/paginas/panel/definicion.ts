@@ -11,12 +11,12 @@ import { anillo, apiladas, barras, escalaTono, fmtPct, mosaico, pct, type Cat, t
 import { enFrase, type ConfigPlaya } from "../../nucleo/config.ts";
 import { opcion, orden, pregunta, rellenar, type Cuestionario, type Pregunta } from "../../nucleo/cuestionario.ts";
 import { wilson, type Intervalo } from "../../nucleo/estadistica.ts";
+import { PALETA, SEMAFORO } from "../../web/paleta.ts";
 import { percepcionPorZona } from "./percepcion.ts";
 
 // --- Colores base (documento de Adrián). El cuestionario dice cuál usa cada pregunta o da el color
 // de cada opción (sí/no, situación, estancia…): config/cuestionarios/.
-export const SEMAFORO = ["#15803d", "#84cc16", "#facc15", "#f97316", "#dc2626"]; // de lo mejor a lo peor
-const AZUL = "#0038ff";
+const AZUL = PALETA.azul;
 
 export type Color = (k: string, i: number, n: number, rango: number) => string;
 // Color de una respuesta (su código k): el de su opción; si no, el de la escala de la pregunta. El

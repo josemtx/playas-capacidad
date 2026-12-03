@@ -1,16 +1,6 @@
 /* Panel de gestión: sobrio y legible, con los colores de GeoLab, planos y sin degradados. */
-@import "@fontsource-variable/inter/wght.css";
+@import "../../tokens.css";
 
-:root {
-  --azul: #0038ff;
-  --azul-oscuro: #0026b3;
-  --azul-suave: #e8edff;
-  --tinta: #111827;
-  --gris: #4b5563;
-  --linea: #d1d5db;
-  --fondo-2: #f3f4f6;
-  --aviso: #b91c1c;
-}
 *,
 *::before,
 *::after {
@@ -18,8 +8,8 @@
 }
 body {
   margin: 0;
-  font-family: "Inter Variable", system-ui, sans-serif;
-  font-size: 1rem;
+  font-family: var(--fuente);
+  font-size: var(--t-cuerpo);
   line-height: 1.5;
   color: var(--tinta);
   background: #fff;
@@ -70,16 +60,16 @@ p {
   text-wrap: pretty;
 }
 h1 {
-  font-size: 1.75rem;
+  font-size: var(--t-seccion);
   line-height: 1.2;
 }
 h2 {
   margin: 0 0 8px;
-  font-size: 1.35rem;
+  font-size: var(--t-sub);
 }
 h3 {
   margin: 0 0 4px;
-  font-size: 1.1rem;
+  font-size: var(--t-cuerpo);
 }
 .ges-seccion {
   margin: 32px 0;
@@ -89,10 +79,10 @@ h3 {
   color: var(--gris);
 }
 .ges-meta {
-  font-size: 0.9rem;
+  font-size: var(--t-pequeno);
 }
 .ges-error {
-  font-weight: 600;
+  font-weight: var(--peso-medio);
   color: var(--aviso);
 }
 .ges-entrar {
@@ -110,18 +100,18 @@ select {
   padding: 0 10px;
   font: inherit;
   border: 2px solid var(--linea);
-  border-radius: 10px;
+  border-radius: var(--r-medio);
 }
 .ges-boton {
   min-height: 40px;
   padding: 0 14px;
   margin: 2px 0;
   font: inherit;
-  font-weight: 600;
+  font-weight: var(--peso-medio);
   color: var(--azul-oscuro);
   background: #fff;
   border: 2px solid var(--azul-oscuro);
-  border-radius: 10px;
+  border-radius: var(--r-medio);
   cursor: pointer;
 }
 .ges-boton--primario {
@@ -133,7 +123,7 @@ select {
   margin: 16px 0;
   padding: 16px;
   border: 1px solid var(--linea);
-  border-radius: 14px;
+  border-radius: var(--r-medio);
 }
 .ges-tarjeta blockquote {
   margin: 8px 0;
@@ -149,14 +139,14 @@ select {
   padding: 0;
 }
 .ges-tarjeta legend {
-  font-weight: 700;
+  font-weight: var(--peso-fuerte);
 }
 .ges-opcion {
-  font-weight: 600;
+  font-weight: var(--peso-medio);
 }
 .ges-sub {
   margin-left: 28px;
-  font-size: 0.9rem;
+  font-size: var(--t-pequeno);
   color: var(--gris);
 }
 .ges-sub + input,
@@ -219,7 +209,7 @@ select {
     content: attr(data-col);
     content: attr(data-col) / "";
     display: block;
-    font-size: 0.875rem;
+    font-size: var(--t-pequeno);
     color: var(--gris);
   }
   .ges-tabla td input {
@@ -233,16 +223,16 @@ select {
   position: sticky;
   bottom: 12px;
   padding: 10px 14px;
-  font-weight: 600;
+  font-weight: var(--peso-medio);
   background: var(--azul-suave);
-  border-radius: 10px;
+  border-radius: var(--r-medio);
 }
 .ges-foto img {
   display: block;
   max-width: 100%;
   max-height: 420px;
   margin: 8px 0;
-  border-radius: 10px;
+  border-radius: var(--r-medio);
 }
 .ges-enlace {
   display: inline-flex;
@@ -262,17 +252,17 @@ select {
   padding: 16px 18px;
   color: inherit;
   text-decoration: none;
-  background: #f3f4f6;
-  border-radius: 14px;
+  background: var(--fondo-2);
+  border-radius: var(--r-medio);
 }
 .ges-cifra b {
   display: block;
-  font-size: 2.25rem;
+  font-size: var(--t-seccion);
   line-height: 1.1;
 }
 .ges-cifra--pendiente {
   color: #fff;
-  background: #0038ff;
+  background: var(--azul);
 }
 .ges-cifra:hover span {
   text-decoration: underline;
@@ -284,7 +274,7 @@ select {
   .ges-cifra b {
     display: inline;
     margin-right: 8px;
-    font-size: 1.5rem;
+    font-size: var(--t-sub);
   }
 }
 
@@ -297,25 +287,25 @@ select {
   width: 100%;
   max-width: 320px;
   height: auto;
-  background: #f3f4f6;
-  border-radius: 12px;
+  background: var(--fondo-2);
+  border-radius: var(--r-medio);
 }
 .ges-plano path {
   stroke: #fff;
   stroke-width: 1.5;
 }
 .ges-plano text {
-  font-size: 13px;
-  font-weight: 700;
+  font-size: var(--t-mini);
+  font-weight: var(--peso-fuerte);
   text-anchor: middle;
   dominant-baseline: central;
-  fill: #111827;
+  fill: var(--tinta);
   stroke: #fff;
   stroke-width: 3px;
   paint-order: stroke;
 }
 .ges-marca {
-  fill: #e02020;
+  fill: var(--rojo);
   stroke: #fff;
   stroke-width: 3;
 }

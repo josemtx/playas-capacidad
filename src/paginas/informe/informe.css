@@ -53,7 +53,7 @@
 .informe-portada__titulo {
   font-size: 34pt;
   line-height: 1.05;
-  letter-spacing: -0.03em;
+  letter-spacing: var(--tracking-titular);
   margin: 2mm 0 3mm;
 }
 .informe-portada__titulo span {
@@ -76,7 +76,7 @@
 }
 .informe-datos dd {
   margin: 0;
-  font-weight: 600;
+  font-weight: var(--peso-medio);
 }
 /* Con Inter y cifras tabulares (las monoespaciadas del sistema también acabarían como Type 3) */
 .informe-huella {
@@ -86,8 +86,8 @@
   word-break: break-all;
 }
 .informe-aviso {
-  border-left: 4px solid var(--naranja);
-  background: #fff7ed;
+  border-left: 4px solid var(--acento-oscuro);
+  background: var(--fondo-2);
   padding: 3mm 4mm;
   margin: 0;
 }
@@ -127,7 +127,7 @@
 }
 .informe-tabla caption {
   text-align: left;
-  font-weight: 600;
+  font-weight: var(--peso-medio);
   margin-bottom: 2mm;
 }
 .informe-tabla th,

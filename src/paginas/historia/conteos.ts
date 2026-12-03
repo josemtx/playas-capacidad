@@ -14,8 +14,9 @@ import type { Contexto } from "./contexto.ts";
 type Franja = { franja: string; entradas: number | null; salidas: number | null; reposo: number | null };
 type Dia = { periodo: string; tipo_dia: "Valle" | "Pico"; total_entradas: number; franjas: Franja[] };
 
-const VALLE = ["#b7e4b0", "#8fd3a8", "#5fc0a8", "#36a8b4", "#2489bd", "#2166ac", "#1f4e9a", "#1a2f7a"];
-const PICO = ["#f9c4d2", "#f59cb5", "#ef6f96", "#e3477a", "#cc2a5c", "#b0153f", "#8e0a2c", "#67001f"];
+// Rampas de la paleta (azul para los días normales, arena para los de más gente), de claro a oscuro.
+const VALLE = ["#c1d1f3", "#a0bbf0", "#80a3ed", "#5c88e7", "#396be1", "#1a4edb", "#002bc8", "#001f9c"];
+const PICO = ["#f3d2a4", "#e4bd8d", "#d5a876", "#c38f5b", "#b27741", "#a06027", "#8b4500", "#723301"];
 let ORDEN_MESES: string[] = [];
 let PICOS = { entradas: [] as string[], salidas: [] as string[] };
 type Campo = "entradas" | "salidas";
@@ -177,7 +178,7 @@ function graficoBalance(dias: Dia[]) {
       .map((r) => {
         const barra = (k: "e" | "s", v: number, c: string, nombre: string) =>
           `<rect x="${x(r.f)! + sub(k)!}" y="${y(v)}" width="${sub.bandwidth()}" height="${y(0) - y(v)}" rx="3" fill="${c}"><title>${esc(r.f)} · ${nombre}: ${Math.round(v)} personas (media)</title></rect>`;
-        return barra("e", r.e, "var(--azul)", "entran") + barra("s", r.s, "var(--naranja)", "salen");
+        return barra("e", r.e, "var(--azul)", "entran") + barra("s", r.s, "var(--acento-oscuro)", "salen");
       })
       .join("");
     const curva = line<number>().x((_, i) => centro(franjas[i])).y((v) => y(v)).curve(curveMonotoneX);
@@ -221,9 +222,9 @@ function graficoReposo(dias: Dia[], LIMITE: number, zona: string) {
       const v = maxDia(d);
       const bx = x(d.periodo)! + sub(d.tipo_dia)!;
       const supera = v > LIMITE;
-      const c = d.tipo_dia === "Pico" ? "var(--pico)" : "var(--valle)";
+      const c = d.tipo_dia === "Pico" ? "var(--acento-oscuro)" : "var(--azul)";
       return `<rect x="${bx}" y="${y(v)}" width="${sub.bandwidth()}" height="${y(0) - y(v)}" rx="5" fill="${c}" opacity="${supera ? 1 : 0.55}"><title>${esc(d.periodo)} · ${d.tipo_dia === "Pico" ? "día de alta afluencia" : "día de baja afluencia"}: ${v} personas</title></rect>
-        ${supera ? `<text x="${bx + sub.bandwidth() / 2}" y="${y(v) - 8}" text-anchor="middle" font-size="${estrecho ? 12 : 15}" font-weight="700" fill="var(--pico)">${v}</text>` : ""}`;
+        ${supera ? `<text x="${bx + sub.bandwidth() / 2}" y="${y(v) - 8}" text-anchor="middle" font-size="${estrecho ? 12 : 15}" font-weight="700" fill="var(--acento-oscuro)">${v}</text>` : ""}`;
     })
     .join("");
   const ejeX = ORDEN_MESES.map((p) => {

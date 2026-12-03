@@ -36,7 +36,7 @@ describe("gráficos seguros con etiquetas maliciosas", () => {
   });
   test("un color que no es #rrggbb ni var(--…) se sustituye por gris", () => {
     const svg = construirBarras([{ etiqueta: "x", n: 1, color: 'red" onload="alert(1)' }], { titulo: "t" }, 500);
-    expect(svg.querySelector("rect")?.getAttribute("fill")).toBe("#9ca3af");
+    expect(svg.querySelector("rect")?.getAttribute("fill")).toBe("#515c6c");
   });
 });
 
