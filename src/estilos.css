@@ -57,6 +57,7 @@ body {
 }
 img {
   max-width: 100%;
+  height: auto;
   display: block;
 }
 a {
@@ -90,6 +91,12 @@ p {
 :focus-visible {
   outline: 3px solid var(--azul);
   outline-offset: 3px;
+}
+/* Sobre fondos oscuros, azules o fotos el anillo azul no se ve: anillo blanco con un borde oscuro por
+   dentro, que se distingue sobre cualquier fondo, también alrededor de un botón blanco. */
+:is(.heroe, .portada, .seccion--capitulo, .banda--azul, .cabecera-datos, .mapa-playas, .mapa-unidades, .mapa-conflictos, .conflictos__mapa, .maplibregl-map) :focus-visible {
+  outline-color: #fff;
+  box-shadow: 0 0 0 3px var(--noche);
 }
 
 /* --- Estructura --- */
@@ -263,8 +270,11 @@ p {
   gap: 4px;
 }
 .cab__menu a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px; /* objetivo táctil cómodo: se usa en la playa, con una mano */
   white-space: nowrap;
-  padding: 9px 14px;
+  padding: 0 14px;
   border-radius: 999px;
   color: var(--tinta);
   font-size: 1rem;
@@ -312,7 +322,7 @@ p {
     display: none;
   }
   .cab__menu a {
-    padding: 8px 7px;
+    padding: 0 7px;
     font-size: 0.9rem;
   }
   .cab__menu .cab__participa {
@@ -321,7 +331,7 @@ p {
 }
 @media (max-width: 370px) {
   .cab__menu a {
-    padding: 6px 5px;
+    padding: 0 5px;
     font-size: 0.85rem;
   }
 }
@@ -498,10 +508,10 @@ p {
 }
 .atribucion {
   position: absolute;
-  right: 8px;
-  bottom: 6px;
+  right: 12px;
+  bottom: 8px;
   margin: 0;
-  font-size: 0.7rem;
+  font-size: 0.8rem;
   color: rgb(255 255 255 / 0.8);
   text-shadow: 0 1px 2px rgb(0 0 0 / 0.6);
 }
@@ -1369,8 +1379,10 @@ p {
   transition: opacity 0.15s;
 }
 
-/* --- Aparición al hacer scroll --- */
-[data-revelar] {
+/* --- Aparición al hacer scroll ---
+   Solo se oculta cuando el script ya está en marcha (clase .js, la pone revelar()): sin JavaScript, si
+   falla, o al imprimir o guardar en PDF, todo se ve. */
+.js [data-revelar] {
   opacity: 0;
   transform: translateY(28px);
   transition: opacity 0.9s var(--muelle), transform 1s var(--muelle);
@@ -1395,13 +1407,14 @@ p {
   transform: none;
 }
 
-@media (prefers-reduced-motion: reduce) {
+@media print, (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
   [data-revelar],
   .palabra > span,
-  .paso {
+  .paso,
+  .tarjeta {
     opacity: 1 !important;
     transform: none !important;
     transition: none !important;
@@ -1526,13 +1539,6 @@ p {
 @media (max-width: 860px) {
   .tarjetas {
     grid-template-columns: 1fr;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .tarjeta {
-    opacity: 1;
-    transform: none;
-    transition: none;
   }
 }
 .descargas {
@@ -1726,24 +1732,6 @@ p {
   color: rgb(255 255 255 / 0.7);
   margin: 4px 0 0;
 }
-.punto-vivo {
-  display: inline-block;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: #22c55e;
-  margin-right: 8px;
-  box-shadow: 0 0 0 0 rgb(34 197 94 / 0.6);
-  animation: latido 2s infinite;
-}
-@keyframes latido {
-  70% {
-    box-shadow: 0 0 0 10px rgb(34 197 94 / 0);
-  }
-  100% {
-    box-shadow: 0 0 0 0 rgb(34 197 94 / 0);
-  }
-}
 .descarga-mapa {
   margin: 20px 0 0;
 }
@@ -1778,14 +1766,17 @@ p {
   backdrop-filter: saturate(180%) blur(16px);
   border-bottom: 1px solid var(--linea);
 }
+/* La fila llega hasta el borde de la pantalla: si no caben, la pestaña siguiente asoma cortada y se
+   entiende que hay más (antes se cortaba en el margen y parecía el final). */
 .pestanas__fila {
   display: flex;
   gap: 4px;
   overflow-x: auto;
   scrollbar-width: none;
-  width: min(100% - 32px, var(--ancho));
+  width: min(100%, var(--ancho) + 32px);
   margin-inline: auto;
-  padding: 10px 0;
+  padding: 10px 16px;
+  scroll-padding-inline: 16px;
 }
 .pestanas button {
   flex: none;
@@ -2197,6 +2188,12 @@ img.etapa__imagen--contener {
   gap: 16px;
   padding-bottom: 56px;
 }
+.cifras__aviso {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 0.95rem;
+  color: var(--gris);
+}
 .cifra {
   padding: 22px;
   border-radius: var(--radio);
@@ -2325,8 +2322,13 @@ a.apartado:hover {
 }
 
 @media (max-width: 1000px) {
-  .cuatro {
+  .cuatro,
+  .cifras {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  /* Sin cifras huérfanas: si quedan impares, la última ocupa la fila entera. */
+  .cifra:last-child:nth-child(odd of .cifra) {
+    grid-column: 1 / -1;
   }
   .apartados {
     grid-template-columns: 1fr;

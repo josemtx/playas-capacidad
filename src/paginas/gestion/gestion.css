@@ -60,6 +60,15 @@ body {
   margin: 0 auto;
   padding: 16px 16px 64px;
 }
+/* Sin palabras sueltas al final de los títulos */
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+p {
+  text-wrap: pretty;
+}
 h1 {
   font-size: 1.75rem;
   line-height: 1.2;
@@ -176,6 +185,46 @@ select {
 }
 .ges-tabla td input {
   min-width: 140px;
+}
+/* En el móvil, cada conflicto es una ficha: el estado y los botones, a la vista y sin desplazar de lado. */
+@media (max-width: 640px) {
+  .ges-tabla,
+  .ges-tabla caption,
+  .ges-tabla tbody,
+  .ges-tabla tr,
+  .ges-tabla th,
+  .ges-tabla td {
+    display: block;
+  }
+  .ges-tabla .ges-boton {
+    margin: 0 8px 8px 0;
+  }
+  .ges-tabla thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .ges-tabla tr {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--linea);
+  }
+  .ges-tabla th,
+  .ges-tabla td {
+    padding: 4px 0;
+    border: 0;
+  }
+  .ges-tabla td::before {
+    content: attr(data-col);
+    content: attr(data-col) / "";
+    display: block;
+    font-size: 0.875rem;
+    color: var(--gris);
+  }
+  .ges-tabla td input {
+    width: 100%;
+  }
 }
 .ges-lista li {
   margin: 6px 0;

@@ -85,10 +85,11 @@ export function procedencia({ id, config, historia, ag }: Contexto) {
 
   alAcercarse(cont, async () => {
     const [[barriosFC, munisFC, baja, fBarrios, fMunis], gl] = await Promise.all([capas(), cargarMapa()]);
-    const { MapaGL, Marker, estiloOrto } = gl;
+    const { MapaGL, Marker, estiloOrto, vigilarOrto } = gl;
     type Expr = import("../../web/mapa-gl.ts").ExpressionSpecification;
     type Fuente = import("../../web/mapa-gl.ts").GeoJSONSource;
     const mapa = new MapaGL({ container: cont, style: estiloOrto(), locale: { "Map.Title": "Mapa de dónde vienen quienes la visitan" }, bounds: cajaDe(coordenadas({ coordinates: barriosFC.features.map((f) => f.geometry.coordinates) })), fitBoundsOptions: { padding: 40 }, attributionControl: false, fadeDuration: 0, interactive: false });
+    vigilarOrto(mapa);
     const vistaCiudad = (): Caja => cajaDe([...coordenadas({ coordinates: fBarrios.features.map((f) => f.geometry.coordinates) }), destino]);
     const vistaIsla = (): Caja => cajaDe([...coordenadas({ coordinates: munisFC.features.map((f) => f.geometry.coordinates) }), destino]);
     // De las dos puntas de cada línea de Adrián, el origen es la más lejana a la playa.

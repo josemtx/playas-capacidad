@@ -54,9 +54,10 @@ export function unidades({ config, historia }: Contexto) {
   const todas = Object.keys(cajas);
 
   alAcercarse(cont, async () => {
-    const { MapaGL, estiloOrto } = await cargarMapa();
+    const { MapaGL, estiloOrto, vigilarOrto } = await cargarMapa();
     type Expr = import("../../web/mapa-gl.ts").ExpressionSpecification;
     const mapa = new MapaGL({ container: cont, style: estiloOrto(), locale: { "Map.Title": "Mapa de las zonas" }, bounds: unir(todas), fitBoundsOptions: { padding: 40 }, pitch: 55, bearing: 40, attributionControl: false, fadeDuration: 0 });
+    vigilarOrto(mapa);
     // Sin gestos (el scroll es de la página), pero con clics para la ficha final.
     mapa.scrollZoom.disable();
     mapa.dragPan.disable();

@@ -97,7 +97,9 @@ describe("páginas de la web", () => {
     expect(portada).toContain('<span class="chip chip--demo">Demostración · datos simulados</span>');
     const demo = generadas["playas/alcaravaneras/index.html"];
     expect(demo).toContain('<span class="chip chip--demo">Demostración · datos simulados</span>');
-    expect(cifras(infoPlaya("alcaravaneras")).every((c) => c.nota === "Dato simulado: esta playa es una demostración.")).toBe(true);
+    // El aviso de datos simulados, una sola vez encima de las cifras (no repetido en cada una)
+    expect(cifras(infoPlaya("alcaravaneras")).every((c) => c.nota === "")).toBe(true);
+    expect(demo.split("Dato simulado: esta playa es una demostración.").length - 1).toBe(1);
     for (const pagina of ["estudio", "datos"]) expect(generadas[`playas/alcaravaneras/${pagina}/index.html`]).toMatch(/<p class="contenedor miga">.*<span class="chip chip--demo">Demostración · datos simulados<\/span><\/p>/);
     expect(generadas["playas/confital/datos/index.html"]).not.toContain("chip--demo");
   });

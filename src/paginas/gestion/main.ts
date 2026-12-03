@@ -224,14 +224,16 @@ function iniciar(sb: SupabaseClient<any>) {
   }
 
   // --- Conflictos ------------------------------------------------------------------------------
+  const COLUMNAS = ["Conflicto", "Zona", "Estado", "Reportes", "Responsable", "Cambiar a"];
+  const celda = (i: number, ...hijos: Hijo[]) => h("td", { role: "cell", "data-col": COLUMNAS[i] }, ...hijos);
   function seccionConflictos(ks: Conflicto[]) {
     const vivos = ks.filter((k) => k.estado !== "descartado");
     const tabla = h(
       "table",
-      { class: "ges-tabla" },
+      { class: "ges-tabla", role: "table" }, // roles explícitos: en móvil la tabla se pinta como fichas
       h("caption", {}, "Conflictos de tus playas y su estado"),
-      h("thead", {}, h("tr", {}, ...["Conflicto", "Zona", "Estado", "Reportes", "Responsable", "Cambiar a"].map((t) => h("th", { scope: "col" }, t)))),
-      h("tbody", {}, ...vivos.map(fila)),
+      h("thead", { role: "rowgroup" }, h("tr", { role: "row" }, ...COLUMNAS.map((t) => h("th", { scope: "col", role: "columnheader" }, t)))),
+      h("tbody", { role: "rowgroup" }, ...vivos.map(fila)),
     );
     return h("section", { class: "ges-seccion", "aria-labelledby": "t-conflictos" }, h("h2", { id: "t-conflictos" }, `Conflictos (${vivos.length})`), h("div", { class: "ges-desplazable" }, tabla));
   }
@@ -249,13 +251,13 @@ function iniciar(sb: SupabaseClient<any>) {
     });
     return h(
       "tr",
-      {},
-      h("th", { scope: "row" }, k.titulo, h("span", { class: "ges-meta" }, ` · ${k.categoria_nombre}${k.sensible ? " (sensible)" : ""} · ${playa(k.playa_id)}`)),
-      h("td", {}, k.unidad_nombre ?? "—"),
-      h("td", {}, ESTADOS[k.estado] ?? k.estado),
-      h("td", {}, String(k.reportes)),
-      h("td", {}, responsable),
-      h("td", {}, ...(botones.length ? botones : ["—"])),
+      { role: "row" },
+      h("th", { scope: "row", role: "rowheader" }, k.titulo, h("span", { class: "ges-meta" }, ` · ${k.categoria_nombre}${k.sensible ? " (sensible)" : ""} · ${playa(k.playa_id)}`)),
+      celda(1, k.unidad_nombre ?? "—"),
+      celda(2, ESTADOS[k.estado] ?? k.estado),
+      celda(3, String(k.reportes)),
+      celda(4, responsable),
+      celda(5, ...(botones.length ? botones : ["—"])),
     );
   }
 

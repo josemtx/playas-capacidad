@@ -136,12 +136,13 @@ export function conflictos({ config, datos }: Contexto) {
   pintarPanel();
 
   alAcercarse(cont, async () => {
-    const { MapaGL, Marker, NavigationControl, estiloOrto } = await cargarMapa();
+    const { MapaGL, Marker, NavigationControl, estiloOrto, vigilarOrto } = await cargarMapa();
     type Expr = import("../../web/mapa-gl.ts").ExpressionSpecification;
     // Encuadre inicial: los puntos y las zonas (las líneas pueden ocupar toda la ladera y salirse).
     const todo: Caja = cajaDe(lista.flatMap((c) => [...c.pins, ...(c.tipo === "zona" ? c.partes.flatMap((p) => coordenadas(p)) : [])]));
     const margen = () => (esMovil() ? 30 : 60);
     const mapa = new MapaGL({ container: cont, style: estiloOrto(), locale: { "Map.Title": "Mapa interactivo: puntos, líneas y zonas de conflicto" }, bounds: todo, fitBoundsOptions: { padding: margen() }, attributionControl: false, fadeDuration: 0, cooperativeGestures: true, dragRotate: false, pitchWithRotate: false });
+    vigilarOrto(mapa);
     mapa.addControl(new NavigationControl({ showCompass: false }), "top-right");
     mapa.touchZoomRotate.disableRotation();
 

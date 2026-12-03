@@ -99,6 +99,15 @@ body {
   text-transform: uppercase;
   color: var(--gris);
 }
+/* Sin palabras sueltas al final de los títulos ni de las preguntas */
+h1,
+h2,
+legend {
+  text-wrap: balance;
+}
+p {
+  text-wrap: pretty;
+}
 .enc-titulo {
   margin: 4px 0 12px;
   font-size: clamp(1.75rem, 7vw, 2.5rem);
@@ -445,7 +454,7 @@ body {
   border-radius: 12px;
 }
 .enc-pregunta textarea,
-.enc-pregunta input[type="file"] {
+.enc-pregunta input[type="file"]:not(.rep-archivo) {
   width: 100%;
   padding: 10px 14px;
   font: inherit;

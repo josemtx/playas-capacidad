@@ -44,6 +44,7 @@ export function partirPalabras(raiz: ParentNode = document) {
 
 // Aparición suave de todo lo marcado con data-revelar.
 export function revelar() {
+  document.documentElement.classList.add("js"); // a partir de aquí se oculta lo que aún no se ha visto
   const io = new IntersectionObserver(
     (entradas) => entradas.forEach((e) => e.isIntersecting && (e.target.classList.add("visible"), io.unobserve(e.target))),
     { rootMargin: "0px 0px -12% 0px" },

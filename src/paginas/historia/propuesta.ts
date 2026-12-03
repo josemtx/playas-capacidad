@@ -108,12 +108,13 @@ export async function propuesta({ id: playa }: Contexto) {
 
   // --- Mapa ----------------------------------------------------------------------------------------
   alAcercarse(cont, async () => {
-    const { MapaGL, Marker, estiloOrto } = await cargarMapa();
+    const { MapaGL, Marker, estiloOrto, vigilarOrto } = await cargarMapa();
     type ExpressionSpecification = import("../../web/mapa-gl.ts").ExpressionSpecification;
     type GeoJSONSourceSpecification = import("../../web/mapa-gl.ts").GeoJSONSourceSpecification;
     const cajaDeRuta = (id: "costa" | "cornisa"): Caja => cajaDe([...coordenadas(ruta(id).geometry), ...paneles(id).map((p) => p.coordinates)]);
     const todo: Caja = cajaDe([...coordenadas(ruta("costa").geometry), ...coordenadas(ruta("cornisa").geometry), ...d.paneles.map((p) => p.coordinates)]);
     const mapa = new MapaGL({ container: cont, style: estiloOrto(), locale: { "Map.Title": "Mapa de la ruta propuesta" }, bounds: todo, fitBoundsOptions: { padding: 40 }, pitch: 35, bearing: -20, attributionControl: false, fadeDuration: 0 });
+    vigilarOrto(mapa);
     mapa.scrollZoom.disable();
     mapa.dragPan.disable();
     mapa.dragRotate.disable();

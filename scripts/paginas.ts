@@ -143,6 +143,7 @@ type Info = ReturnType<typeof infoPlaya>;
 
 // Las cifras de la cabecera de una playa, todas calculadas con su configuración y sus datos públicos.
 // Solo salen las que tienen datos. En azul y sin semáforo: lo técnico va en «¿Qué significa?».
+export const AVISO_SIMULADO = "Dato simulado: esta playa es una demostración.";
 export function cifras({ config, publicos, ag }: Info) {
   const salida: { valor: string; texto: string; nota: string; detalle?: string }[] = [];
   const simulada = config.playa.pagina?.estado === "demostracion";
@@ -167,14 +168,28 @@ export function cifras({ config, publicos, ag }: Info) {
   }
   const n = ag?.total["contexto.modo"]?.n ?? 0;
   if (ag && n) salida.push({ valor: miles(n), texto: "personas han contado cómo la viven", nota: ag.campana.fin ? `Entre ${mesAnio(ag.campana.inicio)} y ${mesAnio(ag.campana.fin)}.` : `Desde ${mesAnio(ag.campana.inicio)}.` });
-  return simulada ? salida.map((c) => ({ ...c, nota: "Dato simulado: esta playa es una demostración." })) : salida;
+  // En una playa de demostración las notas de origen no valen: el aviso va una sola vez, encima (AVISO_SIMULADO).
+  return simulada ? salida.map((c) => ({ ...c, nota: "" })) : salida;
 }
 
 const chip = (p: Playa) =>
   p.pagina?.estado === "estudio" ? `<span class="chip chip--estudio">Estudio completo${p.pagina.periodo ? ` · ${esc(p.pagina.periodo)}` : ""}</span>`
   : p.pagina?.estado === "demostracion" ? `<span class="chip chip--demo">Demostración · datos simulados</span>`
   : `<span class="chip">En preparación</span>`;
-const img = (src: string, alt: string, clase: string) => `<img class="${clase}" src="${esc(src)}" alt="${esc(alt)}" loading="lazy" />`;
+// Ancho y alto de una imagen WebP, leídos de su cabecera: con ellos la página no salta al cargarla.
+function tamWebp(ruta: string): [number, number] | undefined {
+  const b = readFileSync(ruta);
+  const tipo = b.toString("ascii", 12, 16);
+  if (tipo === "VP8 ") return [b.readUInt16LE(26) & 0x3fff, b.readUInt16LE(28) & 0x3fff];
+  if (tipo === "VP8L") { const n = b.readUInt32LE(21); return [(n & 0x3fff) + 1, ((n >>> 14) & 0x3fff) + 1]; }
+  if (tipo === "VP8X") return [b.readUIntLE(24, 3) + 1, b.readUIntLE(27, 3) + 1];
+}
+// «ruta»: desde la raíz del proyecto. Las principales (la primera imagen grande de la página) se piden
+// enseguida y con prioridad; el resto, al acercarse.
+const img = (raiz: string, ruta: string, alt: string, clase: string, principal = false) => {
+  const t = ruta.endsWith(".webp") ? tamWebp(ruta) : undefined;
+  return `<img class="${clase}" src="${esc(raiz + ruta)}" alt="${esc(alt)}"${t ? ` width="${t[0]}" height="${t[1]}"` : ""}${principal ? ` fetchpriority="high"` : ` loading="lazy"`} />`;
+};
 
 // Cabecera común: marca y cuatro entradas. «actual»: la entrada de la página (o de su sección).
 // «miga»: dónde se está, en las páginas que cuelgan de una playa.
@@ -222,7 +237,7 @@ function paginasWeb(web: Web, infos: Info[]): Record<string, string> {
   });
   const isla = [
     `          <div class="isla">`,
-    `            ${img(`${raiz}${RAIZ_WEB}/${web.isla.imagen}`, web.isla.texto, "isla__foto")}`,
+    `            ${img(raiz, `${RAIZ_WEB}/${web.isla.imagen}`, web.isla.texto, "isla__foto", true)}`,
     ...municipios.flatMap(({ m, p }) => (p ? [`            <span class="isla__punto${p.x > 50 ? " isla__punto--izquierda" : ""}" style="left: ${p.x}%; top: ${p.y}%">${esc(m)}</span>`] : [])),
     `          </div>`,
   ].join("\n");
@@ -234,7 +249,7 @@ function paginasWeb(web: Web, infos: Info[]): Record<string, string> {
     const foto = imagenDe(i.id, "cabecera");
     return [
       `              <a class="ficha-playa" href="playas/${i.id}/">`,
-      ...(foto ? [`                ${img(`${raiz}${foto}`, "", "ficha-playa__foto")}`] : []),
+      ...(foto ? [`                ${img(raiz, foto, "", "ficha-playa__foto")}`] : []),
       `                <div>`,
       `                  ${chip(i.playa)}`,
       `                  <h3>${k + 1}&nbsp;·&nbsp;${esc(i.playa.nombre)}</h3>`,
@@ -246,7 +261,7 @@ function paginasWeb(web: Web, infos: Info[]): Record<string, string> {
   const playas = [
     `          <div class="playas">`,
     `            <div class="mapa-playas">`,
-    `              ${img(`${raiz}${RAIZ_WEB}/${web.mapa.imagen}`, web.mapa.texto, "mapa-playas__foto")}`,
+    `              ${img(raiz, `${RAIZ_WEB}/${web.mapa.imagen}`, web.mapa.texto, "mapa-playas__foto")}`,
     ...pines,
     `            </div>`,
     `            <div class="lista-playas">`,
@@ -266,7 +281,7 @@ function paginasWeb(web: Web, infos: Info[]): Record<string, string> {
       const foto = destacada && imagenDe(destacada.id, a.id), destino = destacada?.enlaces[a.id];
       return [
         `            <li class="promesa">`,
-        ...(foto ? [`              ${img(`${raiz}${foto}`, "", `promesa__foto${a.id === "opina" ? " promesa__foto--grafico" : ""}`)}`] : []),
+        ...(foto ? [`              ${img(raiz, foto, "", `promesa__foto${a.id === "opina" ? " promesa__foto--grafico" : ""}`)}`] : []),
         `              <div class="promesa__texto">`,
         `                <span class="num" aria-hidden="true">${k + 1}</span>`,
         `                <h3>${a.titulo}</h3>`,
@@ -295,19 +310,20 @@ function paginasWeb(web: Web, infos: Info[]): Record<string, string> {
 // y el enlace a su estudio completo.
 function paginaPlaya(web: Web, info: Info, encuesta: boolean) {
   const { id, playa, historia, enlaces } = info, raiz = "../../";
-  const foto = (nombre: string, alt: string, clase: string) => ((f) => (f ? `          ${img(`${raiz}${f}`, alt, clase)}` : ""))(imagenDe(id, nombre));
-  const cifrasHtml = cifras(info).map((c) => [
+  const foto = (nombre: string, alt: string, clase: string, principal = false) => ((f) => (f ? `          ${img(raiz, f, alt, clase, principal)}` : ""))(imagenDe(id, nombre));
+  const aviso = playa.pagina?.estado === "demostracion" ? [`          <p class="cifras__aviso">${esc(AVISO_SIMULADO)}</p>`] : [];
+  const cifrasHtml = [...aviso, ...cifras(info).map((c) => [
     `          <div class="cifra">`,
     `            <b>${esc(c.valor)}</b><span>${esc(c.texto)}</span>`,
     ...(c.nota ? [`            <small>${esc(c.nota)}</small>`] : []),
     ...(c.detalle ? [`            <details><summary>¿Qué significa?</summary><p>${esc(c.detalle)}</p></details>`] : []),
     `          </div>`,
-  ].join("\n")).join("\n");
+  ].join("\n"))].join("\n");
   const apartados = APARTADOS.map((a, k) => {
     const destino = enlaces[a.id], f = imagenDe(id, a.id);
     const texto = destino ? (playa.pagina?.apartados?.[a.id] ?? a.texto) : a.sin || a.texto;
     const dentro = [
-      ...(f ? [`              ${img(`${raiz}${f}`, "", `apartado__foto${a.id === "opina" ? " apartado__foto--grafico" : ""}`)}`] : []),
+      ...(f ? [`              ${img(raiz, f, "", `apartado__foto${a.id === "opina" ? " apartado__foto--grafico" : ""}`)}`] : []),
       `              <div class="apartado__texto">`,
       `                <span class="num" aria-hidden="true">${k + 1}</span>`,
       `                <h3>${a.titulo}</h3>`,
@@ -339,7 +355,7 @@ function paginaPlaya(web: Web, info: Info, encuesta: boolean) {
   }, {
     cabecera: cabecera(raiz, "playas", "#participa"),
     chip: `            ${chip(playa)}`,
-    foto: foto("cabecera", `${playa.nombre} desde el aire`, "cabeza__foto"),
+    foto: foto("cabecera", `${playa.nombre} desde el aire`, "cabeza__foto", true),
     cifras: cifrasHtml,
     apartados,
     botones: botones.length ? `          <div class="botones">${botones.join("")}</div>` : "",
