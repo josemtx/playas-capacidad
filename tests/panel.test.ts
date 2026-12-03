@@ -36,7 +36,7 @@ describe("panel", () => {
   const panel = definir(ag, config, cuestionario);
   test("cifras clave como en la web del piloto, con su intervalo de confianza", () => {
     expect(panel.kpis.map((k) => [k.valor, k.texto])).toEqual([
-      ["174", "voces escuchadas"],
+      ["174", "respuestas"],
       ["58 %", "vive en Las Palmas de Gran Canaria"],
       ["64 %", "llega caminando"],
       ["74 %", "siente que hay espacio de sobra"],

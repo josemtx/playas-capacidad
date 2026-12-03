@@ -5,6 +5,8 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import { addProtocol, Map as MapaGL, Marker, NavigationControl, setWorkerUrl, type StyleSpecification } from "maplibre-gl";
 // MapLibre 6 necesita la URL de su worker; Vite lo empaqueta en un único archivo.
 import urlWorker from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
+import { mapa as fotoFija } from "../../config/web/web.json";
+import urlFotoFija from "../../config/web/img/mapa.webp?url";
 
 export { MapaGL, Marker, NavigationControl };
 export type { ExpressionSpecification, GeoJSONSource, GeoJSONSourceSpecification, MapLayerMouseEvent } from "maplibre-gl";
@@ -35,6 +37,27 @@ addProtocol("orto", async (peticion, cancelar) => {
   const blob = await lienzo.convertToBlob({ type: "image/webp", quality: 0.9 });
   return { data: await blob.arrayBuffer() };
 });
+
+// Respaldo si GRAFCAN no responde: si fallan las primeras teselas y no ha llegado ninguna, se pone debajo
+// la foto aérea fija de la web (más borrosa, pero en su sitio), y las zonas, puntos y rutas siguen encima.
+// Cada mapa lo activa con vigilarOrto(mapa). [Pendiente B-25] Teselas propias: esto es solo el respaldo.
+export function vigilarOrto(mapa: MapaGL) {
+  let llegadas = 0, fallos = 0;
+  mapa.on("sourcedata", (e) => { if (e.sourceId === "orto" && e.tile) llegadas++; });
+  mapa.on("error", (e) => {
+    if (llegadas || (e as { sourceId?: string }).sourceId !== "orto" || ++fallos < 3 || mapa.getSource("respaldo")) return;
+    const [oeste, sur, este, norte] = fotoFija.bbox;
+    mapa.addSource("respaldo", { type: "image", url: urlFotoFija, coordinates: [[oeste, norte], [este, norte], [este, sur], [oeste, sur]] });
+    mapa.addLayer({ id: "respaldo", type: "raster", source: "respaldo" }, "orto");
+    const cont = mapa.getContainer();
+    cont.classList.add("sin-orto");
+    const aviso = document.createElement("p");
+    aviso.className = "aviso-orto";
+    aviso.setAttribute("role", "status");
+    aviso.textContent = "Foto aérea de respaldo: el servicio de GRAFCAN no responde ahora mismo.";
+    cont.append(aviso);
+  });
+}
 
 export const estiloOrto = (): StyleSpecification => ({
   version: 8,

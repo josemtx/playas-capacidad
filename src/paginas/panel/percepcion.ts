@@ -6,9 +6,9 @@ import { claveCruce, type Agregados, type Recuento } from "../../datos/agregados
 import { s, tablaAccesible } from "../../graficos/graficos.ts";
 import type { ConfigPlaya } from "../../nucleo/config.ts";
 import { pregunta, rellenar, type Cuestionario } from "../../nucleo/cuestionario.ts";
+import { PALETA, SEMAFORO } from "../../web/paleta.ts";
 
-const SEMAFORO = ["#15803d", "#84cc16", "#facc15", "#f97316", "#dc2626"];
-const TEXTO = ["#fff", "#111827", "#111827", "#111827", "#fff"]; // el de más contraste con cada color (≥ 4,5:1)
+const TEXTO = ["#fff", PALETA.tinta, PALETA.tinta, PALETA.tinta, "#fff"]; // el de más contraste con cada color del SEMAFORO (≥ 4,5:1)
 // Color de la respuesta i de una escala de n (de lo mejor a lo peor), como en el resto del panel.
 const tono = (i: number, n: number) => Math.round((i * 4) / Math.max(1, n - 1));
 // Opciones de una pregunta (código y nombre), en su orden: las escalas y las franjas salen del cuestionario.
@@ -128,7 +128,7 @@ export function percepcionPorZona(rejilla: Element, ag: Agregados, config: Confi
         .filter((f) => !fuera.has(f.properties.codigo))
         .map((f) => {
           const elegible = zonas.findIndex((x) => x.codigo === f.properties.codigo);
-          const p = s("path", { d: camino(f.geometry), fill: f.properties.codigo === z ? "#0038ff" : elegible >= 0 ? "#a5b4fc" : "#d1d5db", stroke: "#fff", "stroke-width": 1.5 }, s("title", {}, f.properties.nombre));
+          const p = s("path", { d: camino(f.geometry), fill: f.properties.codigo === z ? PALETA.azul : elegible >= 0 ? PALETA.azulClaro : PALETA.linea, stroke: "#fff", "stroke-width": 1.5 }, s("title", {}, f.properties.nombre));
           if (elegible >= 0) {
             p.dataset.z = String(elegible);
             p.style.cursor = "pointer";

@@ -13,6 +13,9 @@ test("portada", async ({ page }) => {
   for (const texto of MENU) await expect(page.locator(".cab__menu").getByRole("link", { name: texto, exact: true })).toBeVisible();
   await expect(page.locator(".pin-playa")).toHaveText(["1El Confital", "2Las Alcaravaneras"]);
   await expect(page.locator(".promesa h3")).toHaveText(["Cuánta gente cabe", "Qué opina quien la visita", "Qué se puede mejorar", "Qué proponemos"]);
+  // Arriba, la foto aérea del Confital con sus zonas dibujadas; debajo, su respuesta con las zonas
+  expect(await page.locator(".escena__zona").count()).toBeGreaterThan(3);
+  await expect(page.locator(".destacada .zonas-cabe b")).toHaveText(["83", "34", "24"]);
   expect(await sinDesborde(page)).toBe(0);
   expect(await axe(page)).toEqual([]);
   expect(r.errores).toEqual([]);
@@ -25,7 +28,9 @@ test("portada", async ({ page }) => {
 test("página corta de una playa", async ({ page }) => {
   const r = await abrir(page, "/playas/confital/");
   await expect(page.locator("h1")).toHaveText("El Confital");
-  await expect(page.locator(".cifra b")).toHaveText(["24", "1.250", "74 %", "174"]);
+  await expect(page.locator(".cifra__respuesta")).toHaveText("Algunos días, en el área de reposo.");
+  await expect(page.locator(".zonas-cabe b")).toHaveText(["83", "34", "24"]);
+  await expect(page.locator(".cifra > b")).toHaveText(["1.250", "74 %", "174"]);
   await page.getByText("¿Qué significa?").click();
   await expect(page.getByText("Es lo que cabe teniendo en cuenta el espacio")).toBeVisible();
   await expect(page.locator(".apartado h3")).toHaveText(["Cuánta gente cabe", "Qué opina quien la visita", "Qué se puede mejorar", "Qué proponemos"]);

@@ -2,19 +2,8 @@
    cobertura es mala. Mismos colores y tipografía que el resto (paleta de Adrián), planos y sin
    degradados. Pensado para el móvil con una mano y con sol: texto grande, mucho contraste y
    botones altos. */
-@import "@fontsource-variable/inter/wght.css";
+@import "../../tokens.css";
 
-:root {
-  --azul: #0038ff;
-  --azul-oscuro: #0026b3;
-  --azul-suave: #e8edff;
-  --tinta: #111827;
-  --gris: #4b5563;
-  --linea: #9ca3af;
-  --fondo-2: #f3f4f6;
-  --aviso: #b91c1c;
-  --fuente: "Inter Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
-}
 *,
 *::before,
 *::after {
@@ -26,10 +15,10 @@ html {
 body {
   margin: 0;
   font-family: var(--fuente);
-  font-size: 1.0625rem;
+  font-size: var(--t-cuerpo);
   line-height: 1.5;
   color: var(--tinta);
-  background: #fff;
+  background: var(--fondo);
 }
 [hidden] {
   display: none !important;
@@ -47,7 +36,7 @@ body {
   top: 12px;
   z-index: 10;
   padding: 10px 14px;
-  background: #fff;
+  background: var(--fondo);
   color: var(--azul-oscuro);
 }
 
@@ -57,13 +46,12 @@ body {
   justify-content: space-between;
   gap: 12px;
   padding: 10px 16px;
-  border-bottom: 1px solid #e5e7eb;
+  border-bottom: 1px solid var(--linea);
 }
 .enc-marca {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 1rem;
+  font-size: var(--t-sub);
+  font-weight: var(--peso-fuerte);
+  letter-spacing: -0.01em;
 }
 .enc-marca strong {
   color: var(--azul);
@@ -72,11 +60,11 @@ body {
   min-height: 44px;
   padding: 0 14px;
   font: inherit;
-  font-weight: 600;
+  font-weight: var(--peso-medio);
   color: var(--azul-oscuro);
-  background: #fff;
+  background: var(--fondo);
   border: 2px solid var(--azul-oscuro);
-  border-radius: 999px;
+  border-radius: var(--r-pequeno);
   cursor: pointer;
 }
 
@@ -88,29 +76,37 @@ body {
 /* Aviso de prueba: discreto, una línea pequeña en gris (no debe asustar a quien responde). */
 .enc-borrador {
   margin: 0 0 12px;
-  font-size: 0.8125rem;
+  font-size: var(--t-mini);
   color: var(--gris);
 }
-.enc-sobre {
-  margin: 8px 0 0;
-  font-size: 0.875rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--gris);
+/* Sin palabras sueltas al final de los títulos ni de las preguntas */
+h1,
+h2,
+legend {
+  text-wrap: balance;
+}
+/* Tres pesos en toda la web: el negro del navegador (700) sería un cuarto */
+h1,
+h2,
+h3,
+b,
+strong,
+th {
+  font-weight: var(--peso-fuerte);
+}
+p {
+  text-wrap: pretty;
 }
 .enc-titulo {
   margin: 4px 0 12px;
-  font-size: clamp(1.75rem, 7vw, 2.5rem);
+  font-size: var(--t-seccion);
   line-height: 1.1;
   letter-spacing: -0.02em;
 }
 .enc-seccion {
   margin: 0 0 8px;
-  font-size: 0.875rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-size: var(--t-pequeno);
+  font-weight: var(--peso-fuerte);
   color: var(--azul-oscuro);
 }
 .enc-seccion:focus {
@@ -121,14 +117,14 @@ body {
 }
 .enc-entradilla {
   margin: 0 0 16px;
-  font-size: 1.1875rem;
+  font-size: var(--t-sub);
 }
 .enc-zona-cartel {
   display: inline-block;
   margin: 0 0 16px;
   padding: 8px 14px;
   background: var(--azul-suave);
-  border-radius: 999px;
+  border-radius: var(--r-pequeno);
 }
 .enc-promesas {
   margin: 0 0 24px;
@@ -158,23 +154,23 @@ body {
 }
 .enc-enlace {
   color: var(--azul-oscuro);
-  font-weight: 600;
+  font-weight: var(--peso-medio);
 }
 .enc-legal {
   margin-top: 24px;
   padding: 4px 14px;
-  font-size: 0.9375rem;
+  font-size: var(--t-pequeno);
   background: var(--fondo-2);
-  border-radius: 12px;
+  border-radius: var(--r-medio);
 }
 .enc-legal summary {
   padding: 10px 0;
-  font-weight: 600;
+  font-weight: var(--peso-medio);
   cursor: pointer;
 }
 .enc-legal dt {
   margin-top: 10px;
-  font-weight: 600;
+  font-weight: var(--peso-medio);
 }
 .enc-legal dd {
   margin: 0;
@@ -185,17 +181,17 @@ body {
   min-height: 56px;
   padding: 0 24px;
   font: inherit;
-  font-weight: 700;
+  font-weight: var(--peso-fuerte);
   color: var(--azul-oscuro);
-  background: #fff;
+  background: var(--fondo);
   border: 2px solid var(--azul-oscuro);
-  border-radius: 14px;
+  border-radius: var(--r-medio);
   cursor: pointer;
 }
 .enc-boton--primario {
   flex: 1;
   width: 100%;
-  color: #fff;
+  color: var(--blanco);
   background: var(--azul);
   border-color: var(--azul);
 }
@@ -216,8 +212,8 @@ body {
 /* Pasos */
 .enc-progreso p {
   margin: 0 0 6px;
-  font-size: 0.875rem;
-  font-weight: 600;
+  font-size: var(--t-pequeno);
+  font-weight: var(--peso-medio);
   color: var(--gris);
 }
 .enc-progreso progress {
@@ -227,12 +223,12 @@ body {
   margin-bottom: 16px;
   appearance: none;
   border: 0;
-  border-radius: 999px;
-  background: #e5e7eb;
+  border-radius: var(--r-redondo);
+  background: var(--linea);
   overflow: hidden;
 }
 .enc-progreso progress::-webkit-progress-bar {
-  background: #e5e7eb;
+  background: var(--linea);
 }
 .enc-progreso progress::-webkit-progress-value {
   background: var(--azul);
@@ -253,8 +249,8 @@ body {
   display: block;
   margin-bottom: 14px;
   padding: 0;
-  font-size: clamp(1.375rem, 5.5vw, 1.75rem);
-  font-weight: 700;
+  font-size: var(--t-sub);
+  font-weight: var(--peso-fuerte);
   line-height: 1.2;
   letter-spacing: -0.01em;
 }
@@ -268,15 +264,15 @@ body {
   gap: 12px;
   min-height: 56px;
   padding: 10px 14px;
-  background: #fff;
+  background: var(--fondo);
   border: 2px solid var(--linea);
-  border-radius: 14px;
+  border-radius: var(--r-medio);
   cursor: pointer;
 }
 .enc-opcion:has(input:checked) {
   background: var(--azul-suave);
   border-color: var(--azul);
-  font-weight: 600;
+  font-weight: var(--peso-medio);
 }
 .enc-opcion:has(input:focus-visible) {
   outline: 3px solid var(--azul);
@@ -294,16 +290,16 @@ body {
 }
 .enc-icono {
   flex: none;
-  font-size: 1.375rem;
+  font-size: var(--t-sub);
 }
 .enc-marca-zona {
   flex: none;
   min-width: 40px;
   padding: 2px 6px;
-  font-weight: 700;
+  font-weight: var(--peso-fuerte);
   text-align: center;
   border: 4px solid;
-  border-radius: 8px;
+  border-radius: var(--r-pequeno);
 }
 .enc-pregunta select,
 .enc-pregunta input[type="text"],
@@ -313,9 +309,9 @@ body {
   padding: 0 14px;
   font: inherit;
   color: var(--tinta);
-  background: #fff;
+  background: var(--fondo);
   border: 2px solid var(--linea);
-  border-radius: 14px;
+  border-radius: var(--r-medio);
 }
 .enc-pregunta--linea {
   display: grid;
@@ -326,20 +322,20 @@ body {
 }
 .enc-pregunta--linea label[for] {
   margin: 0;
-  font-size: 1.0625rem;
-  font-weight: 600;
+  font-size: var(--t-cuerpo);
+  font-weight: var(--peso-medio);
 }
 .enc-otro {
   margin-top: 16px;
 }
 .enc-otro label[for] {
-  font-size: 1.0625rem;
-  font-weight: 600;
+  font-size: var(--t-cuerpo);
+  font-weight: var(--peso-medio);
 }
 .enc-error {
   display: none;
   margin: 8px 0 0;
-  font-weight: 600;
+  font-weight: var(--peso-medio);
   color: var(--aviso);
 }
 .enc-pregunta--falta .enc-error {
@@ -353,10 +349,10 @@ body {
 .enc-aviso {
   margin: 0;
   padding: 12px 14px;
-  font-weight: 600;
-  color: #7f1d1d;
-  background: #fee2e2;
-  border-radius: 12px;
+  font-weight: var(--peso-medio);
+  color: var(--rojo);
+  background: var(--rojo-suave);
+  border-radius: var(--r-medio);
 }
 .enc-miel {
   position: absolute;
@@ -369,7 +365,7 @@ body {
   margin: 24px 0 0;
   padding: 12px 14px;
   background: var(--fondo-2);
-  border-radius: 12px;
+  border-radius: var(--r-medio);
 }
 
 /* Plano de las zonas */
@@ -380,10 +376,10 @@ body {
   height: auto;
   margin: 0 auto 14px;
   background: var(--fondo-2);
-  border-radius: 14px;
+  border-radius: var(--r-medio);
 }
 .enc-plano path {
-  stroke: #fff;
+  stroke: var(--blanco);
   stroke-width: 1.5;
   cursor: pointer;
 }
@@ -392,12 +388,12 @@ body {
   stroke-width: 3.5;
 }
 .enc-plano text {
-  font-size: 13px;
-  font-weight: 700;
+  font-size: var(--t-mini);
+  font-weight: var(--peso-fuerte);
   text-anchor: middle;
   dominant-baseline: central;
   fill: var(--tinta);
-  stroke: #fff;
+  stroke: var(--blanco);
   stroke-width: 3.5;
   paint-order: stroke;
   pointer-events: none;
@@ -415,7 +411,7 @@ body {
 /* Reporte de conflictos: el sitio tocado en el plano y la vista previa de la foto */
 .enc-plano .rep-marca {
   fill: var(--azul);
-  stroke: #fff;
+  stroke: var(--blanco);
   stroke-width: 2.5;
   pointer-events: none;
 }
@@ -430,7 +426,7 @@ body {
   align-items: center;
   margin: 0;
   padding: 0 20px;
-  font-size: 1rem;
+  font-size: var(--t-cuerpo);
   letter-spacing: 0;
 }
 .rep-archivo:focus-visible + .rep-boton-foto {
@@ -442,13 +438,13 @@ body {
   max-width: 100%;
   max-height: 240px;
   margin: 12px 0;
-  border-radius: 12px;
+  border-radius: var(--r-medio);
 }
 .enc-pregunta textarea,
-.enc-pregunta input[type="file"] {
+.enc-pregunta input[type="file"]:not(.rep-archivo) {
   width: 100%;
   padding: 10px 14px;
   font: inherit;
   border: 2px solid var(--linea);
-  border-radius: 14px;
+  border-radius: var(--r-medio);
 }

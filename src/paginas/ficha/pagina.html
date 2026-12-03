@@ -21,7 +21,7 @@
     <main id="contenido">
       <section class="cabecera-datos" id="inicio">
         <div class="contenedor">
-          <p class="sobretitulo sobretitulo--claro">{{municipio}} · {{isla}}</p>
+          <p class="sobretitulo sobretitulo--claro">{{municipio}}, {{isla}}</p>
           <h1 class="titular titular--capitulo">{{nombre}}</h1>
           <p class="entradilla entradilla--clara">Cuánta gente cabe en cada zona de la playa y, cuando hay datos, cuánta viene y qué dicen quienes la visitan. Cada cifra lleva su número de respuestas; los grupos con menos de 10 respuestas no se publican.</p>
         </div>
@@ -72,8 +72,8 @@
             </figcaption>
             <div class="grafico__lienzo" id="grafico-reposo"></div>
             <ul class="leyenda leyenda--fija">
-              <li><span class="muestra" style="--c: var(--valle)"></span>Día de baja afluencia</li>
-              <li><span class="muestra" style="--c: var(--pico)"></span>Día de alta afluencia</li>
+              <li><span class="muestra" style="--c: var(--azul)"></span>Día de baja afluencia</li>
+              <li><span class="muestra" style="--c: var(--acento-oscuro)"></span>Día de alta afluencia</li>
               <li><span class="muestra muestra--linea"></span>Capacidad: <span data-capacidad-zona></span> personas a la vez</li>
             </ul>
           </figure>
@@ -96,7 +96,7 @@
       <section class="seccion" aria-labelledby="titulo-destacados">
         <div class="contenedor">
           <p class="sobretitulo">Lo más destacado</p>
-          <h2 class="titular" id="titulo-destacados" data-revelar>Algunos resultados de la última encuesta.</h2>
+          <h2 class="titular" id="titulo-destacados" data-revelar>Algunos resultados de la última encuesta</h2>
           <div class="tarjetas" data-destacados></div>
           <div class="centrado mas-datos">
             <a class="boton boton--primario" href="../datos/">Ver el panel de datos completo</a>

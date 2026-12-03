@@ -5,7 +5,7 @@
 import "../../estilos.css";
 import "./informe.css";
 import type { Recuento } from "../../datos/agregados.ts";
-import { agregadosPlaya, configPlaya, cuestionario } from "../../datos/playas.ts";
+import { agregados, agregadosPlaya, configPlaya, cuestionario } from "../../datos/playas.ts";
 import { construirBarras, type Cat } from "../../graficos/graficos.ts";
 import type { Playa } from "../../nucleo/config.ts";
 import { opcion, orden, rellenar, type Pregunta } from "../../nucleo/cuestionario.ts";
@@ -78,7 +78,7 @@ async function informe() {
         ${autoria?.logo ? html`<img class="informe-portada__logo" src="../${autoria.logo}" alt="${autoria.autoria}" width="96" height="86" />` : ""}
         <p class="sobretitulo">Informe mensual de percepción</p>
         <h1 class="informe-portada__titulo">${config.playa.nombre} <span>${nombreMes(mes)}</span></h1>
-        <p class="informe-portada__lugar">${config.playa.municipio} · ${config.playa.isla}</p>
+        <p class="informe-portada__lugar">${config.playa.municipio}, ${config.playa.isla}</p>
       </div>
       <dl class="informe-datos">
         <div><dt>Respuestas del mes</dt><dd>${r.n} (${modos})</dd></div>
@@ -154,7 +154,16 @@ async function informe() {
   raiz.dataset.autoria = autoria?.autoria ?? "";
 }
 
+// Sin una playa conocida y un mes AAAA-MM (un enlace mal copiado): la lista de informes publicables,
+// en vez de un error.
+const valido = /^\d{4}-\d{2}$/.test(mes) && agregados.some((a) => a.playa === playa);
+async function indice() {
+  const meses = agregados.flatMap((a) => Object.keys(a.meses).filter((m) => resumenMes(a.meses[m]).publicable).map((m) => ({ id: a.playa, m })));
+  meses.sort((x, y) => y.m.localeCompare(x.m));
+  poner(raiz, html`<h1>Informe mensual de percepción</h1><ul class="informe-indice">${meses.map(({ id, m }) => html`<li><a href="?playa=${id}&mes=${m}">${configPlaya(id).playa.nombre}, ${nombreMes(m).toLowerCase()}</a></li>`)}</ul>`);
+}
+
 // Listo para imprimir cuando están el contenido y las fuentes (si no, el PDF usaría otra).
-informe()
+(valido ? informe() : indice())
   .then(() => document.fonts.ready)
   .finally(() => (document.body.dataset.listo = "1"));

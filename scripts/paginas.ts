@@ -14,12 +14,12 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { dirname, join } from "node:path";
 import type { Agregados, DatosPlaya } from "../src/datos/agregados.ts";
 import type { Historia } from "../src/datos/historia.ts";
-import { enFrase, type Playa } from "../src/nucleo/config.ts";
-import { N_MINIMO } from "../src/nucleo/estadistica.ts";
+import { enFrase, zonaCapacidad, type Playa } from "../src/nucleo/config.ts";
+import { N_MINIMO, wilson } from "../src/nucleo/estadistica.ts";
 import type { DatosEncuesta } from "../src/nucleo/encuesta.ts";
 import type { DatosReporte } from "../src/nucleo/reporte.ts";
 import { isoDe } from "../src/nucleo/lugares.ts";
-import { svgZonas } from "./mapa-zonas.ts";
+import { area, simplificarAnillo, svgZonas } from "./mapa-zonas.ts";
 import { idsCampanas, idsPlayas, leerCampana, leerCuestionario, leerLugares, leerPlaya, RAIZ_PLAYAS } from "./playas.ts";
 
 export const SALIDA = "playas";
@@ -98,7 +98,12 @@ export function datosReporte(id: string, api?: Api): DatosReporte | undefined {
 // cosas y cada página de playa las cumple con los mismos nombres y en el mismo orden.
 export const RAIZ_WEB = "config/web";
 type Encuadre = { imagen: string; texto: string; bbox: [number, number, number, number] }; // bbox: oeste, sur, este, norte (EPSG:4326)
-export type Web = { lema: string; proyecto: string; encuestaEnlazada: boolean; equipo: string[]; destacada?: string; isla: Encuadre; mapa: Encuadre };
+// «sumar»: el texto alternativo de las imágenes de «Cómo se suma una playa»; «foto»: la del bloque del
+// proyecto (ruta en public/) con su pie.
+export type Web = {
+  lema: string; proyecto: string; encuestaEnlazada: boolean; equipo: string[]; destacada?: string; mapa: Encuadre;
+  sumar: { medimos: string; publica: string }; foto: { imagen: string; texto: string; pie: string };
+};
 export const leerWeb = (): Web => JSON.parse(leer(join(RAIZ_WEB, "web.json")));
 
 // Dónde cae un punto (lon, lat) en una imagen pedida al WMS en EPSG:4326 con ese bbox, en % de su
@@ -143,23 +148,13 @@ type Info = ReturnType<typeof infoPlaya>;
 
 // Las cifras de la cabecera de una playa, todas calculadas con su configuración y sus datos públicos.
 // Solo salen las que tienen datos. En azul y sin semáforo: lo técnico va en «¿Qué significa?».
+export const AVISO_SIMULADO = "Dato simulado: esta playa es una demostración.";
 export function cifras({ config, publicos, ag }: Info) {
-  const salida: { valor: string; texto: string; nota: string; detalle?: string }[] = [];
+  const salida: { valor: string; texto: string; nota: string }[] = [];
   const simulada = config.playa.pagina?.estado === "demostracion";
-  const usos = config.capacidad.unidades.flatMap((u) => u.usos.map((x) => ({ u, x })));
-  const elegido = usos.find(({ x }) => x.id === config.playa.pagina?.uso) ?? usos.find(({ x }) => x.cce > 0);
-  if (elegido) {
-    const { u, x } = elegido;
-    salida.push({
-      valor: miles(x.cce),
-      texto: `personas a la vez caben hoy en ${u.articulo ?? "la"} ${u.nombre.charAt(0).toLowerCase()}${u.nombre.slice(1)}`,
-      nota: x.ccr > x.cce ? `Con más servicios, cabrían hasta ${miles(x.ccr)}.` : "",
-      detalle: "Es lo que cabe teniendo en cuenta el espacio, lo que lo limita (la lluvia, el viento, el calor…) y los servicios que hay hoy, como el socorrismo, los aseos o los accesos.",
-    });
-  }
   const dias = new Map<string, number>();
   for (const c of publicos?.conteos ?? []) if (c.medida === "entradas") dias.set(`${c.periodo}|${c.tipo_dia}`, (dias.get(`${c.periodo}|${c.tipo_dia}`) ?? 0) + c.valor);
-  if (dias.size) salida.push({ valor: miles(Math.max(...dias.values())), texto: "personas entraron el día con más gente", nota: "Contadas a mano en la entrada de la playa." });
+  if (dias.size) salida.push({ valor: miles(Math.max(...dias.values())), texto: "personas entraron el día con más gente, a lo largo de todo el día", nota: "Contadas a mano en la entrada de la playa." });
   const espacio = ag?.total.espacio;
   if (espacio && espacio.n >= N_MINIMO) {
     const sobra = (espacio.op.muy_amplio ?? 0) + (espacio.op.amplio ?? 0);
@@ -167,14 +162,115 @@ export function cifras({ config, publicos, ag }: Info) {
   }
   const n = ag?.total["contexto.modo"]?.n ?? 0;
   if (ag && n) salida.push({ valor: miles(n), texto: "personas han contado cómo la viven", nota: ag.campana.fin ? `Entre ${mesAnio(ag.campana.inicio)} y ${mesAnio(ag.campana.fin)}.` : `Desde ${mesAnio(ag.campana.inicio)}.` });
-  return simulada ? salida.map((c) => ({ ...c, nota: "Dato simulado: esta playa es una demostración." })) : salida;
+  // En una playa de demostración las notas de origen no valen: el aviso va una sola vez, encima (AVISO_SIMULADO).
+  return simulada ? salida.map((c) => ({ ...c, nota: "" })) : salida;
+}
+
+// La respuesta para la playa entera (auditoría A1): su pregunta y su respuesta, si la configuración las
+// tiene, y debajo las zonas, cada una con su nombre delante. No hay un total de la playa: los usos de una
+// misma zona se solapan. Sin respuesta configurada, las tres zonas que más gente acogen.
+export const DETALLE_CAPACIDAD = "Es lo que cabe teniendo en cuenta el espacio, lo que lo limita (la lluvia, el viento, el calor…) y los servicios que hay hoy, como el socorrismo, los aseos o los accesos.";
+export function respuestaCapacidad({ config }: Info) {
+  const r = config.playa.pagina?.capacidad;
+  const compuestas = config.playa.zonasCompuestas ?? [];
+  const candidatas = [
+    ...compuestas.map((z) => z.id),
+    ...config.capacidad.unidades.filter((u) => u.usos.length === 1 && !compuestas.some((z) => z.usos.includes(u.usos[0].id))).map((u) => u.usos[0].id),
+  ];
+  const zonas = r ? r.zonas.map((id) => zonaCapacidad(config, id))
+    : candidatas.map((id) => zonaCapacidad(config, id)).filter((z) => z.cce > 0).sort((a, b) => b.cce - a.cce).slice(0, 3);
+  return { pregunta: r?.pregunta, respuesta: r?.respuesta, texto: r?.texto, zonas };
+}
+// Las zonas como barras, en el color de cada una en el mapa (el número va siempre escrito al lado).
+const barrasZonas = (zonas: ReturnType<typeof respuestaCapacidad>["zonas"], colores: Map<string, string>, sangria: string) => {
+  const mayor = Math.max(...zonas.map((z) => z.cce), 1);
+  return [
+    `${sangria}<ul class="zonas-cabe">`,
+    ...zonas.map((z) => `${sangria}  <li><span class="zonas-cabe__nombre">${esc(z.nombre)}</span><span class="zonas-cabe__barra" style="--ancho: ${((100 * z.cce) / mayor).toFixed(1)}%; --color: ${colores.get(z.codigos[0]) ?? "#dbe0e8"}"></span><b>${miles(z.cce)}</b><span class="zonas-cabe__unidad">a la vez</span></li>`),
+    `${sangria}</ul>`,
+  ].join("\n");
+};
+
+// La foto aérea de una playa con sus zonas dibujadas encima (la portada de la web). La foto y las zonas
+// comparten lienzo: el SVG usa los píxeles de la foto, así que coinciden a cualquier tamaño. Las zonas
+// se dibujan una vez al cargar (CSS; nada con movimiento reducido) y las etiquetas dicen cuánta gente cabe.
+type Punto = [number, number];
+const R_TIERRA = 6378137;
+const mercator = ([lon, lat]: Punto): Punto => [(R_TIERRA * lon * Math.PI) / 180, R_TIERRA * Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360))];
+// De dónde sale la guía de una etiqueta: el punto de dentro de la zona más cercano a la etiqueta (el
+// medio de cada tramo interior, en 24 horizontales; el centro de una zona alargada puede caer fuera).
+function puntoDentro(anillo: Punto[], [ex, ey]: Punto): Punto {
+  const ys = anillo.map((p) => p[1]), [y0, y1] = [Math.min(...ys), Math.max(...ys)];
+  let mejor: Punto = anillo[0], cerca = Infinity;
+  for (let k = 1; k < 24; k++) {
+    const y = y0 + ((y1 - y0) * k) / 24;
+    const cortes = anillo.flatMap((a, i) => {
+      const b = anillo[(i + 1) % anillo.length];
+      return (a[1] <= y) !== (b[1] <= y) ? [a[0] + ((y - a[1]) / (b[1] - a[1])) * (b[0] - a[0])] : [];
+    }).sort((p, q) => p - q);
+    for (let i = 0; i + 1 < cortes.length; i += 2) {
+      const x = (cortes[i] + cortes[i + 1]) / 2, d = Math.hypot(x - ex, y - ey);
+      if (cortes[i + 1] - cortes[i] > 12 && d < cerca) [cerca, mejor] = [d, [x, y]];
+    }
+  }
+  return mejor;
+}
+export function escena(info: Info, raiz: string) {
+  const { config, id } = info, a = config.playa.aerea;
+  if (!a) return "";
+  const ruta = `${RAIZ_PLAYAS}/${id}/${a.imagen}`, versiones = (a.versiones ?? []).map((v) => `${RAIZ_PLAYAS}/${id}/${v}`);
+  const [W, H] = tamWebp(ruta)!;
+  const [o, s, e, n] = a.bbox;
+  const px = (p: Punto): Punto => {
+    const [x, y] = mercator(p);
+    return [((x - o) / (e - o)) * W, ((n - y) / (n - s)) * H];
+  };
+  const r1 = (v: number) => String(Math.round(v));
+  const colores = new Map(config.capacidad.unidades.map((u) => [u.codigo, u.color]));
+  const zonas = config.unidades.features.map((f) => {
+    const poligonos = (f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates) as Punto[][][];
+    const anillos = poligonos.map((p) => simplificarAnillo(p[0].map(px), 1.5)).filter((x) => x.length > 3);
+    return { codigo: f.properties.codigo, anillos, area: anillos.reduce((t, x) => t + area(x), 0) };
+  }).filter((z) => z.anillos.length).sort((p, q) => q.area - p.area); // las pequeñas, encima
+  const etiquetas = (a.etiquetas ?? []).map((et, k) => {
+    const z = zonaCapacidad(config, et.zona);
+    const mayor = zonas.filter((x) => z.codigos.includes(x.codigo)).flatMap((x) => x.anillos).sort((p, q) => area(q) - area(p))[0];
+    const hasta: Punto = [(et.x / 100) * W, (et.y / 100) * H];
+    return { ...et, k, z, desde: puntoDentro(mayor, hasta), hasta };
+  });
+  const srcset = versiones.length ? ` srcset="${[...versiones, ruta].map((v) => `${esc(raiz + v)} ${tamWebp(v)![0]}w`).join(", ")}" sizes="(max-width: 860px) min(max(142vw, 534px), 854px), 100vw"` : "";
+  return [
+    `      <div class="escena" style="--ar: ${(W / H).toFixed(4)}">`,
+    `        <div class="escena__lienzo">`,
+    `          <img class="escena__foto" src="${esc(raiz + ruta)}"${srcset} alt="${esc(a.texto)}" width="${W}" height="${H}" fetchpriority="high" />`,
+    `          <svg class="escena__zonas" viewBox="0 0 ${W} ${H}" aria-hidden="true" focusable="false">`,
+    ...zonas.map((z, k) => `            <path class="escena__zona" style="--i: ${k}" fill="${colores.get(z.codigo) ?? "#dbe0e8"}" pathLength="1" d="${z.anillos.map((x) => `M${x.map((p) => `${r1(p[0])} ${r1(p[1])}`).join("L")}Z`).join("")}" />`),
+    ...etiquetas.map((et) => `            <path class="escena__guia" style="--i: ${et.k}" pathLength="1" d="M${r1(et.desde[0])} ${r1(et.desde[1])}L${r1(et.hasta[0])} ${r1(et.hasta[1])}" /><circle class="escena__punto" style="--i: ${et.k}" cx="${r1(et.desde[0])}" cy="${r1(et.desde[1])}" r="7" />`),
+    `          </svg>`,
+    ...etiquetas.map((et) => `          <p class="escena__etiqueta" style="left: ${et.x}%; top: ${et.y}%; --i: ${et.k}"><span>${esc(et.z.nombre)}</span><b>${miles(et.z.cce)} a la vez</b></p>`),
+    `        </div>`,
+    `      </div>`,
+  ].join("\n");
 }
 
 const chip = (p: Playa) =>
-  p.pagina?.estado === "estudio" ? `<span class="chip chip--estudio">Estudio completo${p.pagina.periodo ? ` · ${esc(p.pagina.periodo)}` : ""}</span>`
+  p.pagina?.estado === "estudio" ? `<span class="chip chip--estudio">Estudio completo${p.pagina.periodo ? `, ${esc(p.pagina.periodo)}` : ""}</span>`
   : p.pagina?.estado === "demostracion" ? `<span class="chip chip--demo">Demostración · datos simulados</span>`
   : `<span class="chip">En preparación</span>`;
-const img = (src: string, alt: string, clase: string) => `<img class="${clase}" src="${esc(src)}" alt="${esc(alt)}" loading="lazy" />`;
+// Ancho y alto de una imagen WebP, leídos de su cabecera: con ellos la página no salta al cargarla.
+function tamWebp(ruta: string): [number, number] | undefined {
+  const b = readFileSync(ruta);
+  const tipo = b.toString("ascii", 12, 16);
+  if (tipo === "VP8 ") return [b.readUInt16LE(26) & 0x3fff, b.readUInt16LE(28) & 0x3fff];
+  if (tipo === "VP8L") { const n = b.readUInt32LE(21); return [(n & 0x3fff) + 1, ((n >>> 14) & 0x3fff) + 1]; }
+  if (tipo === "VP8X") return [b.readUIntLE(24, 3) + 1, b.readUIntLE(27, 3) + 1];
+}
+// «ruta»: desde la raíz del proyecto. Las principales (la primera imagen grande de la página) se piden
+// enseguida y con prioridad; el resto, al acercarse.
+const img = (raiz: string, ruta: string, alt: string, clase: string, principal = false) => {
+  const t = ruta.endsWith(".webp") ? tamWebp(ruta) : undefined;
+  return `<img class="${clase}" src="${esc(raiz + ruta)}" alt="${esc(alt)}"${t ? ` width="${t[0]}" height="${t[1]}"` : ""}${principal ? ` fetchpriority="high"` : ` loading="lazy"`} />`;
+};
 
 // Cabecera común: marca y cuatro entradas. «actual»: la entrada de la página (o de su sección).
 // «miga»: dónde se está, en las páginas que cuelgan de una playa.
@@ -199,7 +295,7 @@ function pie(web: Web, raiz: string, info?: Info) {
       ...(info?.playa.pie?.fuentes ? [info.playa.pie.fuentes] : []),
       "Solo se publican resultados de conjunto.",
       "Ortofoto: GRAFCAN – Gobierno de Canarias (CC BY 4.0).",
-      "Tipografía Inter (SIL OFL).",
+      "Tipografía Source Sans 3 (SIL OFL).",
     ].map(esc).join("<br />"),
     tecnico: [
       `<a href="${raiz}gestion/">Panel de gestión</a>`,
@@ -208,6 +304,40 @@ function pie(web: Web, raiz: string, info?: Info) {
   });
 }
 
+// La playa destacada, en la portada: la respuesta para toda la playa con sus zonas (auditoría A1) y dos
+// cifras de lo que dice la gente y de cuánta entra, con el enlace a su historia.
+function bandaDestacada(info: Info) {
+  const r = respuestaCapacidad(info), colores = new Map(info.config.capacidad.unidades.map((u) => [u.codigo, u.color]));
+  const estudio = `playas/${info.id}/estudio/`, zonas = info.enlaces.cabe && `playas/${info.id}/${info.enlaces.cabe}`;
+  const espacio = info.ag?.total.espacio, datos: string[] = [];
+  if (espacio && espacio.n >= N_MINIMO) {
+    const ic = wilson((espacio.op.muy_amplio ?? 0) + (espacio.op.amplio ?? 0), espacio.n);
+    datos.push(dato(`${Math.round(100 * ic.p)} %`, "siente que hay espacio de sobra", `${miles(espacio.n)} respuestas; con su margen de error, entre el ${Math.round(100 * ic.inf)} y el ${Math.round(100 * ic.sup)} %.`));
+  }
+  const entradas = cifras(info).find((c) => c.texto.startsWith("personas entraron"));
+  if (entradas) datos.push(dato(entradas.valor, entradas.texto, entradas.nota));
+  return [
+    `      <section class="destacada" aria-labelledby="titulo-destacada">`,
+    `        <div class="contenedor destacada__rejilla">`,
+    `          <div>`,
+    `            <h2 class="destacada__pregunta" id="titulo-destacada">${esc(r.pregunta ?? `¿Cuánta gente cabe en ${info.el}?`)}</h2>`,
+    ...(r.respuesta ? [`            <p class="destacada__respuesta">${esc(r.respuesta)}</p>`] : []),
+    ...(r.texto ? [`            <p class="destacada__texto">${esc(r.texto)}</p>`] : []),
+    barrasZonas(r.zonas, colores, "            "),
+    ...(zonas ? [`            <a class="enlace" href="${esc(zonas)}">Ver las ${enLetra(info.config.capacidad.unidades.length)} zonas</a>`] : []),
+    `          </div>`,
+    `          <div class="destacada__datos">`,
+    ...datos,
+    `            <div><a class="boton boton--blanco" href="${esc(estudio)}">${info.historia ? `Leer la historia ${esc(info.del)}` : "Ver todo el detalle"}</a></div>`,
+    `          </div>`,
+    `        </div>`,
+    `      </section>`,
+  ].join("\n");
+}
+const enLetra = (n: number) => ["dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve", "diez"][n - 2] ?? miles(n);
+const dato = (valor: string, texto: string, nota: string) =>
+  [`            <p class="dato"><b>${esc(valor)}</b><span>${esc(texto)}</span>`, ...(nota ? [`<small>${esc(nota)}</small>`] : []), `</p>`].join("");
+
 // Las páginas de la web que no son de una playa: la portada (index.html) y «El proyecto».
 function paginasWeb(web: Web, infos: Info[]): Record<string, string> {
   const plantilla = (ruta: string) => leer(join("src/paginas", ruta));
@@ -215,38 +345,27 @@ function paginasWeb(web: Web, infos: Info[]): Record<string, string> {
   const orden = (i: Info) => (i.id === web.destacada ? 0 : i.playa.pagina?.estado === "demostracion" ? 2 : 1);
   const raiz = "./", enPortada = infos.filter((i) => i.playa.enPortada !== false).sort((a, b) => orden(a) - orden(b));
   const destacada = infos.find((i) => i.id === web.destacada);
-  // La isla, con un punto por municipio con playas, en el centro de las suyas.
-  const municipios = [...new Set(enPortada.map((i) => i.playa.municipio))].map((m) => {
-    const de = enPortada.filter((i) => i.playa.municipio === m);
-    return { m, p: posicion([de.reduce((a, i) => a + i.playa.centro[0], 0) / de.length, de.reduce((a, i) => a + i.playa.centro[1], 0) / de.length], web.isla.bbox) };
-  });
-  const isla = [
-    `          <div class="isla">`,
-    `            ${img(`${raiz}${RAIZ_WEB}/${web.isla.imagen}`, web.isla.texto, "isla__foto")}`,
-    ...municipios.flatMap(({ m, p }) => (p ? [`            <span class="isla__punto${p.x > 50 ? " isla__punto--izquierda" : ""}" style="left: ${p.x}%; top: ${p.y}%">${esc(m)}</span>`] : [])),
-    `          </div>`,
-  ].join("\n");
   const pines = enPortada.flatMap((i, k) => {
     const p = posicion(i.playa.centro, web.mapa.bbox);
     return p ? [`              <a class="pin-playa" href="playas/${i.id}/" style="left: ${p.x}%; top: ${p.y}%"><b>${k + 1}</b><span>${esc(i.playa.nombre)}</span></a>`] : [];
   });
-  const fichas = enPortada.map((i, k) => {
+  const fichas = enPortada.map((i) => {
     const foto = imagenDe(i.id, "cabecera");
     return [
       `              <a class="ficha-playa" href="playas/${i.id}/">`,
-      ...(foto ? [`                ${img(`${raiz}${foto}`, "", "ficha-playa__foto")}`] : []),
+      ...(foto ? [`                ${img(raiz, foto, "", "ficha-playa__foto")}`] : []),
       `                <div>`,
-      `                  ${chip(i.playa)}`,
-      `                  <h3>${k + 1}&nbsp;·&nbsp;${esc(i.playa.nombre)}</h3>`,
+      `                  <h3>${esc(i.playa.nombre)}</h3>`,
       `                  <p>${esc(i.playa.pagina?.resumen ?? i.playa.municipio)}</p>`,
       `                </div>`,
+      `                ${chip(i.playa)}`,
       `              </a>`,
     ].join("\n");
   });
   const playas = [
     `          <div class="playas">`,
     `            <div class="mapa-playas">`,
-    `              ${img(`${raiz}${RAIZ_WEB}/${web.mapa.imagen}`, web.mapa.texto, "mapa-playas__foto")}`,
+    `              ${img(raiz, `${RAIZ_WEB}/${web.mapa.imagen}`, web.mapa.texto, "mapa-playas__foto")}`,
     ...pines,
     `            </div>`,
     `            <div class="lista-playas">`,
@@ -261,28 +380,40 @@ function paginasWeb(web: Web, infos: Info[]): Record<string, string> {
     `          </div>`,
   ].join("\n");
   const cuatro = [
-    `          <ol class="cuatro">`,
-    ...APARTADOS.map((a, k) => {
+    `          <ul class="cuatro">`,
+    ...APARTADOS.map((a) => {
       const foto = destacada && imagenDe(destacada.id, a.id), destino = destacada?.enlaces[a.id];
       return [
         `            <li class="promesa">`,
-        ...(foto ? [`              ${img(`${raiz}${foto}`, "", `promesa__foto${a.id === "opina" ? " promesa__foto--grafico" : ""}`)}`] : []),
+        ...(foto ? [`              ${img(raiz, foto, "", `promesa__foto${a.id === "opina" ? " promesa__foto--grafico" : ""}`)}`] : []),
         `              <div class="promesa__texto">`,
-        `                <span class="num" aria-hidden="true">${k + 1}</span>`,
         `                <h3>${a.titulo}</h3>`,
         `                <p>${a.texto}</p>`,
-        ...(destacada && destino ? [`                <a class="enlace" href="playas/${destacada.id}/${destino}">Verlo en ${esc(destacada.el)}<span aria-hidden="true"> →</span></a>`] : []),
+        ...(destacada && destino ? [`                <a class="enlace" href="playas/${destacada.id}/${destino}">Verlo en ${esc(destacada.el)}<span class="visualmente-oculto">: ${a.titulo.toLowerCase()}</span></a>`] : []),
         `              </div>`,
         `            </li>`,
       ].join("\n");
     }),
-    `          </ol>`,
+    `          </ul>`,
   ].join("\n");
   return {
     "index.html": rellenar(plantilla("portada/pagina.html"), {
-      raiz, web: `${raiz}${RAIZ_WEB}/`, proyecto: web.proyecto,
+      raiz, web: `${raiz}${RAIZ_WEB}/`, proyecto: web.proyecto, medimosTexto: web.sumar.medimos, publicaTexto: web.sumar.publica,
       obtiene: `Cuatro respuestas, con datos y en lenguaje claro.${destacada ? ` Así se ven en ${destacada.el}.` : ""}`,
-    }, { cabecera: cabecera(raiz, "inicio", "#playas"), isla, playas, cuatro, pie: pie(web, raiz) }),
+    }, {
+      cabecera: cabecera(raiz, "inicio", "#playas"),
+      escena: destacada ? escena(destacada, raiz) : "",
+      pieHeroe: destacada?.playa.aerea ? `        <p class="heroe__pie"><b>${esc(destacada.playa.nombre)}</b>${destacada.playa.pagina?.lugar ? `, en ${esc(destacada.playa.pagina.lugar)}` : ""}. Ortofoto: GRAFCAN – Gobierno de Canarias (CC BY 4.0)</p>` : "",
+      destacada: destacada ? bandaDestacada(destacada) : "",
+      playas, cuatro,
+      proyectoFoto: [
+        `          <figure>`,
+        `            <img src="${esc(raiz + web.foto.imagen)}" alt="${esc(web.foto.texto)}"${((t) => (t ? ` width="${t[0]}" height="${t[1]}"` : ""))(tamWebp(join("public", web.foto.imagen)))} loading="lazy" />`,
+        `            <figcaption>${esc(web.foto.pie)}</figcaption>`,
+        `          </figure>`,
+      ].join("\n"),
+      pie: pie(web, raiz),
+    }),
     "proyecto/index.html": rellenar(plantilla("proyecto/pagina.html"), { raiz: "../" }, {
       cabecera: cabecera("../", "proyecto", "../#playas"),
       contenido: rellenar(sinComentarioInicial(leer(join(RAIZ_WEB, "proyecto.html"))).trimEnd(), { raiz: "../" }, { equipo: web.equipo.map(esc).join("<br />") }),
@@ -295,24 +426,35 @@ function paginasWeb(web: Web, infos: Info[]): Record<string, string> {
 // y el enlace a su estudio completo.
 function paginaPlaya(web: Web, info: Info, encuesta: boolean) {
   const { id, playa, historia, enlaces } = info, raiz = "../../";
-  const foto = (nombre: string, alt: string, clase: string) => ((f) => (f ? `          ${img(`${raiz}${f}`, alt, clase)}` : ""))(imagenDe(id, nombre));
-  const cifrasHtml = cifras(info).map((c) => [
+  const foto = (nombre: string, alt: string, clase: string, principal = false) => ((f) => (f ? `          ${img(raiz, f, alt, clase, principal)}` : ""))(imagenDe(id, nombre));
+  const aviso = playa.pagina?.estado === "demostracion" ? [`          <p class="cifras__aviso">${esc(AVISO_SIMULADO)}</p>`] : [];
+  const rc = respuestaCapacidad(info);
+  const capacidadHtml = [
+    `          <div class="cifra cifra--capacidad">`,
+    `            <div>`,
+    `              <h2 class="cifra__pregunta">${esc(rc.pregunta ?? "Cuánta gente cabe")}</h2>`,
+    ...(rc.respuesta ? [`              <p class="cifra__respuesta">${esc(rc.respuesta)}</p>`] : []),
+    `              <details><summary>¿Qué significa?</summary><p>${esc(DETALLE_CAPACIDAD)}</p></details>`,
+    `            </div>`,
+    barrasZonas(rc.zonas, new Map(info.config.capacidad.unidades.map((u) => [u.codigo, u.color])), "            "),
+    `          </div>`,
+  ].join("\n");
+  const cifrasHtml = [...aviso, capacidadHtml, ...cifras(info).map((c) => [
     `          <div class="cifra">`,
     `            <b>${esc(c.valor)}</b><span>${esc(c.texto)}</span>`,
     ...(c.nota ? [`            <small>${esc(c.nota)}</small>`] : []),
-    ...(c.detalle ? [`            <details><summary>¿Qué significa?</summary><p>${esc(c.detalle)}</p></details>`] : []),
     `          </div>`,
-  ].join("\n")).join("\n");
+  ].join("\n"))].join("\n");
   const apartados = APARTADOS.map((a, k) => {
     const destino = enlaces[a.id], f = imagenDe(id, a.id);
     const texto = destino ? (playa.pagina?.apartados?.[a.id] ?? a.texto) : a.sin || a.texto;
     const dentro = [
-      ...(f ? [`              ${img(`${raiz}${f}`, "", `apartado__foto${a.id === "opina" ? " apartado__foto--grafico" : ""}`)}`] : []),
+      ...(f ? [`              ${img(raiz, f, "", `apartado__foto${a.id === "opina" ? " apartado__foto--grafico" : ""}`)}`] : []),
       `              <div class="apartado__texto">`,
       `                <span class="num" aria-hidden="true">${k + 1}</span>`,
       `                <h3>${a.titulo}</h3>`,
       `                <p>${esc(texto)}</p>`,
-      ...(destino ? [`                <span class="enlace">${a.ver}<span aria-hidden="true"> →</span></span>`] : []),
+      ...(destino ? [`                <span class="enlace">${a.ver}</span>`] : []),
       `              </div>`,
     ];
     return destino
@@ -330,7 +472,7 @@ function paginaPlaya(web: Web, info: Info, encuesta: boolean) {
     : "Muy pronto podrás contarnos cómo la ves, desde aquí o con los códigos QR de la playa.";
   return rellenar(leer("src/paginas/playa/pagina.html"), {
     id, raiz, nombre: playa.nombre, municipio: playa.municipio, isla: playa.isla, el: info.el, del: info.del,
-    lugar: playa.pagina?.lugar ? `${playa.pagina.lugar} · ${playa.municipio}` : playa.municipio,
+    lugar: playa.pagina?.lugar ? `${playa.pagina.lugar}, ${playa.municipio}` : playa.municipio,
     entrada: playa.pagina?.entrada ?? `Playa de ${playa.municipio} (${playa.isla}).`,
     participa,
     estudioTitulo: historia ? "La investigación completa" : "Todo el detalle",
@@ -339,7 +481,7 @@ function paginaPlaya(web: Web, info: Info, encuesta: boolean) {
   }, {
     cabecera: cabecera(raiz, "playas", "#participa"),
     chip: `            ${chip(playa)}`,
-    foto: foto("cabecera", `${playa.nombre} desde el aire`, "cabeza__foto"),
+    foto: foto("cabecera", `${playa.nombre} desde el aire`, "cabeza__foto", true),
     cifras: cifrasHtml,
     apartados,
     botones: botones.length ? `          <div class="botones">${botones.join("")}</div>` : "",

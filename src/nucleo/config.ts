@@ -21,7 +21,7 @@ export type Playa = {
   conteos?: { periodos: string[]; franjas: string; picos: Record<string, string[]> };
   pie?: { fuentes?: string }; // pie de sus páginas: origen de los datos
   enPortada?: boolean; // false: no sale en la portada (la playa ficticia de las pruebas)
-  // Su página corta (ADR-023): estado del estudio, textos propios y el uso cuya capacidad se destaca.
+  // Su página corta (ADR-023): estado del estudio, textos propios y la respuesta de capacidad.
   // Sin textos, la página usa los genéricos de cada apartado.
   pagina?: {
     estado?: "estudio" | "demostracion";
@@ -29,10 +29,18 @@ export type Playa = {
     lugar?: string; // barrio o zona: «La Isleta»
     resumen?: string; // una línea, en su ficha de la portada
     entrada?: string;
-    uso?: string;
     apartados?: Partial<Record<"cabe" | "opina" | "mejorar" | "proponemos", string>>;
     estudio?: string; // de qué trata su estudio completo
+    // La respuesta para la playa entera (auditoría A1): la pregunta, su respuesta corta y las zonas que
+    // la explican, en ese orden (id de una zona compuesta o de un uso). Sin ella, la página enseña las
+    // zonas que más gente acogen, sin respuesta.
+    capacidad?: { pregunta: string; respuesta: string; texto?: string; zonas: string[] };
   };
+  // Su foto aérea con las zonas dibujadas encima (portada de la web, si es la destacada). La foto se pide
+  // al WMS de GRAFCAN en EPSG:3857 y «bbox» es su encuadre en metros (oeste, sur, este, norte); «movil»,
+  // una copia más pequeña. «etiquetas»: las zonas que llevan su capacidad escrita, con la posición de la
+  // etiqueta en % de la foto.
+  aerea?: { imagen: string; versiones?: string[]; bbox: [number, number, number, number]; texto: string; etiquetas?: { zona: string; x: number; y: number }[] };
   // Reporte ciudadano de conflictos (ADR-020): si se admite (no abrirlo antes de validar el texto
   // legal, B-04), cuántos al día como mucho (50 por defecto) y el canal municipal de avisos, si lo hay.
   reportes?: { abierto: boolean; topeDiario?: number; avisos?: { nombre: string; url: string } };
@@ -117,7 +125,9 @@ export function validarPlaya(c: ConfigPlaya): Resultado {
     }
   }
   for (const z of playa.zonasCompuestas ?? []) for (const id of z.usos) error(usos.has(id), `Zona ${z.id}: el uso ${id} no existe en capacidad.json`);
-  error(!playa.pagina?.uso || usos.has(playa.pagina.uso), `pagina.uso: el uso ${playa.pagina?.uso} no existe en capacidad.json`);
+  const zonaValida = (id: string) => usos.has(id) || !!playa.zonasCompuestas?.some((z) => z.id === id);
+  for (const id of playa.pagina?.capacidad?.zonas ?? []) error(zonaValida(id), `pagina.capacidad: la zona ${id} no es un uso ni una zona compuesta`);
+  for (const e of playa.aerea?.etiquetas ?? []) error(zonaValida(e.zona), `aerea.etiquetas: la zona ${e.zona} no es un uso ni una zona compuesta`);
   error(!playa.pagina?.estado || ["estudio", "demostracion"].includes(playa.pagina.estado), `pagina.estado «${playa.pagina?.estado}»: «estudio» o «demostracion»`);
   for (const cod of playa.encuadreSin ?? []) error(enMapa.has(cod), `encuadreSin: la unidad ${cod} no está en unidades.geojson`);
 
@@ -139,6 +149,20 @@ export const enFrase = (nombre: string) => {
   const el = nombre.replace(/^(El|La|Los|Las) /, (m) => m.toLowerCase());
   const masculino = el.startsWith("el ");
   return { el, del: masculino ? `del ${el.slice(3)}` : `de ${el}`, al: masculino ? `al ${el.slice(3)}` : `a ${el}` };
+};
+
+// Una zona de la respuesta de capacidad: una zona compuesta (su nombre y la suma de sus usos) o un uso
+// (con el nombre de su unidad, si es su único uso). «codigos»: las unidades que ocupa, para dibujarla.
+export const zonaCapacidad = (c: ConfigPlaya, id: string) => {
+  const compuesta = c.playa.zonasCompuestas?.find((z) => z.id === id);
+  if (compuesta) {
+    const codigos = [...new Set(c.capacidad.unidades.filter((u) => u.usos.some((x) => compuesta.usos.includes(x.id))).map((u) => u.codigo))];
+    return { id, nombre: compuesta.nombre, cce: capacidadZona(c, id), codigos };
+  }
+  const unidad = c.capacidad.unidades.find((u) => u.usos.some((x) => x.id === id));
+  const uso = unidad?.usos.find((x) => x.id === id);
+  if (!unidad || !uso) throw new Error(`Zona desconocida: ${id}`);
+  return { id, nombre: unidad.usos.length === 1 ? unidad.nombre : `${unidad.nombre} (${uso.nombre.toLowerCase()})`, cce: uso.cce, codigos: [unidad.codigo] };
 };
 
 // Capacidad efectiva de una zona compuesta (p. ej. el área de reposo: C.1 + C.2).

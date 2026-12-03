@@ -10,6 +10,7 @@ import type { ConflictoPublico } from "../../datos/agregados.ts";
 import { colorDe, delEstudio, estadoDe, resuelto } from "../../nucleo/conflictos.ts";
 import { alAcercarse, esMovil, html, poner } from "../../web/comun.ts";
 import { cajaDe, cargarMapa, coordenadas, type Caja } from "../../web/mapa.ts";
+import { PALETA } from "../../web/paleta.ts";
 import type { Contexto } from "./contexto.ts";
 
 type Geometria = { type: string; coordinates?: unknown; geometries?: Geometria[] };
@@ -88,7 +89,7 @@ export function conflictos({ config, datos }: Contexto) {
   const porId = new Map(lista.map((c) => [c.id, c]));
   const sensibles = datos.conflictosPorZona.filter((z) => z.sensible);
   const nSensibles = sensibles.reduce((a, z) => a + z.conflictos, 0), uno = nSensibles === 1;
-  const pin = (c: Conflicto, extra = "") => html`<span class="pin ${extra}" style="--c:${c.color};--t:${claro(c.color) ? "#111827" : "#fff"}">${c.num}</span>`;
+  const pin = (c: Conflicto, extra = "") => html`<span class="pin ${extra}" style="--c:${c.color};--t:${claro(c.color) ? PALETA.tinta : "#fff"}">${c.num}</span>`;
 
   let elegido: string | null = null;
   let alElegir = (_id: string | null) => {};
@@ -136,12 +137,13 @@ export function conflictos({ config, datos }: Contexto) {
   pintarPanel();
 
   alAcercarse(cont, async () => {
-    const { MapaGL, Marker, NavigationControl, estiloOrto } = await cargarMapa();
+    const { MapaGL, Marker, NavigationControl, estiloOrto, vigilarOrto } = await cargarMapa();
     type Expr = import("../../web/mapa-gl.ts").ExpressionSpecification;
     // Encuadre inicial: los puntos y las zonas (las líneas pueden ocupar toda la ladera y salirse).
     const todo: Caja = cajaDe(lista.flatMap((c) => [...c.pins, ...(c.tipo === "zona" ? c.partes.flatMap((p) => coordenadas(p)) : [])]));
     const margen = () => (esMovil() ? 30 : 60);
     const mapa = new MapaGL({ container: cont, style: estiloOrto(), locale: { "Map.Title": "Mapa interactivo: puntos, líneas y zonas de conflicto" }, bounds: todo, fitBoundsOptions: { padding: margen() }, attributionControl: false, fadeDuration: 0, cooperativeGestures: true, dragRotate: false, pitchWithRotate: false });
+    vigilarOrto(mapa);
     mapa.addControl(new NavigationControl({ showCompass: false }), "top-right");
     mapa.touchZoomRotate.disableRotation();
 
@@ -177,7 +179,7 @@ export function conflictos({ config, datos }: Contexto) {
         el.type = "button";
         el.className = "pin pin--mapa";
         el.style.setProperty("--c", c.color);
-        el.style.setProperty("--t", claro(c.color) ? "#111827" : "#fff");
+        el.style.setProperty("--t", claro(c.color) ? PALETA.tinta : "#fff");
         el.textContent = String(c.num);
         el.setAttribute("aria-label", `${c.num}. ${c.corto}`);
         el.addEventListener("click", (e) => {

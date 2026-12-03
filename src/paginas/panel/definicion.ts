@@ -11,12 +11,12 @@ import { anillo, apiladas, barras, escalaTono, fmtPct, mosaico, pct, type Cat, t
 import { enFrase, type ConfigPlaya } from "../../nucleo/config.ts";
 import { opcion, orden, pregunta, rellenar, type Cuestionario, type Pregunta } from "../../nucleo/cuestionario.ts";
 import { wilson, type Intervalo } from "../../nucleo/estadistica.ts";
+import { PALETA, SEMAFORO } from "../../web/paleta.ts";
 import { percepcionPorZona } from "./percepcion.ts";
 
 // --- Colores base (documento de Adrián). El cuestionario dice cuál usa cada pregunta o da el color
 // de cada opción (sí/no, situación, estancia…): config/cuestionarios/.
-export const SEMAFORO = ["#15803d", "#84cc16", "#facc15", "#f97316", "#dc2626"]; // de lo mejor a lo peor
-const AZUL = "#0038ff";
+const AZUL = PALETA.azul;
 
 export type Color = (k: string, i: number, n: number, rango: number) => string;
 // Color de una respuesta (su código k): el de su opción; si no, el de la escala de la pregunta. El
@@ -25,6 +25,7 @@ export type Color = (k: string, i: number, n: number, rango: number) => string;
 export const colorDe = (p: Pregunta | undefined): Color => (k, _i, n, rango) => {
   const o = opcion(p, k);
   if (o?.color) return o.color;
+  if (k === "Otro") return PALETA.gris; // los lugares con menos de 5 personas, juntos y en gris
   if (p?.color === "semaforo" && p.opciones) return SEMAFORO[Math.round((Math.max(0, p.opciones.indexOf(o!)) * 4) / Math.max(1, p.opciones.length - 1))];
   return p?.color === "tono" ? escalaTono(rango, n) : AZUL;
 };
@@ -131,7 +132,7 @@ export function definir(ag: Agregados, config: ConfigPlaya, cuestionario: Cuesti
   // Cifras clave
   const proc = cats("perfil.procedencia"), medio = cats("uso.medio"), sup = cats("espacio"), serv = cats("servicios.suficientes");
   const kpis: Kpi[] = [
-    { valor: String(n("contexto.modo")), texto: "voces escuchadas" },
+    { valor: String(n("contexto.modo")), texto: "respuestas" },
     kpi(suma(proc, ["mismo_municipio"]), total(proc), `vive en ${config.playa.municipio}`),
     kpi(suma(medio, ["caminando"]), total(medio), "llega caminando"),
     kpi(suma(sup, ["muy_amplio", "amplio"]), total(sup), "siente que hay espacio de sobra"),
@@ -154,7 +155,7 @@ export function definir(ag: Agregados, config: ConfigPlaya, cuestionario: Cuesti
     () => ({
       titulo: `Barrios de ${config.playa.municipio}`, n: total(barrios), ancha: true, nota: notaLugar,
       destacado: `${barrios[0].etiqueta} es, con diferencia, el barrio que más visitantes aporta (${barrios[0].n} personas).${cola("barrios")}`,
-      dibujar: (el) => barras(el, barrios, { titulo: "Barrios", vertical: true, sinPct: true }),
+      dibujar: (el) => barras(el, barrios, { titulo: "Barrios", sinPct: true }),
     }),
     () => ({
       titulo: `Otros municipios de ${config.playa.isla}`, n: total(munis), nota: notaLugar,

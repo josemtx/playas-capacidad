@@ -9,6 +9,12 @@ test("historia del Confital (su estudio completo)", async ({ page, isMobile }) =
   // Cifras calculadas con la configuración y cifras clave de la encuesta
   await expect(page.locator('[data-embudo="ccf"]')).toHaveText("283");
   await expect(page.locator("[data-capacidad-zona]").first()).toHaveText("83");
+  // Lo encontrado, nada más empezar; la cronología, con tres hitos a la vista y los 12 plegados
+  await expect(page.locator(".hallazgo__cifra")).toHaveText(["83", "74 %", "10"]);
+  await expect(page.locator(".linea__hito").first()).toBeHidden();
+  await page.getByText("Ver los 12 hitos").click();
+  await expect(page.locator(".linea__hito")).toHaveCount(12);
+  await expect(page.locator(".linea__hito").first()).toBeVisible();
   await expect(page.locator("[data-kpis] .kpi b")).toHaveText(["174", "58 %", "64 %", "74 %", "75 %"]);
   // Mapas: unidades, procedencia, conflictos y propuesta; en escritorio, también el vuelo de la
   // portada (en el móvil es una imagen fija y no se descarga MapLibre para ella).

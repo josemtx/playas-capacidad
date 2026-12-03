@@ -8,6 +8,7 @@
 import { hierarchy, treemap, treemapSquarify } from "d3-hierarchy";
 import { scaleBand, scaleLinear } from "d3-scale";
 import { arc, pie } from "d3-shape";
+import { PALETA } from "../web/paleta.ts";
 
 // `clave`: el código de la respuesta (el texto que se ve es `etiqueta`).
 export type Cat = { clave?: string; etiqueta: string; n: number; color: string; icono?: string };
@@ -36,19 +37,19 @@ const h = <K extends keyof HTMLElementTagNameMap>(etiqueta: K, clase?: string, t
   return el;
 };
 
-// ¿Fondo claro? Es decir, ¿contrasta más el texto oscuro (--tinta, #111827) que el blanco? (WCAG 1.4.3)
-// Con el naranja #f97316, por ejemplo, el blanco solo llega a 2,8:1 y el oscuro, a 5,9:1.
+// ¿Fondo claro? Es decir, ¿contrasta más el texto oscuro (--tinta) que el blanco? (WCAG 1.4.3)
+// Con la arena #e5b46e, por ejemplo, el blanco solo llega a 1,9:1 y la tinta, a 9,6:1.
 const luminancia = (n: number) =>
   [n >> 16, (n >> 8) & 255, n & 255].map((c) => ((c /= 255) <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)).reduce((a, c, i) => a + c * [0.2126, 0.7152, 0.0722][i], 0);
 const claro = (hex: string) => {
   const l = luminancia(parseInt(hex.slice(1), 16));
-  return (l + 0.05) / (luminancia(0x111827) + 0.05) > 1.05 / (l + 0.05);
+  return (l + 0.05) / (luminancia(parseInt(PALETA.tinta.slice(1), 16)) + 0.05) > 1.05 / (l + 0.05);
 };
 // Solo colores #rrggbb o variables CSS: un color raro no puede inyectar nada en fill="…".
-const color = (c: string) => (/^#[0-9a-f]{6}$/i.test(c) || /^var\(--[a-z0-9-]+\)$/i.test(c) ? c : "#9ca3af");
+const color = (c: string) => (/^#[0-9a-f]{6}$/i.test(c) || /^var\(--[a-z0-9-]+\)$/i.test(c) ? c : PALETA.gris);
 
 // Escala de un tono de la identidad: el más oscuro para la categoría con más respuestas.
-export const escalaTono = (k: number, n: number, desde = "#0026b3", hasta = "#c7d2fe") => {
+export const escalaTono = (k: number, n: number, desde: string = PALETA.azulOscuro, hasta: string = PALETA.azulClaro) => {
   const a = parseInt(desde.slice(1), 16), b = parseInt(hasta.slice(1), 16);
   const t = n <= 1 ? 0 : k / (n - 1);
   const c = [16, 8, 0].map((sh) => Math.round(((a >> sh) & 255) + (((b >> sh) & 255) - ((a >> sh) & 255)) * t));
@@ -192,7 +193,7 @@ export function construirBarras(cats: Cat[], o: OpcionesBarras, w: number, comp 
       }),
     );
   }
-  const fila = comp ? 23 : 34, letra = comp ? 12 : 14, etq = Math.min(210, w * 0.42), valW = 56;
+  const fila = comp ? 26 : 34, letra = 14, etq = Math.min(260, w * 0.42), valW = 56;
   const x = scaleLinear([0, max], [0, w - etq - valW - 12]);
   return lienzo(
     w,
@@ -259,7 +260,7 @@ export type OpcionesApiladas = { titulo: string; horizontal?: boolean; leyenda: 
 export function construirApiladas(grupos: Grupo[], o: OpcionesApiladas, w: number, comp = false) {
   const horizontal = o.horizontal || w < 640;
   const etiquetaSeg = (c: Cat, t: number, tam: number) => (pct(c.n, t) >= 9 && tam > 24 ? `${Math.round(pct(c.n, t))} %` : "");
-  const tinta = (c: Cat) => (claro(color(c.color)) ? "#111827" : "#fff");
+  const tinta = (c: Cat) => (claro(color(c.color)) ? PALETA.tinta : "#fff");
   if (horizontal) {
     const fila = comp ? 34 : 46, etq = Math.min(190, w * 0.36);
     const x = scaleLinear([0, 100], [etq, w - 4]);
@@ -338,7 +339,7 @@ export function construirMosaico(cats: Cat[], o: { titulo: string }, w: number, 
     o.titulo,
     ...hojas.map((hoja) => {
       const c = hoja.data as Cat, bw = hoja.x1 - hoja.x0, bh = hoja.y1 - hoja.y0;
-      const tinta = claro(color(c.color)) ? "#111827" : "#fff";
+      const tinta = claro(color(c.color)) ? PALETA.tinta : "#fff";
       const grande = bw > 120 && bh > 70, medio = bw > 54 && bh > 40;
       const tamIcono = Math.min(72, Math.max(18, Math.min(bw, bh) * 0.42));
       const corta = c.etiqueta.length * 7.5 > bw - 16 ? c.etiqueta.slice(0, Math.floor((bw - 16) / 7.5)) + "…" : c.etiqueta;

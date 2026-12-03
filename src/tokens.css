@@ -1,0 +1,69 @@
+/* Sistema de diseño: los valores que comparten todas las páginas (la web, la encuesta y los avisos,
+   la gestión y el informe). Cada hoja importa este archivo y ninguna define colores, tamaños de
+   letra ni radios propios. Colores planos, sin degradados.
+   Paleta derivada del azul #0038FF (OKLCH, tono 264); contrastes comprobados para WCAG 2.1 AA. */
+@import "@fontsource-variable/source-sans-3/wght.css";
+
+:root {
+  /* --- Color --- */
+  --azul: #0038ff; /* acción y marca: 7,0:1 sobre blanco */
+  --azul-oscuro: #0026b4; /* al pasar por encima y en enlaces sobre fondos claros */
+  --azul-claro: #97b7f8; /* el azul sobre fondos oscuros: 9,0:1 sobre la tinta */
+  --azul-suave: #e9f0ff; /* selección y fondos de apoyo */
+  --tinta: #0c1624; /* texto y fondos oscuros: el azul noche que rodea la isla en su foto */
+  --noche: var(--tinta);
+  --gris: #515c6c; /* texto secundario (6,8:1) y bordes de los controles */
+  --linea: #dbe0e8; /* separadores y bordes de tarjeta */
+  --fondo: #ffffff;
+  --blanco: #ffffff; /* texto, trazos y bordes sobre fondos oscuros, fotos y el azul */
+  --fondo-2: #f3f6fa; /* bandas y superficies de apoyo */
+  --acento: #e5b46e; /* arena: realces y segunda serie de los gráficos (relleno, no texto) */
+  --acento-oscuro: #a06024; /* la arena cuando tiene que leerse o verse sobre blanco: 5,0:1 */
+  /* Semáforo, de lo mejor a lo peor. El centro de una escala de opinión es neutro, no una alerta. */
+  --verde: #1d7d3e;
+  --verde-claro: #8fc990;
+  --neutro: var(--linea);
+  --rojo-claro: #e88f87;
+  --rojo: #ba2b28; /* también errores: 6,1:1 */
+  --rojo-suave: #ffebe9;
+  --aviso: var(--rojo);
+
+  /* --- Tipografía: 7 tamaños y 3 pesos --- */
+  /* Source Sans 3 (SIL OFL): letra pequeña de por sí, por eso el cuerpo va a 18 px. */
+  --fuente: "Source Sans 3 Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --t-mini: 0.875rem; /* 14 px: ejes, atribuciones, etiquetas de mapa */
+  --t-pequeno: 1rem; /* 16 px: notas, metadatos, pestañas */
+  --t-cuerpo: 1.125rem; /* 18 px: texto, botones, menús */
+  --t-sub: clamp(1.25rem, 1.15rem + 0.4vw, 1.4375rem); /* 20–23 px: entradillas, títulos de tarjeta */
+  --t-seccion: clamp(1.625rem, 1.35rem + 1.1vw, 2.125rem); /* 26–34 px: subtítulos, cifras */
+  --t-titulo: clamp(2.125rem, 1.5rem + 2.6vw, 3.25rem); /* 34–52 px: títulos de sección */
+  --t-display: clamp(2.5rem, 1.4rem + 4.6vw, 4.5rem); /* 40–72 px: el título de cada página */
+  --peso-normal: 400;
+  --peso-medio: 600;
+  --peso-fuerte: 750;
+  --tracking-titular: -0.02em;
+
+  /* --- Forma: 3 radios --- */
+  --r-pequeno: 6px; /* controles de hasta 44 px de alto (menú, pestañas, filtros), etiquetas y avisos */
+  --r-medio: 12px; /* tarjetas, imágenes, mapas, botones grandes y campos; las tarjetas, sin sombra */
+  --r-redondo: 999px; /* círculos: puntos, pines, barras de progreso */
+}
+
+/* --- Lo que pinta el propio navegador, igual en todas las páginas --- */
+::selection {
+  background: var(--azul-suave);
+  color: var(--tinta);
+}
+:root {
+  accent-color: var(--azul);
+  caret-color: var(--azul);
+}
+a {
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: from-font;
+}
+/* Cifras del mismo ancho donde se comparan: tablas, gráficos y cifras destacadas */
+table,
+svg text {
+  font-variant-numeric: tabular-nums;
+}

@@ -1,16 +1,6 @@
 /* Panel de gestión: sobrio y legible, con los colores de GeoLab, planos y sin degradados. */
-@import "@fontsource-variable/inter/wght.css";
+@import "../../tokens.css";
 
-:root {
-  --azul: #0038ff;
-  --azul-oscuro: #0026b3;
-  --azul-suave: #e8edff;
-  --tinta: #111827;
-  --gris: #4b5563;
-  --linea: #d1d5db;
-  --fondo-2: #f3f4f6;
-  --aviso: #b91c1c;
-}
 *,
 *::before,
 *::after {
@@ -18,11 +8,11 @@
 }
 body {
   margin: 0;
-  font-family: "Inter Variable", system-ui, sans-serif;
-  font-size: 1rem;
+  font-family: var(--fuente);
+  font-size: var(--t-cuerpo);
   line-height: 1.5;
   color: var(--tinta);
-  background: #fff;
+  background: var(--fondo);
 }
 :focus-visible {
   outline: 3px solid var(--azul);
@@ -36,7 +26,7 @@ body {
   left: 12px;
   top: 12px;
   padding: 8px 12px;
-  background: #fff;
+  background: var(--fondo);
 }
 .ges-cabecera {
   display: flex;
@@ -48,9 +38,9 @@ body {
   border-bottom: 1px solid var(--linea);
 }
 .ges-marca {
-  display: flex;
-  align-items: center;
-  gap: 10px;
+  font-size: var(--t-sub);
+  font-weight: var(--peso-fuerte);
+  letter-spacing: -0.01em;
 }
 .ges-marca strong {
   color: var(--azul);
@@ -60,17 +50,35 @@ body {
   margin: 0 auto;
   padding: 16px 16px 64px;
 }
+/* Sin palabras sueltas al final de los títulos */
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+/* Tres pesos en toda la web: el negro del navegador (700) sería un cuarto */
+h1,
+h2,
+h3,
+b,
+strong,
+th {
+  font-weight: var(--peso-fuerte);
+}
+p {
+  text-wrap: pretty;
+}
 h1 {
-  font-size: 1.75rem;
+  font-size: var(--t-seccion);
   line-height: 1.2;
 }
 h2 {
   margin: 0 0 8px;
-  font-size: 1.35rem;
+  font-size: var(--t-sub);
 }
 h3 {
   margin: 0 0 4px;
-  font-size: 1.1rem;
+  font-size: var(--t-cuerpo);
 }
 .ges-seccion {
   margin: 32px 0;
@@ -80,10 +88,10 @@ h3 {
   color: var(--gris);
 }
 .ges-meta {
-  font-size: 0.9rem;
+  font-size: var(--t-pequeno);
 }
 .ges-error {
-  font-weight: 600;
+  font-weight: var(--peso-medio);
   color: var(--aviso);
 }
 .ges-entrar {
@@ -101,22 +109,22 @@ select {
   padding: 0 10px;
   font: inherit;
   border: 2px solid var(--linea);
-  border-radius: 10px;
+  border-radius: var(--r-medio);
 }
 .ges-boton {
   min-height: 40px;
   padding: 0 14px;
   margin: 2px 0;
   font: inherit;
-  font-weight: 600;
+  font-weight: var(--peso-medio);
   color: var(--azul-oscuro);
-  background: #fff;
+  background: var(--fondo);
   border: 2px solid var(--azul-oscuro);
-  border-radius: 10px;
+  border-radius: var(--r-medio);
   cursor: pointer;
 }
 .ges-boton--primario {
-  color: #fff;
+  color: var(--blanco);
   background: var(--azul);
   border-color: var(--azul);
 }
@@ -124,13 +132,13 @@ select {
   margin: 16px 0;
   padding: 16px;
   border: 1px solid var(--linea);
-  border-radius: 14px;
+  border-radius: var(--r-medio);
 }
 .ges-tarjeta blockquote {
   margin: 8px 0;
   padding: 8px 12px;
   background: var(--fondo-2);
-  border-left: 4px solid var(--azul);
+  border-radius: var(--r-pequeno);
 }
 .ges-tarjeta fieldset {
   display: grid;
@@ -140,14 +148,14 @@ select {
   padding: 0;
 }
 .ges-tarjeta legend {
-  font-weight: 700;
+  font-weight: var(--peso-fuerte);
 }
 .ges-opcion {
-  font-weight: 600;
+  font-weight: var(--peso-medio);
 }
 .ges-sub {
   margin-left: 28px;
-  font-size: 0.9rem;
+  font-size: var(--t-pequeno);
   color: var(--gris);
 }
 .ges-sub + input,
@@ -177,6 +185,46 @@ select {
 .ges-tabla td input {
   min-width: 140px;
 }
+/* En el móvil, cada conflicto es una ficha: el estado y los botones, a la vista y sin desplazar de lado. */
+@media (max-width: 640px) {
+  .ges-tabla,
+  .ges-tabla caption,
+  .ges-tabla tbody,
+  .ges-tabla tr,
+  .ges-tabla th,
+  .ges-tabla td {
+    display: block;
+  }
+  .ges-tabla .ges-boton {
+    margin: 0 8px 8px 0;
+  }
+  .ges-tabla thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .ges-tabla tr {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--linea);
+  }
+  .ges-tabla th,
+  .ges-tabla td {
+    padding: 4px 0;
+    border: 0;
+  }
+  .ges-tabla td::before {
+    content: attr(data-col);
+    content: attr(data-col) / "";
+    display: block;
+    font-size: var(--t-pequeno);
+    color: var(--gris);
+  }
+  .ges-tabla td input {
+    width: 100%;
+  }
+}
 .ges-lista li {
   margin: 6px 0;
 }
@@ -184,16 +232,16 @@ select {
   position: sticky;
   bottom: 12px;
   padding: 10px 14px;
-  font-weight: 600;
+  font-weight: var(--peso-medio);
   background: var(--azul-suave);
-  border-radius: 10px;
+  border-radius: var(--r-medio);
 }
 .ges-foto img {
   display: block;
   max-width: 100%;
   max-height: 420px;
   margin: 8px 0;
-  border-radius: 10px;
+  border-radius: var(--r-medio);
 }
 .ges-enlace {
   display: inline-flex;
@@ -213,17 +261,17 @@ select {
   padding: 16px 18px;
   color: inherit;
   text-decoration: none;
-  background: #f3f4f6;
-  border-radius: 14px;
+  background: var(--fondo-2);
+  border-radius: var(--r-medio);
 }
 .ges-cifra b {
   display: block;
-  font-size: 2.25rem;
+  font-size: var(--t-seccion);
   line-height: 1.1;
 }
 .ges-cifra--pendiente {
-  color: #fff;
-  background: #0038ff;
+  color: var(--blanco);
+  background: var(--azul);
 }
 .ges-cifra:hover span {
   text-decoration: underline;
@@ -235,7 +283,7 @@ select {
   .ges-cifra b {
     display: inline;
     margin-right: 8px;
-    font-size: 1.5rem;
+    font-size: var(--t-sub);
   }
 }
 
@@ -248,25 +296,25 @@ select {
   width: 100%;
   max-width: 320px;
   height: auto;
-  background: #f3f4f6;
-  border-radius: 12px;
+  background: var(--fondo-2);
+  border-radius: var(--r-medio);
 }
 .ges-plano path {
-  stroke: #fff;
+  stroke: var(--blanco);
   stroke-width: 1.5;
 }
 .ges-plano text {
-  font-size: 13px;
-  font-weight: 700;
+  font-size: var(--t-mini);
+  font-weight: var(--peso-fuerte);
   text-anchor: middle;
   dominant-baseline: central;
-  fill: #111827;
-  stroke: #fff;
+  fill: var(--tinta);
+  stroke: var(--blanco);
   stroke-width: 3px;
   paint-order: stroke;
 }
 .ges-marca {
-  fill: #e02020;
-  stroke: #fff;
+  fill: var(--rojo);
+  stroke: var(--blanco);
   stroke-width: 3;
 }

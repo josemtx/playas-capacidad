@@ -8,16 +8,6 @@
     "Eric Joel Castaño Santana"
   ],
   "destacada": "confital",
-  "isla": {
-    "imagen": "img/isla.webp",
-    "texto": "Gran Canaria vista desde el aire",
-    "bbox": [
-      -15.86,
-      27.72,
-      -15.34,
-      28.2
-    ]
-  },
   "mapa": {
     "imagen": "img/mapa.webp",
     "texto": "Las Palmas de Gran Canaria desde el aire, con La Isleta arriba",
@@ -27,5 +17,14 @@
       -15.398,
       28.1783
     ]
+  },
+  "sumar": {
+    "medimos": "Las ocho zonas del Confital dibujadas sobre la foto aérea, cada una de un color",
+    "publica": "El resumen del informe mensual del Confital: cada porcentaje con su intervalo y su número de respuestas"
+  },
+  "foto": {
+    "imagen": "img/confital/foro-1.webp",
+    "texto": "Adrián Cabrera presenta la zonificación del Confital en el XXIII Foro de la Microárea Ecoturística de Las Canteras",
+    "pie": "Presentación del estudio en el Foro de la Microárea Ecoturística de Las Canteras, marzo de 2026."
   }
 }

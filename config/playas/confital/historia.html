@@ -6,20 +6,42 @@
         <div class="portada__mapa" id="mapa-portada" aria-hidden="true"></div>
         <div class="portada__velo"></div>
         <div class="portada__texto contenedor">
-          <p class="sobretitulo sobretitulo--claro">La Isleta · Las Palmas de Gran Canaria</p>
-          <h1 class="titular titular--portada" data-palabras>¿Cuánta gente cabe realmente en el Confital?</h1>
-          <p class="entradilla entradilla--clara">En la península de La Isleta, al norte de la capital grancanaria, está una de las grandes playas semiurbanas de la isla. Dos investigaciones han medido cuánta gente puede acoger y cómo se siente quien la visita. Aquí están sus resultados.</p>
-          <div class="botones">
-            <a class="boton boton--claro" href="#historia">Explora los resultados ↓</a>
-          </div>
+          <p class="sobretitulo sobretitulo--claro">La Isleta, Las Palmas de Gran Canaria</p>
+          <h1 class="titular titular--portada">¿Cuánta gente cabe realmente en el Confital?</h1>
+          <p class="entradilla entradilla--clara">Dos investigaciones han medido cuánta gente puede acoger y cómo se siente quien la visita. Aquí están sus resultados.</p>
         </div>
       </section>
+
+      <!-- 0b · Qué hemos encontrado: lo que convence, nada más empezar, con un enlace a su capítulo -->
+      <div class="contenedor">
+        <section class="hallazgos" id="encontrado" aria-labelledby="titulo-encontrado">
+          <h2 class="hallazgos__titulo" id="titulo-encontrado">Qué hemos encontrado</h2>
+          <ol class="hallazgos__lista">
+            <li class="hallazgo">
+              <b class="hallazgo__cifra" data-capacidad-zona>83</b>
+              <p>personas caben a la vez en el área de reposo, y algunos días de mucha gente se superan.</p>
+              <a class="enlace hallazgo__enlace" href="#capacidad">Cuánta gente cabe</a>
+            </li>
+            <li class="hallazgo">
+              <b class="hallazgo__cifra">74 %</b>
+              <p>de quienes respondieron siente que hay espacio de sobra; lo que más pide son servicios.</p>
+              <a class="enlace hallazgo__enlace" href="#percepcion">Cómo se siente la gente</a>
+            </li>
+            <li class="hallazgo">
+              <b class="hallazgo__cifra">10</b>
+              <p>problemas localizados junto a quienes la visitan, cada uno con su estado.</p>
+              <a class="enlace hallazgo__enlace" href="#conflictos">Mapa de conflictos</a>
+            </li>
+          </ol>
+          <p class="hallazgos__mas">Y una propuesta: una ruta de 7,3 km con dos recorridos y 20 paneles. <a class="enlace" href="#propuesta">Ver la propuesta</a></p>
+          <p class="hallazgos__fuente">Fuentes: TFG (ULPGC, 2025), TFM (Universidad de Zaragoza, 2026), 174 encuestas y conteos de diciembre de 2024 a octubre de 2025.</p>
+        </section>
+      </div>
 
       <!-- 1 · Introducción -->
       <section class="seccion" id="historia">
         <div class="contenedor contenedor--estrecho">
-          <p class="sobretitulo">Por qué este estudio</p>
-          <h2 class="titular" data-revelar>Una costa bajo presión.</h2>
+          <h2 class="titular" data-revelar>Por qué se estudian las playas de la ciudad</h2>
           <p class="entradilla" data-revelar>El éxodo rural y el turismo han puesto los espacios litorales bajo una fuerte presión, y en las islas se nota todavía más. Por eso, a partir del convenio <strong>«Investiga Las Canteras»</strong> entre el Ayuntamiento de Las Palmas de Gran Canaria y la Universidad de Las Palmas de Gran Canaria, nace la necesidad de estudiar el estado de las playas de la ciudad.</p>
           <p class="entradilla" data-revelar>Y con ella, una pregunta: <strong>¿cuánta gente puede acoger el Confital sin que se pierda la calidad de la experiencia?</strong></p>
         </div>
@@ -28,44 +50,62 @@
       <!-- 2 · Línea del tiempo -->
       <section class="seccion seccion--gris" aria-labelledby="titulo-linea">
         <div class="contenedor">
-          <p class="sobretitulo">De la pregunta a GeoLab</p>
-          <h2 class="titular" id="titulo-linea" data-revelar>Dos años de trabajo de campo.</h2>
+          <h2 class="titular" id="titulo-linea" data-revelar>Dos años de trabajo de campo</h2>
+          <ol class="etapas etapas--linea hitos">
+            <li class="etapa">
+              <time>Octubre 2024</time>
+              <h3>Primera investigación: ¿cuánta gente cabe?</h3>
+              <p>Trabajo de Fin de Grado, con conteos a mano de diciembre de 2024 a octubre de 2025.</p>
+            </li>
+            <li class="etapa">
+              <time>Septiembre 2025</time>
+              <h3>Segunda investigación: ¿cómo se siente la gente?</h3>
+              <p>Trabajo de Fin de Máster, con encuestas en la playa.</p>
+            </li>
+            <li class="etapa">
+              <time>Agosto 2026</time>
+              <h3>Publicación científica</h3>
+              <p>En <em>Journal of Outdoor Recreation and Tourism</em>.</p>
+            </li>
+          </ol>
+          <details class="plegado">
+            <summary>Ver los 12 hitos</summary>
           <ol class="linea" data-linea>
-            <li class="linea__hito" data-revelar>
+            <li class="linea__hito">
               <time>Septiembre 2024</time>
               <h3>Nace la posibilidad de estudiar el Confital</h3>
               <p>Gracias al convenio entre la Universidad de Las Palmas de Gran Canaria y el Ayuntamiento.</p>
             </li>
-            <li class="linea__hito linea__hito--fase" data-revelar>
+            <li class="linea__hito linea__hito--fase">
               <time>Octubre 2024</time>
               <h3>Primera investigación: ¿cuánta gente cabe?</h3>
               <p>«Análisis de la capacidad de acogida y de carga turística del Confital». Trabajo de Fin de Grado.</p>
             </li>
-            <li class="linea__hito" data-revelar>
+            <li class="linea__hito">
               <time>Diciembre 2024 – octubre 2025</time>
               <h3>Contando personas, a mano</h3>
               <p>Dos conteos al mes, uno en un día de alta afluencia y otro en un día de baja afluencia, de 8:30 a 18:30.</p>
             </li>
-            <li class="linea__hito" data-revelar>
+            <li class="linea__hito">
               <time>Febrero 2025</time>
               <h3>Un sensor en la caseta</h3>
               <p>El Ayuntamiento instala un sensor <em>Libelium Smart Spot</em> y los conteos manuales sirven para calibrarlo.</p>
             </li>
-            <li class="linea__hito" data-revelar>
+            <li class="linea__hito">
               <time>Junio 2025</time>
               <h3>Se presenta la primera investigación</h3>
             </li>
-            <li class="linea__hito linea__hito--fase" data-revelar>
+            <li class="linea__hito linea__hito--fase">
               <time>Septiembre 2025</time>
               <h3>Segunda investigación: ¿cómo se siente la gente?</h3>
               <p>«Análisis de la capacidad de carga perceptual mediante Sistemas de Información Geográfica Participativos». Trabajo de Fin de Máster.</p>
             </li>
-            <li class="linea__hito" data-revelar>
+            <li class="linea__hito">
               <time>Diciembre 2025 – marzo 2026</time>
               <h3>Encuestas en la playa</h3>
               <p>Preguntando a quienes estaban allí, en días de baja y de alta afluencia.</p>
             </li>
-            <li class="linea__hito linea__hito--foto" data-revelar>
+            <li class="linea__hito linea__hito--foto">
               <time>18 de marzo de 2026</time>
               <h3>La investigación, en el foro de la Microárea Ecoturística de Las Canteras</h3>
               <p>Se presenta el estudio y se invita a participar en la encuesta.</p>
@@ -74,7 +114,7 @@
                 <img src="{{raiz}}img/confital/foro-2.webp" alt="Adrián Cabrera durante la presentación de la investigación en el foro" loading="lazy" width="1600" height="1066" />
               </div>
             </li>
-            <li class="linea__hito linea__hito--foto" data-revelar>
+            <li class="linea__hito linea__hito--foto">
               <time>7 de abril de 2026</time>
               <h3>La encuesta, en redes sociales</h3>
               <p>Se difunde desde las cuentas de la Concejalía de Ciudad de Mar, la Asociación Latitud Azul Canarias y Turismo de Las Palmas de Gran Canaria.</p>
@@ -82,29 +122,32 @@
                 <img src="{{raiz}}img/confital/abstract.webp" alt="Resumen gráfico de la investigación difundido en redes sociales" loading="lazy" width="1600" height="1132" />
               </div>
             </li>
-            <li class="linea__hito" data-revelar>
+            <li class="linea__hito">
               <time>Junio 2026</time>
               <h3>Se presenta la segunda investigación</h3>
             </li>
-            <li class="linea__hito" data-revelar>
+            <li class="linea__hito">
               <time>Agosto 2026</time>
               <h3>Publicación científica</h3>
               <p>«Analysis of carrying capacity by environmental units and uses: application to the management of a peri-urban beach (Gran Canaria, Spain)», en <em>Journal of Outdoor Recreation and Tourism</em>. <a href="https://doi.org/10.1016/j.jort.2026.101079" target="_blank" rel="noopener">Leer el artículo</a></p>
             </li>
-            <li class="linea__hito linea__hito--final" data-revelar>
+            <li class="linea__hito linea__hito--final">
               <time>Octubre 2026</time>
               <h3>Nace GeoLab Confital</h3>
               <p>Todo lo aprendido, en un solo lugar, y abierto a nuevas voces.</p>
             </li>
           </ol>
+          </details>
         </div>
       </section>
 
       <!-- 3 · Primera investigación -->
       <section class="seccion seccion--capitulo" id="capacidad">
-        <div class="contenedor contenedor--estrecho">
-          <p class="sobretitulo">Primera investigación · Cuánta gente cabe · 2024–2025</p>
-          <h2 class="titular titular--capitulo" data-revelar>¿Cuánta gente cabe en el Confital?</h2>
+        <div class="contenedor capitulo">
+          <div>
+            <p class="sobretitulo">Primera investigación, 2024–2025</p>
+            <h2 class="titular titular--capitulo" data-revelar>¿Cuánta gente cabe en el Confital?</h2>
+          </div>
           <p class="entradilla" data-revelar>El Confital no es un solo espacio: tiene zonas de surf, plataformas de madera, arenas, caminos y laderas, y cada una se usa de forma distinta. Por eso el primer paso fue dividirlo en <strong>zonas</strong>, según cómo es el terreno y cómo se usa. En el estudio se llaman «unidades ambientales».</p>
         </div>
       </section>
@@ -122,7 +165,7 @@
       <section class="seccion">
         <div class="contenedor contenedor--estrecho">
           <p class="sobretitulo">Un ejemplo: la pasarela de madera</p>
-          <h2 class="titular" data-revelar>Tres filtros para una cifra.</h2>
+          <h2 class="titular" data-revelar>Tres filtros para calcular cuánta gente cabe</h2>
           <p class="entradilla" data-revelar>Para calcular cuánta gente puede estar a la vez en cada zona se aplican tres filtros, uno detrás de otro. Así funciona con la pasarela de madera por la que se entra a la playa.</p>
         </div>
       </section>
@@ -132,19 +175,19 @@
         </div>
         <div class="scrolly__pasos" data-pasos="embudo">
           <article class="paso">
-            <p class="paso__fase">Filtro 1 · El espacio</p>
+            <p class="paso__fase">Filtro 1: el espacio</p>
             <h3>¿Cuánta gente cabe por espacio?</h3>
             <p>Se divide la superficie de la pasarela (<span data-embudo="superficie">565</span> metros) entre el espacio que ocupa cada persona al caminar (<span data-embudo="espacio">2</span> metros). Resultado: <strong><span data-embudo="ccf">283</span> personas</strong>.</p>
           </article>
           <article class="paso">
-            <p class="paso__fase">Filtro 2 · El tiempo y el terreno</p>
+            <p class="paso__fase">Filtro 2: el tiempo y el terreno</p>
             <h3>No todos los días son buenos días</h3>
             <p>Se descuentan los días en los que el tiempo o el terreno no invitan a ir: lluvia, viento fuerte, calor excesivo y los tramos donde vuelven a crecer las plantas.</p>
             <ul class="factores" data-factores></ul>
             <p>Quedan <strong><span data-embudo="ccr">94</span> personas</strong>.</p>
           </article>
           <article class="paso">
-            <p class="paso__fase">Filtro 3 · Los servicios</p>
+            <p class="paso__fase">Filtro 3: los servicios</p>
             <h3>Lo que permiten los servicios actuales</h3>
             <p>El último filtro mira los servicios que hay hoy (aseos, socorrismo, accesibilidad, personal…). Se estima que cubren el <strong data-embudo="manejo">25 %</strong> de lo necesario. Resultado: <strong><span data-embudo="cce">24</span> personas a la vez</strong>.</p>
             <p class="nota">Ojo: <span data-embudo="cce">24</span> no es el total del día, sino cuántas personas pueden estar <strong>al mismo tiempo</strong> en la pasarela.</p>
@@ -167,8 +210,7 @@
       <section class="seccion">
         <div class="contenedor">
           <div class="contenedor--estrecho sin-margen">
-            <p class="sobretitulo">¿Se supera esa capacidad?</p>
-            <h2 class="titular" data-revelar>Contando personas, una a una.</h2>
+            <h2 class="titular" data-revelar>¿Se supera esa capacidad?</h2>
             <p class="entradilla" data-revelar>Para saberlo se contaron, a mano, las personas que entraban al Confital en días de baja afluencia (laborables) y en días de alta afluencia (fines de semana y festivos). En los días de alta afluencia entran <strong>más de 1.200 personas</strong>, con dos grandes picos: <strong>entre las 10:30 y las 11:30</strong> y <strong>entre las 15:30 y las 16:30</strong>.</p>
           </div>
           <figure class="grafico" data-revelar>
@@ -216,7 +258,7 @@
             <div class="grafico__lienzo" id="grafico-balance"></div>
             <ul class="leyenda leyenda--fija">
               <li><span class="muestra" style="--c: var(--azul)"></span>Entran</li>
-              <li><span class="muestra" style="--c: var(--naranja)"></span>Salen</li>
+              <li><span class="muestra" style="--c: var(--acento-oscuro)"></span>Salen</li>
               <li><span class="muestra muestra--linea"></span>Siguen dentro (acumulado)</li>
             </ul>
             <p class="fuente">Media de los días de conteo con entradas y salidas completas (se excluye el día de baja afluencia de diciembre/enero).</p>
@@ -228,8 +270,7 @@
       <section class="seccion seccion--gris">
         <div class="contenedor">
           <div class="contenedor--estrecho sin-margen">
-            <p class="sobretitulo">El área de reposo</p>
-            <h2 class="titular" data-revelar>Algunos días, se supera el límite.</h2>
+            <h2 class="titular" data-revelar>Algunos días se supera el límite del área de reposo</h2>
             <p class="entradilla" data-revelar>En el área de reposo (la plataforma de madera y las rocas donde la gente se tumba) pueden estar <strong><span data-capacidad-zona>83</span> personas a la vez</strong>. Los conteos muestran que, en días de alta afluencia, ese límite se supera en algunos momentos del año.</p>
           </div>
           <figure class="grafico" data-revelar>
@@ -239,8 +280,8 @@
             </figcaption>
             <div class="grafico__lienzo" id="grafico-reposo"></div>
             <ul class="leyenda leyenda--fija">
-              <li><span class="muestra" style="--c: var(--valle)"></span>Día de baja afluencia</li>
-              <li><span class="muestra" style="--c: var(--pico)"></span>Día de alta afluencia</li>
+              <li><span class="muestra" style="--c: var(--azul)"></span>Día de baja afluencia</li>
+              <li><span class="muestra" style="--c: var(--acento-oscuro)"></span>Día de alta afluencia</li>
               <li><span class="muestra muestra--linea"></span>Capacidad: <span data-capacidad-zona>83</span> personas a la vez</li>
             </ul>
             <p class="fuente">Fuente: conteos manuales en el área de reposo. Capacidad de la plataforma de madera (11) y de las rocas volcánicas (72), con los servicios de hoy.</p>
@@ -251,8 +292,8 @@
       <!-- Puente a la segunda investigación -->
       <section class="seccion seccion--puente" id="percepcion">
         <div class="contenedor contenedor--estrecho centrado">
-          <p class="sobretitulo sobretitulo--claro">Segunda investigación · Cómo se siente la gente · 2025–2026</p>
-          <h2 class="titular titular--capitulo" data-revelar>Pero un número no lo dice todo.<br /><span class="azul-claro">¿Cómo se siente la gente?</span></h2>
+          <p class="sobretitulo sobretitulo--claro">Segunda investigación, 2025–2026</p>
+          <h2 class="titular titular--capitulo" data-revelar>¿Cómo se siente la gente en el Confital?</h2>
           <p class="entradilla entradilla--clara" data-revelar>Que se supere la capacidad no significa que la gente esté incómoda. Por eso, la segunda investigación preguntó a quienes visitan el Confital: quiénes son, por qué vienen, cómo usan el espacio, cómo se sienten y qué mejorarían.</p>
           <div class="fuente-datos" data-fuente></div>
           <div class="kpis" data-kpis></div>
@@ -266,7 +307,7 @@
       <section class="seccion">
         <div class="contenedor contenedor--estrecho">
           <p class="sobretitulo">Quién viene</p>
-          <h2 class="titular" data-revelar>Un espacio de barrio.</h2>
+          <h2 class="titular" data-revelar>Un espacio de barrio</h2>
           <p class="entradilla" data-revelar>¿De dónde viene quien visita el Confital? Baja para verlo: primero los barrios de la ciudad y después el resto de la isla.</p>
         </div>
       </section>
@@ -282,7 +323,7 @@
       <section class="seccion" aria-labelledby="titulo-destacados">
         <div class="contenedor">
           <p class="sobretitulo">Lo más destacado</p>
-          <h2 class="titular" id="titulo-destacados" data-revelar>Lleno no significa incómodo.</h2>
+          <h2 class="titular" id="titulo-destacados" data-revelar>Aunque se supere la capacidad, la mayoría está cómoda</h2>
           <p class="entradilla" data-revelar>Aunque algunos días se supera la capacidad, la mayoría siente que hay espacio de sobra y está cómoda. Lo que más se valora es la tranquilidad, y lo que más se echa en falta, los servicios.</p>
           <div class="tarjetas" data-destacados></div>
           <div class="centrado mas-datos">
@@ -294,7 +335,7 @@
       <!-- 5 · Mapa de conflictos (SIG participativo: lo que la gente señala en el mapa) -->
       <section class="seccion" id="conflictos" aria-labelledby="titulo-conflictos">
         <div class="contenedor">
-          <p class="sobretitulo">Mapa de conflictos · Lo que la gente señaló</p>
+          <p class="sobretitulo">Mapa de conflictos</p>
           <h2 class="titular" id="titulo-conflictos" data-revelar>¿Dónde están los problemas?</h2>
           <p class="entradilla" data-revelar>Quienes respondieron a la encuesta señalaron lo que les molesta o les preocupa del Confital. Cada número es un conflicto: púlsalo para ver en qué consiste y lo que dijeron.</p>
           <div class="conflictos">
@@ -308,10 +349,15 @@
       </section>
 
       <!-- 6 · Propuesta de solución (ruta interpretativa de Castaño-Santana, 2025) -->
-      <section class="seccion seccion--capitulo" id="propuesta">
+      <section class="apertura" id="propuesta" aria-labelledby="titulo-propuesta">
+        <img class="apertura__foto" src="{{config}}img/propuesta/general.webp" alt="El Confital desde la montaña de La Isleta: los caminos bajan por la ladera hasta la playa, con la ciudad y el puerto al fondo" width="1600" height="1067" loading="lazy" />
+        <div class="contenedor apertura__texto">
+          <p class="sobretitulo">Propuesta: una ruta con carteles de Las Coloradas al Confital</p>
+          <h2 class="titular titular--capitulo" id="titulo-propuesta">¿Por dónde se puede pasar?</h2>
+        </div>
+      </section>
+      <section class="seccion seccion--capitulo seccion--tras-apertura">
         <div class="contenedor contenedor--estrecho">
-          <p class="sobretitulo">Propuesta · Una ruta con carteles de Las Coloradas al Confital</p>
-          <h2 class="titular titular--capitulo" data-revelar>¿Por dónde se puede pasar?</h2>
           <p class="entradilla" data-revelar>Quienes visitan el Confital piden saber por dónde se puede pasar y por dónde no. Por eso hace falta marcar bien los caminos.</p>
           <p class="entradilla" data-revelar>Hay dos antecedentes: los senderos del <strong>Plan Especial del Paisaje Protegido de La Isleta</strong> (BOC núm. 218, de 5 de noviembre de 2010) y la propuesta de <strong>Castaño-Santana (2025)</strong>: un sendero con carteles que explican el paisaje. Es la que planteamos.</p>
         </div>
@@ -329,7 +375,7 @@
             <img src="{{config}}img/propuesta/confi_1.webp" alt="Confi, el personaje de la ruta" width="140" height="166" loading="lazy" />
             <div>
               <p class="sobretitulo">Cartelería propuesta</p>
-              <h2 class="titular" id="titulo-carteles" data-revelar>Así serían los carteles.</h2>
+              <h2 class="titular" id="titulo-carteles" data-revelar>Así serían los carteles</h2>
               <p class="entradilla" data-revelar>Bilingües, muy visuales y con Confi como guía. Pulsa uno para leer su panel.</p>
             </div>
           </div>

@@ -22,7 +22,7 @@ function simplificar(puntos: Punto[], tolerancia: number): Punto[] {
 }
 
 // Un anillo empieza y acaba en el mismo punto: se parte por el punto más lejano y se simplifica cada mitad.
-function simplificarAnillo(anillo: Punto[], tolerancia: number): Punto[] {
+export function simplificarAnillo(anillo: Punto[], tolerancia: number): Punto[] {
   let lejos = 0, indice = 0;
   anillo.forEach((p, i) => {
     const d = Math.hypot(p[0] - anillo[0][0], p[1] - anillo[0][1]);
@@ -31,7 +31,7 @@ function simplificarAnillo(anillo: Punto[], tolerancia: number): Punto[] {
   return [...simplificar(anillo.slice(0, indice + 1), tolerancia).slice(0, -1), ...simplificar(anillo.slice(indice), tolerancia)];
 }
 
-const area = (anillo: Punto[]) => Math.abs(anillo.reduce((s, p, i) => s + p[0] * anillo[(i + 1) % anillo.length][1] - anillo[(i + 1) % anillo.length][0] * p[1], 0) / 2);
+export const area = (anillo: Punto[]) => Math.abs(anillo.reduce((s, p, i) => s + p[0] * anillo[(i + 1) % anillo.length][1] - anillo[(i + 1) % anillo.length][0] * p[1], 0) / 2);
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
 export function svgZonas({ playa, capacidad, unidades }: ConfigPlaya): string {
@@ -57,7 +57,7 @@ export function svgZonas({ playa, capacidad, unidades }: ConfigPlaya): string {
       // Etiqueta: en el centro de la caja del anillo mayor, dentro del encuadre.
       const cx = Math.min(ANCHO - 12, Math.max(12, (Math.min(...mayor.map((p) => p[0])) + Math.max(...mayor.map((p) => p[0]))) / 2));
       const cy = Math.min(alto - 8, Math.max(14, (Math.min(...mayor.map((p) => p[1])) + Math.max(...mayor.map((p) => p[1]))) / 2));
-      const color = capacidad.unidades.find((u) => u.codigo === z.codigo)?.color ?? "#9ca3af";
+      const color = capacidad.unidades.find((u) => u.codigo === z.codigo)?.color ?? "#dbe0e8"; // --linea (src/tokens.css)
       const d = anillos.map((a) => `M${a.map((p) => `${n(p[0])} ${n(p[1])}`).join("L")}Z`).join("");
       return { ...z, d, cx, cy, color, area: anillos.reduce((s, a) => s + area(a), 0) };
     })

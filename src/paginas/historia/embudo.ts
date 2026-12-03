@@ -43,7 +43,7 @@ export function embudo({ config, historia }: Contexto) {
   const pintar = (vivos: number, extra = 0) => {
     puntos.forEach((p) => {
       const r = Number(p.dataset.r);
-      p.style.fill = r < vivos ? "var(--azul)" : r < vivos + extra ? "var(--exito)" : "var(--linea)";
+      p.style.fill = r < vivos ? "var(--azul)" : r < vivos + extra ? "var(--verde)" : "var(--linea)";
       p.style.transition = `fill .5s ${(r % 40) * 10}ms`;
     });
   };

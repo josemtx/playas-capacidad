@@ -7,7 +7,7 @@ import type { Agregados } from "./agregados.ts";
 const cuestionarios = import.meta.glob<Cuestionario>("../../config/cuestionarios/*.json", { eager: true, import: "default" });
 const json =import.meta.glob<unknown>(["../../config/playas/*/playa.json", "../../config/playas/*/capacidad.json", "../../config/playas/*/taxonomia.json", "../../config/playas/*/panel.json"], { eager: true, import: "default" });
 const geojson = import.meta.glob<string>("../../config/playas/*/unidades.geojson", { eager: true, query: "?raw", import: "default" });
-const agregados = Object.values(import.meta.glob<Agregados>("../../datos/agregados/*.json", { eager: true, import: "default" }));
+export const agregados = Object.values(import.meta.glob<Agregados>("../../datos/agregados/*.json", { eager: true, import: "default" }));
 
 export function configPlaya(id: string): ConfigPlaya {
   const ruta = `../../config/playas/${id}/`;

@@ -5,11 +5,12 @@
 import type { Unidad } from "../../nucleo/config.ts";
 import { alAcercarse, animar, esMovil, html, numeroES, pasos, poner, type Html } from "../../web/comun.ts";
 import { cajaDe, cargarMapa, coordenadas, type Caja } from "../../web/mapa.ts";
+import { PALETA } from "../../web/paleta.ts";
 import type { Contexto } from "./contexto.ts";
 
 const fila = (etiqueta: string, valor: number, max: number, efectiva = false) => {
   const ancho = `${((100 * valor) / max).toFixed(1)}%`;
-  return html`<div class="cifra-fila${efectiva ? " cifra-fila--efectiva" : ""}"><span>${etiqueta}</span><b>${numeroES(valor)}</b><div class="barra" style="color:${efectiva ? "var(--azul)" : "var(--gris-claro)"}"><i style="width:${ancho}"></i></div></div>`;
+  return html`<div class="cifra-fila${efectiva ? " cifra-fila--efectiva" : ""}"><span>${etiqueta}</span><b>${numeroES(valor)}</b><div class="barra" style="color:${efectiva ? "var(--azul)" : "var(--linea)"}"><i style="width:${ancho}"></i></div></div>`;
 };
 
 // «C.1 · Plataforma de madera…» para las partes de una unidad; «Uso: bicicleta» para sus usos.
@@ -54,9 +55,10 @@ export function unidades({ config, historia }: Contexto) {
   const todas = Object.keys(cajas);
 
   alAcercarse(cont, async () => {
-    const { MapaGL, estiloOrto } = await cargarMapa();
+    const { MapaGL, estiloOrto, vigilarOrto } = await cargarMapa();
     type Expr = import("../../web/mapa-gl.ts").ExpressionSpecification;
     const mapa = new MapaGL({ container: cont, style: estiloOrto(), locale: { "Map.Title": "Mapa de las zonas" }, bounds: unir(todas), fitBoundsOptions: { padding: 40 }, pitch: 55, bearing: 40, attributionControl: false, fadeDuration: 0 });
+    vigilarOrto(mapa);
     // Sin gestos (el scroll es de la página), pero con clics para la ficha final.
     mapa.scrollZoom.disable();
     mapa.dragPan.disable();
@@ -77,7 +79,7 @@ export function unidades({ config, historia }: Contexto) {
     };
     mapa.on("load", () => {
       mapa.addSource("zonas", { type: "geojson", data: zonas as never });
-      mapa.addLayer({ id: "unidades-3d", type: "fill-extrusion", source: "zonas", paint: { "fill-extrusion-color": expr(COLOR, "#ccc"), "fill-extrusion-height": 0, "fill-extrusion-opacity": 0.92 } });
+      mapa.addLayer({ id: "unidades-3d", type: "fill-extrusion", source: "zonas", paint: { "fill-extrusion-color": expr(COLOR, PALETA.linea), "fill-extrusion-height": 0, "fill-extrusion-opacity": 0.92 } });
       mapa.addLayer({ id: "unidades-borde", type: "line", source: "zonas", paint: { "line-color": "#ffffff", "line-width": 3 }, filter: ["in", ["get", "codigo"], ["literal", []]] });
       pintar();
     });
