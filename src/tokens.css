@@ -2,7 +2,7 @@
    la gestión y el informe). Cada hoja importa este archivo y ninguna define colores, tamaños de
    letra ni radios propios. Colores planos, sin degradados.
    Paleta derivada del azul #0038FF (OKLCH, tono 264); contrastes comprobados para WCAG 2.1 AA. */
-@import "@fontsource-variable/inter/wght.css";
+@import "@fontsource-variable/source-sans-3/wght.css";
 
 :root {
   /* --- Color --- */
@@ -28,10 +28,11 @@
   --aviso: var(--rojo);
 
   /* --- Tipografía: 7 tamaños y 3 pesos --- */
-  --fuente: "Inter Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --t-mini: 0.8125rem; /* 13 px: ejes, atribuciones, etiquetas de mapa */
-  --t-pequeno: 0.9375rem; /* 15 px: notas, metadatos, pestañas */
-  --t-cuerpo: 1.0625rem; /* 17 px: texto, botones, menús */
+  /* Source Sans 3 (SIL OFL): letra pequeña de por sí, por eso el cuerpo va a 18 px. */
+  --fuente: "Source Sans 3 Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --t-mini: 0.875rem; /* 14 px: ejes, atribuciones, etiquetas de mapa */
+  --t-pequeno: 1rem; /* 16 px: notas, metadatos, pestañas */
+  --t-cuerpo: 1.125rem; /* 18 px: texto, botones, menús */
   --t-sub: clamp(1.25rem, 1.15rem + 0.4vw, 1.4375rem); /* 20–23 px: entradillas, títulos de tarjeta */
   --t-seccion: clamp(1.625rem, 1.35rem + 1.1vw, 2.125rem); /* 26–34 px: subtítulos, cifras */
   --t-titulo: clamp(2.125rem, 1.5rem + 2.6vw, 3.25rem); /* 34–52 px: títulos de sección */
@@ -39,10 +40,29 @@
   --peso-normal: 400;
   --peso-medio: 600;
   --peso-fuerte: 750;
-  --tracking-titular: -0.025em;
+  --tracking-titular: -0.02em;
 
   /* --- Forma: 3 radios --- */
   --r-pequeno: 6px; /* etiquetas, avisos, controles pequeños */
   --r-medio: 12px; /* tarjetas, imágenes, mapas, botones y campos */
   --r-redondo: 999px; /* círculos: puntos, pines, barras de progreso */
+}
+
+/* --- Lo que pinta el propio navegador, igual en todas las páginas --- */
+::selection {
+  background: var(--azul-suave);
+  color: var(--tinta);
+}
+:root {
+  accent-color: var(--azul);
+  caret-color: var(--azul);
+}
+a {
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: from-font;
+}
+/* Cifras del mismo ancho donde se comparan: tablas, gráficos y cifras destacadas */
+table,
+svg text {
+  font-variant-numeric: tabular-nums;
 }

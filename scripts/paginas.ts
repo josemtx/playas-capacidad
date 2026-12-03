@@ -214,7 +214,7 @@ function pie(web: Web, raiz: string, info?: Info) {
       ...(info?.playa.pie?.fuentes ? [info.playa.pie.fuentes] : []),
       "Solo se publican resultados de conjunto.",
       "Ortofoto: GRAFCAN – Gobierno de Canarias (CC BY 4.0).",
-      "Tipografía Inter (SIL OFL).",
+      "Tipografía Source Sans 3 (SIL OFL).",
     ].map(esc).join("<br />"),
     tecnico: [
       `<a href="${raiz}gestion/">Panel de gestión</a>`,

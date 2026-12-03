@@ -1,13 +1,13 @@
 /* Informe mensual: A4, colores planos, una sección por página.
-   Inter estática (no la variable): Chrome incrusta la variable como fuentes Type 3, que dan
+   Source Sans 3 estática (no la variable): Chrome incrusta la variable como fuentes Type 3, que dan
    problemas en PDF/UA; la estática va como TrueType. */
-@import "@fontsource/inter/400.css";
-@import "@fontsource/inter/600.css";
-@import "@fontsource/inter/700.css";
-@import "@fontsource/inter/800.css";
+@import "@fontsource/source-sans-3/400.css";
+@import "@fontsource/source-sans-3/600.css";
+@import "@fontsource/source-sans-3/700.css";
+@import "@fontsource/source-sans-3/800.css";
 
 .informe-pagina {
-  --fuente: "Inter", system-ui, sans-serif;
+  --fuente: "Source Sans 3", system-ui, sans-serif;
 }
 @page {
   size: A4;
@@ -78,7 +78,7 @@
   margin: 0;
   font-weight: var(--peso-medio);
 }
-/* Con Inter y cifras tabulares (las monoespaciadas del sistema también acabarían como Type 3) */
+/* Con Source Sans 3 y cifras tabulares (las monoespaciadas del sistema también acabarían como Type 3) */
 .informe-huella {
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.02em;
