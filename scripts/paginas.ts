@@ -348,8 +348,10 @@ function paginaPlaya(web: Web, info: Info, encuesta: boolean) {
   });
 }
 
-// Ruta de cada página generada → su HTML.
-export function paginas(api?: Api): Record<string, string> {
+// Ruta de cada página generada → su HTML. Con «formularios» a false (la web publicada, hasta validar
+// el texto legal: B-04), solo el panel de gestión lleva la dirección de la base: la encuesta y el
+// aviso de problemas se generan, pero no envían nada.
+export function paginas(api?: Api, formularios = true): Record<string, string> {
   const plantilla = (ruta: string) => leer(join("src/paginas", ruta));
   const web = leerWeb();
   const infos = idsPlayas().map(infoPlaya);
@@ -358,7 +360,7 @@ export function paginas(api?: Api): Record<string, string> {
     const { id, playa, historia, si } = info;
     const corto = playa.nombre.replace(/^(El|La|Los|Las) /, "");
     const datos = { id, nombre: playa.nombre, municipio: playa.municipio, isla: playa.isla, corto, marca: `GeoLab ${corto}`, el: info.el, del: info.del, zona: playa.zonasCompuestas?.[0]?.nombre ?? "" };
-    const encuesta = datosEncuesta(id, api);
+    const encuesta = datosEncuesta(id, formularios ? api : undefined);
 
     // La página de la playa (playas/<id>/).
     salida[`${SALIDA}/${id}/index.html`] = paginaPlaya(web, info, !!encuesta && web.encuestaEnlazada);
@@ -390,7 +392,7 @@ export function paginas(api?: Api): Record<string, string> {
 
     // Su formulario para avisar de un problema (playas/<id>/reportar/). Lo enlazan su página y el mapa
     // de conflictos cuando está abierto («reportes.abierto», que no se activa hasta tener el texto legal, B-04).
-    const reporte = datosReporte(id, api);
+    const reporte = datosReporte(id, formularios ? api : undefined);
     if (reporte)
       salida[`${SALIDA}/${id}/reportar/index.html`] = rellenar(plantilla("reportar/pagina.html"), { ...datos, raiz: "../../../", api: reporte.api ? new URL(reporte.api.url).origin : "" }, {
         datos: JSON.stringify(reporte).replace(/</g, "\\u003c"),
@@ -414,9 +416,9 @@ export function paginas(api?: Api): Record<string, string> {
 
 // Escribe las páginas (solo las que cambian) y devuelve las entradas de Vite:
 // { confital: "playas/confital/index.html", "confital-datos": "playas/confital/datos/index.html", … }.
-export function escribirPaginas(api?: Api) {
+export function escribirPaginas(api?: Api, formularios = true) {
   const entradas: Record<string, string> = {};
-  for (const [ruta, html] of Object.entries(paginas(api))) {
+  for (const [ruta, html] of Object.entries(paginas(api, formularios))) {
     mkdirSync(dirname(ruta), { recursive: true });
     if (!existsSync(ruta) || leer(ruta) !== html) writeFileSync(ruta, html);
     entradas[ruta === "index.html" ? "inicio" : ruta.startsWith(`${SALIDA}/`) ? ruta.slice(SALIDA.length + 1, -"/index.html".length).replace("/", "-") : ruta.split("/")[0]] = ruta;

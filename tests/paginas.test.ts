@@ -27,6 +27,16 @@ describe("páginas de la web", () => {
     );
   });
 
+  test("en la web publicada (solo el panel), la encuesta y el aviso de problemas no llevan la dirección de la base", () => {
+    const api = { url: "https://pruebas.supabase.co", clave: "sb_publishable_pruebas" };
+    const soloPanel = paginas(api, false), todo = paginas(api);
+    expect(soloPanel["gestion/index.html"]).toContain('"url":"https://pruebas.supabase.co"');
+    for (const ruta of ["playas/ejemplo/encuesta/index.html", "playas/ejemplo/reportar/index.html"]) {
+      expect(soloPanel[ruta], ruta).not.toContain("pruebas.supabase.co");
+      expect(todo[ruta], ruta).toContain("pruebas.supabase.co");
+    }
+  });
+
   test("ninguna página deja huecos de la plantilla sin rellenar", () => {
     for (const [ruta, html] of Object.entries(generadas)) expect(html.match(/\{\{[^}]*\}\}/g), ruta).toBeNull();
   });

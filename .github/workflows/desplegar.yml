@@ -1,7 +1,7 @@
 # Publica la web en GitHub Pages (ADR-005 y ADR-015) al cambiar main, o a mano. Publica lo que está
 # en el repositorio (datos/ incluido): la exportación diaria desde la base está APAGADA desde el
-# 2/12/2026 (decisión de Jose), y el repositorio no tiene claves de la base. Para volver a
-# encenderla, el trabajo «datos» está en el historial de este archivo y en docs/publicar.md.
+# 2/12/2026 (decisión de Jose). Para volver a encenderla, el trabajo «datos» está en el historial de
+# este archivo y en docs/publicar.md.
 # Mientras el piloto no sea comercial; después, otro alojamiento.
 name: Desplegar
 on:
@@ -28,8 +28,14 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run playa:validar
-      # Sin claves de la base: los formularios publicados no envían nada (dicen que no está configurado).
+      # La dirección de la base y su clave pública (las ve cualquiera que abra el panel), solo para el
+      # panel de gestión: la encuesta y el aviso de problemas no envían nada hasta validar el texto
+      # legal (B-04; decisión de Jose, 3/12/2026).
       - run: npm run build
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_CLAVE_PUBLICA: ${{ secrets.SUPABASE_CLAVE_PUBLICA }}
+          SUPABASE_SOLO_PANEL: "1"
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: dist

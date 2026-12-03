@@ -9,14 +9,18 @@
 1. Pasa los tests y valida la configuración de las playas.
 2. Compila la web y la despliega en GitHub Pages.
 
-Publica **lo que está en el repositorio**, `datos/` incluido. **La exportación diaria desde la base está apagada** (decisión de Jose, 2/12/2026) y **el repositorio no tiene claves de la base**: los formularios publicados (encuesta y avisos) dicen que el envío no está configurado y no mandan nada. Ninguno está enlazado desde la web hasta validar el texto legal (B-04).
+Publica **lo que está en el repositorio**, `datos/` incluido. **La exportación diaria desde la base está apagada** (decisión de Jose, 2/12/2026).
+
+**Solo el panel de gestión está conectado a la base** (decisión de Jose, 3/12/2026). GitHub tiene dos secretos, `SUPABASE_URL` y `SUPABASE_CLAVE_PUBLICA` (la pública, `sb_publishable_…`), subidos desde `.env` con `grep -E '^SUPABASE_(URL|CLAVE_PUBLICA)=' .env | gh secret set -f - -R josemtx/playas-capacidad`. El paso de compilar lleva además `SUPABASE_SOLO_PANEL: "1"`: con eso, la encuesta y el aviso de problemas publicados se generan sin la dirección de la base, dicen que el envío no está configurado y no mandan nada. Ninguno está enlazado desde la web hasta validar el texto legal (B-04). Para conectarlos, quitar esa línea de `desplegar.yml`. La encuesta presencial que se abre desde el panel tampoco envía, por lo mismo. En local (con `.env`), todo sigue conectado como siempre.
+
+El proyecto gratuito de Supabase se pausa tras una semana sin uso; con la exportación diaria apagada, si el panel deja de entrar, hay que reactivarlo desde el panel de Supabase.
 
 Para actualizar las cifras publicadas a mano: `npm run datos:nube` en local, revisar el cambio (`npx vitest run tests/publicado.test.ts`), guardarlo en git y subirlo.
 
 ## Volver a encender la exportación diaria (cuando Jose lo decida)
 
-1. **Secretos** (*Settings → Secrets and variables → Actions*): `SUPABASE_URL` y `SUPABASE_CLAVE_PUBLICA` (la pública, `sb_publishable_…`). No son secretos de verdad (van dentro de la página del formulario), pero así no quedan escritos en el repositorio. **La contraseña de la base y la clave secreta no se ponen aquí ni en ningún sitio.** Ojo: con los secretos puestos, los formularios publicados empiezan a enviar a la base.
-2. **Recuperar el trabajo `datos`** de `desplegar.yml` desde el historial de git (commit «Publicar…» del 2/12/2026 y anteriores): exporta con la clave pública tras comprobar que con ella no se lee nada privado, revisa lo exportado con `tests/publicado.test.ts`, guarda en git lo que cambie («Datos: exportación del AAAA-MM-DD») y despliega. Volver a poner el `schedule` (`cron: "17 5 * * *"`) y el `env` con los secretos en el paso de compilar.
+1. **Secretos:** ya están (ver arriba). **La contraseña de la base y la clave secreta no se ponen en GitHub ni en ningún sitio.**
+2. **Recuperar el trabajo `datos`** de `desplegar.yml` desde el historial de git (commit «Publicar…» del 2/12/2026 y anteriores): exporta con la clave pública tras comprobar que con ella no se lee nada privado, revisa lo exportado con `tests/publicado.test.ts`, guarda en git lo que cambie («Datos: exportación del AAAA-MM-DD») y despliega. Volver a poner el `schedule` (`cron: "17 5 * * *"`) y que `construir` espere a `datos`.
 3. De paso, la consulta diaria mantiene activo el proyecto gratuito de Supabase, que se pausa tras una semana sin uso.
 
 ## Cómo se hizo la primera vez (2/12/2026)
