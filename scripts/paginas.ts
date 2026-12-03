@@ -172,9 +172,10 @@ export function cifras({ config, publicos, ag }: Info) {
 export const DETALLE_CAPACIDAD = "Es lo que cabe teniendo en cuenta el espacio, lo que lo limita (la lluvia, el viento, el calor…) y los servicios que hay hoy, como el socorrismo, los aseos o los accesos.";
 export function respuestaCapacidad({ config }: Info) {
   const r = config.playa.pagina?.capacidad;
+  const compuestas = config.playa.zonasCompuestas ?? [];
   const candidatas = [
-    ...(config.playa.zonasCompuestas ?? []).map((z) => z.id),
-    ...config.capacidad.unidades.filter((u) => u.usos.length === 1).map((u) => u.usos[0].id),
+    ...compuestas.map((z) => z.id),
+    ...config.capacidad.unidades.filter((u) => u.usos.length === 1 && !compuestas.some((z) => z.usos.includes(u.usos[0].id))).map((u) => u.usos[0].id),
   ];
   const zonas = r ? r.zonas.map((id) => zonaCapacidad(config, id))
     : candidatas.map((id) => zonaCapacidad(config, id)).filter((z) => z.cce > 0).sort((a, b) => b.cce - a.cce).slice(0, 3);
@@ -237,7 +238,7 @@ export function escena(info: Info, raiz: string) {
     const hasta: Punto = [(et.x / 100) * W, (et.y / 100) * H];
     return { ...et, k, z, desde: puntoDentro(mayor, hasta), hasta };
   });
-  const srcset = movil ? ` srcset="${esc(raiz + movil)} ${tamWebp(movil)![0]}w, ${esc(raiz + ruta)} ${W}w" sizes="(max-width: 860px) 190vw, 100vw"` : "";
+  const srcset = movil ? ` srcset="${esc(raiz + movil)} ${tamWebp(movil)![0]}w, ${esc(raiz + ruta)} ${W}w" sizes="(max-width: 860px) min(max(142vw, 534px), 854px), 100vw"` : "";
   return [
     `      <div class="escena" style="--ar: ${(W / H).toFixed(4)}">`,
     `        <div class="escena__lienzo">`,
@@ -388,7 +389,7 @@ function paginasWeb(web: Web, infos: Info[]): Record<string, string> {
         `              <div class="promesa__texto">`,
         `                <h3>${a.titulo}</h3>`,
         `                <p>${a.texto}</p>`,
-        ...(destacada && destino ? [`                <a class="enlace" href="playas/${destacada.id}/${destino}">Verlo en ${esc(destacada.el)}</a>`] : []),
+        ...(destacada && destino ? [`                <a class="enlace" href="playas/${destacada.id}/${destino}">Verlo en ${esc(destacada.el)}<span class="visualmente-oculto">: ${a.titulo.toLowerCase()}</span></a>`] : []),
         `              </div>`,
         `            </li>`,
       ].join("\n");

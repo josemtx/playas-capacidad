@@ -89,7 +89,7 @@ Solo hacen falta los de la dirección que elijas. Las cifras son las que ya publ
 | 31 | Historia, cronología por años | Los 12 hitos en una línea cada uno, agrupados en 2024, 2025 y 2026 (con «(hasta octubre de 2025)» y «(hasta marzo de 2026)» en los dos que duran meses), y el botón «Leer cada hito con sus detalles» | [A2] |
 | 32 | Historia, arranque del capítulo 1 | «83» en grande con «personas a la vez en el área de reposo» | [A7] |
 
-## Fase 4 — Textos que han salido al montar la dirección A en la web (dime si alguno no te gusta)
+## Fase 4 — Textos que han salido al montar la dirección A en la web (aprobados el 3 dic 2026, también lo que desaparece)
 
 | # | Dónde | Texto | Motivo |
 |---|---|---|---|
@@ -105,4 +105,20 @@ Solo hacen falta los de la dirección que elijas. Las cifras son las que ya publ
 |---|---|---|
 | Página de la playa, primera cifra | «24 personas a la vez caben hoy en la pasarela de madera» y su nota «Con más servicios, cabrían hasta 94.» | Ahora abre la respuesta para la playa entera (#22) con sus tres zonas, y la pasarela es una de ellas (24). Lo de «con más servicios» sigue en la historia, en el deslizador del capítulo 1 |
 | Historia, portada | La primera frase de la entradilla («En la península de La Isleta…») y el botón «Explora los resultados» | #17: la ficha «Qué hemos encontrado» ya lleva a cada capítulo |
+
+## Fase 5 — Verificación
+
+### Aplicado (no se ve; solo lo oye quien usa lector de pantalla)
+
+| # | Dónde | Texto | Motivo |
+|---|---|---|---|
+| 38 | Portada, los cuatro enlaces «Verlo en el Confital» | Con lector de pantalla suenan «Verlo en el Confital: cuánta gente cabe», «…: qué opina quien la visita», «…: qué se puede mejorar» y «…: qué proponemos». En pantalla no cambia nada | M5: eran cuatro enlaces que sonaban igual |
+
+### Pendientes de tu OK (no aplicados)
+
+| # | Dónde | Texto actual | Propuesto | Motivo |
+|---|---|---|---|---|
+| 39 | Panel de datos, cabecera [B4] | Sobretítulo «Qué opina quien la visita» y título «Panel de datos» | Título «Qué opina quien visita el Confital» (o «las Alcaravaneras»), sin sobretítulo | El título es lo que se lee, y «Panel de datos» no dice nada |
+| 41 | Panel de datos, primera cifra [B4] | «174 voces escuchadas» | «174 respuestas» | «Voces escuchadas» suena a eslogan; la página de la playa ya dice «personas han contado cómo la viven» |
+| 40 | Encuesta, primera línea [B3] | «Las Palmas de Gran Canaria, Gran Canaria» | Quitarla: el nombre de la playa ya está en la cabecera y en el título | Ocupa la primera línea sin aportar nada |
 

@@ -56,6 +56,15 @@ h2,
 h3 {
   text-wrap: balance;
 }
+/* Tres pesos en toda la web: el negro del navegador (700) sería un cuarto */
+h1,
+h2,
+h3,
+b,
+strong,
+th {
+  font-weight: var(--peso-fuerte);
+}
 p {
   text-wrap: pretty;
 }

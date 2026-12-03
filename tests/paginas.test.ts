@@ -66,6 +66,8 @@ describe("páginas de la web", () => {
     expect(portada.match(/<li class="promesa">/g)).toHaveLength(4);
     expect(portada).toContain('<a class="enlace" href="playas/confital/estudio/#capacidad">Verlo en el Confital');
     expect(portada).toContain('<a class="enlace" href="playas/confital/datos/">Verlo en el Confital');
+    // Los cuatro «Verlo en el Confital» suenan distinto con lector de pantalla
+    expect(portada).toContain('Verlo en el Confital<span class="visualmente-oculto">: qué opina quien la visita</span></a>');
     expect(generadas["proyecto/index.html"]).toContain("Adrián Cabrera Sánchez (investigación)<br />José Mataix Pérez");
   });
 
@@ -130,6 +132,8 @@ describe("páginas de la web", () => {
     expect(ejemplo.zonas.length).toBeGreaterThan(0);
     expect(ejemplo.zonas.length).toBeLessThanOrEqual(3);
     expect(ejemplo.zonas.map((z) => z.cce)).toEqual([...ejemplo.zonas.map((z) => z.cce)].sort((a, b) => b - a));
+    // Un uso que ya está en una zona compuesta no sale otra vez suelto
+    expect(respuestaCapacidad(infoPlaya("alcaravaneras")).zonas.map((z) => z.nombre)).toEqual(["Arena", "Zona de baño", "Paseo"]);
   });
 
   test("los puntos de los mapas caen donde dicen sus coordenadas, o no salen", () => {

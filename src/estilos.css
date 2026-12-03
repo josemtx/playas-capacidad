@@ -50,6 +50,16 @@ h4 {
   line-height: 1.1;
   text-wrap: balance;
 }
+/* Tres pesos en toda la web: el negro del navegador (700) sería un cuarto */
+h1,
+h2,
+h3,
+h4,
+b,
+strong,
+th {
+  font-weight: var(--peso-fuerte);
+}
 p {
   margin: 0 0 1em;
   text-wrap: pretty;
@@ -2057,9 +2067,11 @@ p {
 .heroe__texto {
   position: relative;
   padding-block: 120px clamp(72px, 11vh, 112px);
+  pointer-events: none; /* la caja es ancha y transparente: no tapa las etiquetas de la foto */
 }
 .heroe__texto > * {
   max-width: min(620px, 48vw);
+  pointer-events: auto;
 }
 .heroe__titulo {
   font-size: var(--t-display);
@@ -2278,6 +2290,7 @@ p {
    número siempre escrito (el color nunca va solo) */
 .zonas-cabe {
   display: grid;
+  grid-template-columns: minmax(0, 13em) minmax(0, 1fr) auto auto;
   gap: 14px;
   max-width: 640px;
   margin: 24px 0 0;
@@ -2286,7 +2299,8 @@ p {
 }
 .zonas-cabe li {
   display: grid;
-  grid-template-columns: minmax(0, 13em) minmax(0, 1fr) 3ch auto;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
   align-items: center;
   column-gap: 14px;
   padding-bottom: 14px;
@@ -2614,9 +2628,6 @@ img.etapa__imagen--contener {
   gap: 20px clamp(24px, 5vw, 64px);
   align-items: center;
 }
-.cifra--capacidad .zonas-cabe {
-  margin: 0;
-}
 .cifra__pregunta {
   font-size: var(--t-cuerpo);
   font-weight: var(--peso-medio);
@@ -2631,10 +2642,11 @@ img.etapa__imagen--contener {
   color: var(--azul);
 }
 .cifra--capacidad .zonas-cabe {
+  grid-template-columns: minmax(0, 11em) minmax(0, 1fr) auto auto;
   gap: 10px;
+  margin: 0;
 }
 .cifra--capacidad .zonas-cabe li {
-  grid-template-columns: minmax(0, 11em) minmax(0, 1fr) 3ch auto;
   padding-bottom: 10px;
   border-bottom-color: var(--linea);
 }
@@ -2845,8 +2857,11 @@ a.apartado:hover {
   }
 }
 @media (max-width: 560px) {
-  .zonas-cabe li {
+  .zonas-cabe,
+  .cifra--capacidad .zonas-cabe {
     grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+  .zonas-cabe li {
     row-gap: 8px;
   }
   .zonas-cabe__barra {
