@@ -29,7 +29,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.0",
-    "@electric-sql/pglite": "^0.5.16",
+    "@electric-sql/pglite": "^0.6.1",
     "@electric-sql/pglite-postgis": "^0.2.16",
     "@fontsource-variable/source-sans-3": "^5.3.1",
     "@fontsource/source-sans-3": "^5.3.1",
