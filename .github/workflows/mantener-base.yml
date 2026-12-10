@@ -1,0 +1,26 @@
+# Mantiene despierta la base: el plan gratuito de Supabase pausa el proyecto tras una semana con poco
+# uso. Cuatro veces al día (GitHub se salta alguna ejecución programada) lee la lista de playas con la
+# clave pública, como cualquier visitante. No escribe, no guarda y no publica nada.
+# Si la base no responde, el trabajo falla y GitHub avisa por correo.
+# Ojo: GitHub apaga los trabajos programados tras 60 días sin actividad en el repositorio.
+name: Mantener la base despierta
+on:
+  schedule:
+    - cron: "23 1,7,13,19 * * *"
+  workflow_dispatch:
+permissions: {}
+jobs:
+  consultar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Leer la lista de playas
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_CLAVE_PUBLICA: ${{ secrets.SUPABASE_CLAVE_PUBLICA }}
+        # Una lista vacía o que no es una lista también cuenta como fallo.
+        shell: bash
+        run: |
+          curl --silent --show-error --fail --max-time 30 --retry 5 --retry-delay 20 --retry-all-errors \
+            --header "apikey: $SUPABASE_CLAVE_PUBLICA" "${SUPABASE_URL%/}/rest/v1/playa?select=id" \
+            | jq --exit-status 'if type == "array" and length > 0 then "La base responde: \(length) playas" else error("respuesta inesperada") end'

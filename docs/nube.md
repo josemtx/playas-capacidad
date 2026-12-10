@@ -134,5 +134,5 @@ Para quitarle el acceso: borrar su fila de `usuario_rol` (o la cuenta entera en 
 
 - **Registros de acceso:** como cualquier servidor, Supabase anota durante un tiempo corto la dirección IP de cada petición en sus registros (no en la base de datos). El texto legal tiene que decirlo.
 
-- **Plan gratuito:** Supabase pausa el proyecto tras una semana sin actividad (avisa antes por correo). Se reactiva desde el panel sin perder nada. Con el formulario en marcha, las respuestas lo mantienen activo.
+- **Plan gratuito:** Supabase pausa el proyecto tras una semana sin actividad (avisa antes por correo). Se reactiva desde el panel sin perder nada. Para que no pase, GitHub la consulta cuatro veces al día (`mantener-base.yml`; ver `publicar.md`).
 - **Security Advisor** del panel: avisa de que las vistas usan los permisos de su dueño (*Security Definer View*). Es a propósito: así aplican las reglas de publicación sin dar acceso a las tablas (ADR-004).
