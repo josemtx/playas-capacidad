@@ -17,7 +17,7 @@ import type { Historia } from "../src/datos/historia.ts";
 import { enFrase, zonaCapacidad, type Playa } from "../src/nucleo/config.ts";
 import { N_MINIMO, wilson } from "../src/nucleo/estadistica.ts";
 import type { DatosEncuesta } from "../src/nucleo/encuesta.ts";
-import type { DatosReporte } from "../src/nucleo/reporte.ts";
+import { xyDe, type DatosReporte } from "../src/nucleo/reporte.ts";
 import { isoDe } from "../src/nucleo/lugares.ts";
 import { area, simplificarAnillo, svgZonas } from "./mapa-zonas.ts";
 import { idsCampanas, idsPlayas, leerCampana, leerCuestionario, leerLugares, leerPlaya, RAIZ_PLAYAS } from "./playas.ts";
@@ -551,9 +551,29 @@ export function paginas(api?: Api, formularios = true): Record<string, string> {
   const conApi = api?.url && api.clave ? { url: api.url.replace(/\/$/, ""), clave: api.clave } : null;
   salida["gestion/index.html"] = rellenar(plantilla("gestion/pagina.html"), { raiz: "../", api: conApi ? new URL(conApi.url).origin : "" }, {
     api_json: JSON.stringify(conApi).replace(/</g, "\\u003c"),
-    planos: idsPlayas().map((id) => `<template data-plano="${id}">${svgZonas(leerPlaya(id))}</template>`).join("\n    "),
+    planos: idsPlayas().map((id) => `<template data-plano="${id}">${planoGestion(id, "../")}</template>`).join("\n    "),
   });
   return salida;
+}
+
+// El plano de zonas del panel de gestión: el del formulario, con la foto aérea de la playa debajo (si la
+// tiene) y algo de aire alrededor. El plano es proporcional a lon y lat, y la foto a los metros de
+// Mercator: en lo que mide una playa coinciden, así que basta con colocar sus dos esquinas.
+export function planoGestion(id: string, raiz: string) {
+  const config = leerPlaya(id), svg = svgZonas(config), a = config.playa.aerea;
+  if (!a) return svg;
+  const lonLat = (x: number, y: number): Punto => [(x / R_TIERRA) * (180 / Math.PI), (2 * Math.atan(Math.exp(y / R_TIERRA)) - Math.PI / 2) * (180 / Math.PI)];
+  const proyeccion = svg.match(/data-proyeccion="([^"]+)"/)![1];
+  const [x0, y0] = xyDe(proyeccion, ...lonLat(a.bbox[0], a.bbox[3])), [x1, y1] = xyDe(proyeccion, ...lonLat(a.bbox[2], a.bbox[1]));
+  const [ancho, alto] = svg.match(/viewBox="0 0 (\d+) (\d+)"/)!.slice(1).map(Number);
+  // El aire, sin salirse de la foto.
+  const [ox, oy] = [Math.max(x0, -ancho * 0.2), Math.max(y0, -alto * 0.1)];
+  const [w, h] = [Math.min(x1, ancho * 1.2) - ox, Math.min(y1, alto * 1.1) - oy];
+  const r1 = (v: number) => v.toFixed(1);
+  const imagen = `${raiz}${RAIZ_PLAYAS}/${id}/${a.versiones?.at(-1) ?? a.imagen}`;
+  return svg
+    .replace(/viewBox="[^"]+" width="\d+" height="\d+"/, `viewBox="${[ox, oy, w, h].map(r1).join(" ")}"`)
+    .replace(">", `><image href="${esc(imagen)}" x="${r1(x0)}" y="${r1(y0)}" width="${r1(x1 - x0)}" height="${r1(y1 - y0)}" preserveAspectRatio="none" />`);
 }
 
 // Escribe las páginas (solo las que cambian) y devuelve las entradas de Vite:

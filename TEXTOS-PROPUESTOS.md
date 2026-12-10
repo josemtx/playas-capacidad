@@ -122,3 +122,18 @@ Solo hacen falta los de la dirección que elijas. Las cifras son las que ya publ
 | 41 | Panel de datos, primera cifra [B4] | «174 voces escuchadas» | «174 respuestas» | «Voces escuchadas» suena a eslogan; la página de la playa ya dice «personas han contado cómo la viven» |
 | 40 | Encuesta, primera línea [B3] | «Las Palmas de Gran Canaria, Gran Canaria» | Quitarla: el nombre de la playa ya está en la cabecera y en el título | Ocupa la primera línea sin aportar nada |
 
+## Panel de gestión: estructura nueva (10 dic 2026)
+
+Ningún texto visible cambia; solo se añade, donde ahora sale la foto aérea, su crédito obligatorio (el mismo que en el resto de la web).
+
+### Aplicado (no se ve; solo lo oye quien usa lector de pantalla)
+
+| # | Dónde | Texto | Motivo |
+|---|---|---|---|
+| 42 | Panel de gestión, plano de un reporte o conflicto sin sitio exacto | «Plano de El Confital con su zona resaltada: Pasarela de madera» | Antes, sin sitio exacto no había plano; ahora resalta la zona |
+
+### Propuestos (sin aplicar)
+
+| # | Dónde | Texto actual | Propuesto | Motivo |
+|---|---|---|---|---|
+| 43 | Panel de gestión, conflictos, cuando no hay ninguno | (nada: la vista sale vacía) | «No hay conflictos.» | Reportes y lugares ya lo dicen cuando están vacíos |

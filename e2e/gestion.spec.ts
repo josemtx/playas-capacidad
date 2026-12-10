@@ -18,7 +18,7 @@ const DATOS: Record<string, unknown> = {
     { id: 41, playa_id: "ejemplo", categoria: "LIM", categoria_nombre: "Basura", sensible: false, unidad_codigo: "A", unidad_nombre: "Arena", texto: 'Bolsas junto a la escalera <img src=x onerror="alert(1)">', dia: "2026-11-28", punto: { type: "Point", coordinates: [-15.4995, 28.0005] }, tiene_foto: true },
   ],
   gestion_conflictos: [
-    { id: 7, playa_id: "ejemplo", categoria: "LIM", categoria_nombre: "Basura", sensible: false, titulo: "Basura junto al paseo", unidad_nombre: "Arena", estado: "validado", responsable: null, reportes: 3 },
+    { id: 7, playa_id: "ejemplo", categoria: "LIM", categoria_nombre: "Basura", sensible: false, titulo: "Basura junto al paseo", unidad_codigo: "A", unidad_nombre: "Arena", estado: "validado", responsable: null, reportes: 3 },
   ],
   gestion_lugares: [{ id: 3, playa_id: "ejemplo", texto: "Caserío de la Punta" }],
 };
@@ -53,6 +53,9 @@ async function abrir(page: Page, cambios: Record<string, unknown> = {}) {
   return { llamadas, errores };
 }
 
+// En el móvil se ve primero la lista, y cada cosa al tocarla.
+const elegir = (page: Page, nombre: string | RegExp) => page.locator(".ges-filas").getByRole("link", { name: nombre }).click();
+
 async function entrar(page: Page, clave = "buena-contraseña") {
   await page.getByLabel("Correo").fill("tecnica@ejemplo.org");
   await page.getByLabel("Contraseña").fill(clave);
@@ -75,6 +78,11 @@ test("se modera un reporte, se cambia el estado de un conflicto y se acepta un l
   const r = await abrir(page);
   await entrar(page);
   await expect(page.getByRole("heading", { name: "Reportes por moderar (1)" })).toBeVisible();
+  // Arriba, lo pendiente, que son también las pestañas.
+  await expect(page.locator(".ges-resumen")).toHaveText("1reporte por moderar1conflicto abierto1lugar por revisar");
+  expect(await axe(page)).toEqual([]);
+  await elegir(page, /Basura · Arena/);
+  await expect(page).toHaveURL(/#reportes\/41$/);
   await expect(page.getByText("28 de noviembre de 2026 · Playa de ejemplo (ficticia)")).toBeVisible();
   // El texto de la gente es texto: la etiqueta de imagen no se convierte en imagen.
   await expect(page.locator("blockquote")).toHaveText('Bolsas junto a la escalera <img src=x onerror="alert(1)">');
@@ -82,9 +90,9 @@ test("se modera un reporte, se cambia el estado de un conflicto y se acepta un l
   // Se sugiere el conflicto parecido, pero no se elige solo.
   await expect(page.getByText("Se parece a: «Basura junto al paseo» (misma zona)")).toBeVisible();
   await expect(page.getByLabel("Validarlo como un conflicto nuevo")).toBeChecked();
-  // Arriba, lo pendiente; la foto, privada, se pide al pulsar; el sitio exacto, en el plano de su playa.
-  await expect(page.locator(".ges-resumen")).toHaveText("1reporte por moderar1conflicto abierto1lugar por revisar");
+  // La foto, privada, se pide al pulsar; el sitio exacto, en el plano de su playa.
   await expect(page.getByRole("img", { name: "Plano de Playa de ejemplo (ficticia) con el sitio del aviso, en Arena" })).toBeVisible();
+  await expect(page.locator(".ges-plano path.ges-aqui")).toHaveCount(1); // su zona, resaltada
   await expect(page.locator(".ges-plano .ges-marca")).toHaveCount(1);
   await expect(page.getByText("Sitio exacto: 28.00050, -15.49950")).toBeVisible();
   await page.getByRole("button", { name: "Ver la foto" }).click();
@@ -94,14 +102,41 @@ test("se modera un reporte, se cambia el estado de un conflicto y se acepta un l
   await page.getByLabel("Sumarlo a un conflicto abierto").check();
   await page.getByRole("button", { name: "Guardar" }).click();
   await expect(page.locator("[data-estado]")).toHaveText("Reporte validado.");
+  expect(r.llamadas).toHaveLength(1);
+  await page.getByRole("link", { name: "conflicto abierto" }).click();
+  await elegir(page, /Basura junto al paseo/);
+  await expect(page.getByRole("img", { name: "Plano de Playa de ejemplo (ficticia) con su zona resaltada: Arena" })).toBeVisible();
+  expect(await axe(page)).toEqual([]);
   await page.getByRole("button", { name: "Pasar «Basura junto al paseo» a Asignado" }).click();
   await expect(page.locator("[data-estado]")).toHaveText("«Basura junto al paseo»: Asignado.");
+  await expect(page).toHaveURL(/#conflictos\/7$/); // se sigue donde se estaba
+  await page.goto("/gestion/#lugares");
   await page.getByRole("button", { name: "Aceptar: «Caserío de la Punta»" }).click();
+  await expect(page.locator("[data-estado]")).toHaveText("«Caserío de la Punta»: aceptar.");
   expect(r.llamadas).toEqual([
     { funcion: "moderar_reporte", cuerpo: { reporte: 41, accion: "validar_en", conflicto: 7, titulo: null, cita: false } },
     { funcion: "cambiar_estado", cuerpo: { conflicto: 7, estado: "asignado", responsable: null } },
     { funcion: "moderar_lugar", cuerpo: { lugar: 3, estado: "aceptado" } },
   ]);
+  expect(r.errores).toEqual([]);
+});
+
+test("ir a otro reporte y volver no borra lo escrito, y al guardar se pasa al siguiente", async ({ page }) => {
+  const uno = (DATOS.gestion_reportes as object[])[0];
+  const r = await abrir(page, { gestion_reportes: [uno, { ...uno, id: 42, categoria_nombre: "Ruido", punto: null, tiene_foto: false }] });
+  await entrar(page);
+  await elegir(page, /Basura · Arena/);
+  await page.getByLabel("Título del conflicto").fill("Bolsas en la escalera");
+  await page.goBack(); // el botón «atrás» vuelve a la lista
+  await elegir(page, /Ruido · Arena/);
+  await expect(page.getByRole("heading", { level: 3 })).toHaveText("Ruido · Arena");
+  await page.goBack();
+  await elegir(page, /Basura · Arena/);
+  await expect(page.getByLabel("Título del conflicto")).toHaveValue("Bolsas en la escalera");
+  await page.getByRole("button", { name: "Guardar" }).click();
+  await expect(page).toHaveURL(/#reportes\/42$/);
+  await expect(page.getByRole("heading", { level: 3 })).toHaveText("Ruido · Arena");
+  expect(r.llamadas.map((l) => l.cuerpo.titulo)).toEqual(["Bolsas en la escalera"]);
   expect(r.errores).toEqual([]);
 });
 

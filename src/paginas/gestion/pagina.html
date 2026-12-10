@@ -14,7 +14,7 @@
   <body class="pagina-gestion">
     <a class="saltar" href="#contenido">Saltar al contenido</a>
     <header class="ges-cabecera">
-      <span class="ges-marca">GeoLab · <strong>Gestión</strong></span>
+      <span class="ges-nombre">GeoLab · <strong>Gestión</strong></span>
       <span class="ges-sesion" data-sesion></span>
     </header>
     <main id="contenido" class="ges">
@@ -22,7 +22,7 @@
       <div data-panel></div>
       <p class="ges-estado" data-estado role="status"></p>
     </main>
-    <!-- El plano de zonas de cada playa, para enseñar dónde está cada aviso sin pedir mapas fuera -->
+    <!-- El plano de zonas de cada playa, para enseñar dónde está cada aviso sin pedir mapas fuera; sobre su foto aérea, si la playa la tiene -->
     {{{planos}}}
     <script type="application/json" data-api>{{{api_json}}}</script>
     <script type="module" src="/src/paginas/gestion/main.ts"></script>

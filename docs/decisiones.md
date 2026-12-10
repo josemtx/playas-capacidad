@@ -189,6 +189,7 @@ Aprobado por Jose («otras zonas», 30/11/2026). *Descartado:* tapar también el
 - «Aceptar» un lugar escrito a mano no lo añade solo a `config/lugares/`: avisa al equipo para que lo incluya.
 - Pendiente de la fase 1: cuentas de encuestador, que sustituirían el código secreto (ADR-017).
 - Fotos (fase 2): se guardarán en privado (solo personal técnico) y nunca se publicarán (Jose, 1/12/2026).
+- **Cómo está montado** (10/12/2026): una vista cada vez, según la dirección (`#reportes/41`, `#conflictos/7`…), para que funcionen el botón «atrás» y el recargar. Lista a la izquierda y detalle a la derecha; en el móvil, primero una y luego lo otro. Al guardar un reporte se pasa al siguiente. El plano resalta la zona y, si la playa tiene foto aérea (`aerea` en su `playa.json`), se dibuja sobre ella; la foto va con la web, no se pide fuera.
 
 ## ADR-020 · Reporte ciudadano: por una sola puerta, con la foto privada dentro de la base (B-17, 1/12/2026)
 
