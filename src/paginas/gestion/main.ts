@@ -319,6 +319,7 @@ function iniciar(sb: SupabaseClient<any>) {
       clave: "conflictos",
       titulo: `Conflictos (${ks.length})`,
       ayuda: "Conflictos de tus playas y su estado",
+      vacio: "No hay conflictos.",
       cosas: ks,
       fila: (k) => [h("strong", {}, k.titulo), h("span", { class: "ges-meta" }, h("span", { class: "ges-punto", "data-estado-k": k.estado }, ESTADOS[k.estado] ?? k.estado), ` · ${enFila(k.unidad_nombre, playa(k.playa_id))}`)],
       detalle: conflicto,

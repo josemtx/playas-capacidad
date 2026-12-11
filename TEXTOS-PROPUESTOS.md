@@ -132,7 +132,7 @@ Ningún texto visible cambia; solo se añade, donde ahora sale la foto aérea, s
 |---|---|---|---|
 | 42 | Panel de gestión, plano de un reporte o conflicto sin sitio exacto | «Plano de El Confital con su zona resaltada: Pasarela de madera» | Antes, sin sitio exacto no había plano; ahora resalta la zona |
 
-### Propuestos (sin aplicar)
+### Aprobado y aplicado (11 dic 2026)
 
 | # | Dónde | Texto actual | Propuesto | Motivo |
 |---|---|---|---|---|

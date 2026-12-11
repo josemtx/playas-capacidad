@@ -140,6 +140,16 @@ test("ir a otro reporte y volver no borra lo escrito, y al guardar se pasa al si
   expect(r.errores).toEqual([]);
 });
 
+test("sin nada pendiente, cada lista lo dice", async ({ page }) => {
+  const r = await abrir(page, { gestion_reportes: [], gestion_conflictos: [], gestion_lugares: [] });
+  await entrar(page);
+  await expect(page.getByText("No hay reportes pendientes.")).toBeVisible();
+  await page.getByRole("link", { name: "conflictos abiertos" }).click();
+  await expect(page.getByText("No hay conflictos.")).toBeVisible();
+  expect(await axe(page)).toEqual([]);
+  expect(r.errores).toEqual([]);
+});
+
 test("una cuenta de encuestador solo ve dónde encuestar en persona", async ({ page }) => {
   const r = await abrir(page, { usuario_rol: [{ municipio_id: "municipio-de-ejemplo", rol: "encuestador" }] });
   await entrar(page);
