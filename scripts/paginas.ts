@@ -566,9 +566,9 @@ export function planoGestion(id: string, raiz: string) {
   const proyeccion = svg.match(/data-proyeccion="([^"]+)"/)![1];
   const [x0, y0] = xyDe(proyeccion, ...lonLat(a.bbox[0], a.bbox[3])), [x1, y1] = xyDe(proyeccion, ...lonLat(a.bbox[2], a.bbox[1]));
   const [ancho, alto] = svg.match(/viewBox="0 0 (\d+) (\d+)"/)!.slice(1).map(Number);
-  // El aire, sin salirse de la foto.
-  const [ox, oy] = [Math.max(x0, -ancho * 0.2), Math.max(y0, -alto * 0.1)];
-  const [w, h] = [Math.min(x1, ancho * 1.2) - ox, Math.min(y1, alto * 1.1) - oy];
+  // Algo de aire y la misma forma (5:4) en todas las playas, sin salirse de la foto.
+  const w = Math.min(Math.max(ancho * 1.15, alto * 1.15 * 1.25), x1 - x0, (y1 - y0) * 1.25), h = w / 1.25;
+  const ox = Math.min(Math.max((ancho - w) / 2, x0), x1 - w), oy = Math.min(Math.max((alto - h) / 2, y0), y1 - h);
   const r1 = (v: number) => v.toFixed(1);
   const imagen = `${raiz}${RAIZ_PLAYAS}/${id}/${a.versiones?.at(-1) ?? a.imagen}`;
   return svg

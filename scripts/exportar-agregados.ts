@@ -5,7 +5,7 @@
 // pueden llevar microdatos.
 //
 // Uso:
-//   npm run datos:exportar   base local: configuración + migración del estudio (necesita ../web/public/data)
+//   npm run datos:exportar   base local: configuración + migración del estudio (necesita ../fuentes/datos_estudio)
 //   npm run datos:nube       base en la nube: SUPABASE_URL y SUPABASE_CLAVE_PUBLICA en .env (docs/nube.md).
 //                            Solo escribe lo que hay en la nube: no toca los archivos de las campañas que no están allí.
 import type { PGlite } from "@electric-sql/pglite";

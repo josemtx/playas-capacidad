@@ -1,17 +1,17 @@
 // Migración del estudio del Confital (TFM y conteos del TFG) a la base de datos, como campaña de
-// línea de base (B-14). Lee los datos ya limpios de la web del piloto (web/public/data), que están FUERA
+// línea de base (B-14). Lee los datos ya limpios de la web del piloto (fuentes/datos_estudio), que están FUERA
 // de este repositorio, y genera SQL. El resultado contiene microdatos: se escribe en datos_privados/
 // (ignorado por git) y nunca se versiona.
 //
 // Uso: node scripts/migracion/estudio-tfm.ts [carpeta de datos del piloto] > datos_privados/estudio-tfm.sql
-//      (por defecto, ../web/public/data)
+//      (por defecto, ../fuentes/datos_estudio)
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { codigoDe, pregunta } from "../../src/nucleo/cuestionario.ts";
 import { leerCuestionario, leerPlaya } from "../playas.ts";
 import { geom, insertar, lit } from "../sql.ts";
 
-export const DATOS_PILOTO = "../web/public/data";
+export const DATOS_PILOTO = "../fuentes/datos_estudio";
 export const CAMPANA = "confital-estudio-tfm";
 // Cuestionario del estudio (config/cuestionarios/): dice de qué columna de la hoja sale cada pregunta
 // y el código de cada respuesta, que es lo que se guarda.

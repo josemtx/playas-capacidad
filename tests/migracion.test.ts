@@ -1,5 +1,5 @@
 // Migración del estudio (B-14): desde la base de datos nueva salen las mismas cifras que en el TFM y la web.
-// Necesita los datos del piloto (../web/public/data), que están fuera del repositorio: si no están
+// Necesita los datos del piloto (../fuentes/datos_estudio), que están fuera del repositorio: si no están
 // (por ejemplo, en la CI), los tests se saltan.
 import type { PGlite } from "@electric-sql/pglite";
 import { existsSync, readFileSync } from "node:fs";

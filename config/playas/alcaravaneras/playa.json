@@ -20,6 +20,16 @@
     -15.4289,
     28.1305
   ],
+  "aerea": {
+    "imagen": "img/pagina/aerea.webp",
+    "bbox": [
+      -1718010.0,
+      3265071.0,
+      -1717010.0,
+      3265871.0
+    ],
+    "texto": "Las Alcaravaneras desde el aire"
+  },
   "tipo": [
     "urbana"
   ],
