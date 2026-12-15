@@ -146,7 +146,7 @@ function pregunta(p: Pregunta, alElegir?: () => void): HTMLElement {
     });
     lista.append(h("label", { class: "enc-opcion" }, radio, o.marca && h("span", { class: "enc-marca-zona", style: `border-color: ${o.color}` }, o.marca), o.icono && h("span", { class: "enc-icono", "aria-hidden": "true" }, o.icono), h("span", {}, o.texto)));
   }
-  const caja = h("fieldset", { class: "enc-pregunta", id, "aria-describedby": `${id}-error` }, h("legend", {}, enunciado));
+  const caja = h("fieldset", { class: "enc-pregunta", id }, h("legend", {}, enunciado));
   if (p.tipo === "zona") caja.append(...plano(p, lista, alElegir));
   caja.append(lista, error());
   return caja;
@@ -195,7 +195,7 @@ function lugar(p: Pregunta, id: string): HTMLElement {
       valores[p.id] = OTRO;
       return void caja.append(...escrito(`${enunciado} ${t().opcional}`));
     }
-    const campo = h("select", { id: `${id}-campo`, name: p.id, "aria-describedby": `${id}-error` });
+    const campo = h("select", { id: `${id}-campo`, name: p.id });
     const ordenados = nombres.map((n) => ({ n, texto: nombreLugar(n) })).sort((a, b) => a.texto.localeCompare(b.texto, idioma));
     campo.append(new Option(t().elige, ""), ...ordenados.map((x) => new Option(x.texto, x.n)), new Option(t().otro, OTRO));
     campo.value = valores[p.id] ?? "";
@@ -246,9 +246,15 @@ function preguntas(i: number) {
     e.preventDefault();
     // Un lugar que todavía no se pregunta (falta decir dónde vive) no cuenta como olvido.
     const sin = faltan(lista, valores).filter((p) => !(p.tipo === "lugar" && p.segun && !valores[p.segun]));
-    form.querySelectorAll(".enc-pregunta--falta").forEach((x) => x.classList.remove("enc-pregunta--falta"));
     if (!sin.length) return i === FIN - 1 ? void enviar() : ir(i + 1);
-    for (const p of sin) document.getElementById(idDe(p))?.classList.add("enc-pregunta--falta");
+    // «Falta esta respuesta» va unido a la pregunta solo cuando falta: si no, el lector de pantalla
+    // lo diría antes de contestar (lee el texto unido aunque esté oculto).
+    for (const p of lista) {
+      const caja = document.getElementById(idDe(p)), falta = sin.includes(p);
+      caja?.classList.toggle("enc-pregunta--falta", falta);
+      const campo = caja?.matches("fieldset") ? caja : caja?.querySelector("select");
+      if (campo) falta ? campo.setAttribute("aria-describedby", `${caja!.id}-error`) : campo.removeAttribute("aria-describedby");
+    }
     aviso.textContent = t().faltan(sin.length);
     aviso.hidden = false;
     document.getElementById(idDe(sin[0]))?.querySelector<HTMLElement>("input, select")?.focus();

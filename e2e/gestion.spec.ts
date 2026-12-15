@@ -2,7 +2,7 @@
 // Se entra con correo y contraseña, se ve lo pendiente, y cada acción llama a la función de la base
 // que toca con los datos justos. Los textos de la gente se pintan como texto, nunca como HTML.
 import { expect, test, type Page } from "@playwright/test";
-import { axe } from "./comun.ts";
+import { anchoDePagina, axe, recorrerConTeclado } from "./comun.ts";
 
 const b64 = (o: object) => Buffer.from(JSON.stringify(o)).toString("base64url");
 const TOKEN = `${b64({ alg: "HS256", typ: "JWT" })}.${b64({ sub: "11111111-1111-1111-1111-111111111111", role: "authenticated", email: "tecnica@ejemplo.org", exp: 4102444800 })}.firma`;
@@ -118,6 +118,24 @@ test("se modera un reporte, se cambia el estado de un conflicto y se acepta un l
     { funcion: "cambiar_estado", cuerpo: { conflicto: 7, estado: "asignado", responsable: null } },
     { funcion: "moderar_lugar", cuerpo: { lugar: 3, estado: "aceptado" } },
   ]);
+  expect(r.errores).toEqual([]);
+});
+
+// Lo que axe no mira (docs/accesibilidad.md): cada vista cabe en 320 px y se recorre con el teclado.
+test("dentro, cada vista cabe en 320 px y se recorre con el teclado", async ({ page }, info) => {
+  test.skip(info.project.name !== "escritorio", "las medidas de pantalla las pone la propia prueba");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 320, height: 640 });
+  const r = await abrir(page);
+  await entrar(page);
+  for (const vista of ["reportes", "reportes/41", "conflictos", "conflictos/7", "lugares"]) {
+    await page.evaluate((v) => (location.hash = v), vista);
+    await page.waitForLoadState("networkidle");
+    await page.waitForTimeout(300);
+    expect(await anchoDePagina(page), `#${vista} se desplaza de lado a 320 px`).toBeLessThanOrEqual(320);
+    await page.evaluate(() => scrollTo(0, 0));
+    expect(await recorrerConTeclado(page), `#${vista}`).toEqual([]);
+  }
   expect(r.errores).toEqual([]);
 });
 

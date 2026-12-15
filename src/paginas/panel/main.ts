@@ -46,7 +46,7 @@ function iniciar() {
     const b = (e.target as Element).closest<HTMLButtonElement>("[data-pestana]");
     if (!b) return;
     elegir(b);
-    pestanas.scrollIntoView({ behavior: "smooth", block: "start" });
+    pestanas.scrollIntoView({ block: "start" }); // suave o no, según la hoja de estilos (respeta «reducir movimiento»)
   });
   // Flechas, Inicio y Fin mueven el foco y eligen la pestaña (patrón ARIA de pestañas).
   pestanas.addEventListener("keydown", (e) => {

@@ -9,6 +9,7 @@
 | [aviso_legal.md](aviso_legal.md) | Datos del titular y condiciones de uso (art. 10 LSSI) | Página «Aviso legal» |
 | [protocolo_anonimizacion.md](protocolo_anonimizacion.md) | Reglas para publicar datos y citas sin identificar a nadie | Interno: lo aplican la web, los informes y la moderación |
 | [registro_actividades.md](registro_actividades.md) | Registro de actividades de tratamiento (art. 30 RGPD) | Interno |
+| [declaracion_accesibilidad.md](declaracion_accesibilidad.md) | Declaración de accesibilidad (RD 1112/2018); la revisión, en [../accesibilidad.md](../accesibilidad.md) | Página «Accesibilidad» de la web |
 
 ## Decisiones pendientes que condicionan los textos
 

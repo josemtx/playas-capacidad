@@ -48,8 +48,10 @@ test("se avisa de un problema con su sitio exacto y una foto, que sale sin EXIF"
   expect(await axe(page)).toEqual([]);
   // Sin elegir nada, no se envía y lo dice.
   await page.clock.fastForward(10_000);
+  await expect(page.getByRole("group", { name: "¿Qué pasa?" })).toHaveAccessibleDescription("");
   await page.getByRole("button", { name: "Enviar el aviso" }).click();
   await expect(page.getByRole("alert")).toHaveText("Faltan 2 respuestas.");
+  await expect(page.getByRole("group", { name: "¿Qué pasa?" })).toHaveAccessibleDescription("Falta esta respuesta.");
 
   await page.getByLabel("Basura").check();
   await page.locator('.enc-plano path[data-zona="A"]').click(); // el sitio exacto, y con él la zona

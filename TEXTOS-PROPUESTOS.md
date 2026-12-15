@@ -186,3 +186,12 @@ El panel escribe solas unas 40 frases con las cifras de cada playa (`src/paginas
 
 Fuera de esta lista: las frases fijas del equipo (`config/playas/confital/panel.json`, solo del Confital) y la ayuda neutra que sale en los cruces sin frase («Cada barra es un grupo…»).
 
+
+## Accesibilidad (15 dic 2026)
+
+Detalle en `docs/accesibilidad.md`. Nada de esto está aplicado: espera el OK de Jose.
+
+| # | Dónde | Texto actual | Propuesto | Motivo |
+|---|---|---|---|---|
+| 63 | Estudio del Confital › mapa de la portada (pantallas anchas) | — (no hay botón) | **Opción A**: un botón redondo sobre el mapa, abajo a la derecha, con el dibujo de pausa (❚❚) y, para lectores de pantalla, «Parar el movimiento del mapa» (al pulsarlo, ▶ y «Seguir el movimiento del mapa»). **Opción B**, sin botón ni texto: el vuelo dura 5 s y el mapa se queda quieto, sin el giro lento | WCAG 2.2.2: lo que se mueve solo más de 5 s, junto a otro contenido, debe poder pararse. Hoy vuela 9 s y después gira sin fin. Con «reducir movimiento» ya está quieto. Recomiendo la A: conserva el efecto |
+| 64 | Título de la pestaña del estudio de las playas sin historia (Alcaravaneras y la de ejemplo) | «GeoLab Alcaravaneras · Las Alcaravaneras» | «Todo el detalle · Las Alcaravaneras» (como la miga de pan de esa página) | Repite el nombre y casi no se distingue del de la página de la playa («GeoLab · Las Alcaravaneras»): con varias pestañas abiertas, o con un lector de pantalla, no se sabe cuál es cuál (WCAG 2.4.2) |

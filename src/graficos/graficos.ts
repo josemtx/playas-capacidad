@@ -112,10 +112,13 @@ function fichas(el: HTMLElement) {
     tip.style.top = `${e.clientY - r.top}px`;
     tip.style.opacity = "1";
   });
-  el.addEventListener("pointerleave", () => {
+  const ocultar = () => {
     const tip = el.querySelector<HTMLElement>(".tooltip");
     if (tip) tip.style.opacity = "0";
-  });
+  };
+  el.addEventListener("pointerleave", ocultar);
+  // Esc la cierra sin mover el puntero (WCAG 1.4.13).
+  addEventListener("keydown", (e) => e.key === "Escape" && ocultar());
 }
 
 export function leyenda(cats: Cat[]) {
@@ -221,7 +224,10 @@ export type OpcionesAnillo = { titulo: string; centro: Cat; centroTexto?: string
 
 export function construirAnillo(cats: Cat[], o: OpcionesAnillo, w: number, comp = false) {
   const T = total(cats);
-  const r = Math.min(comp ? 66 : 110, w / 4.2), cx = r + 6, H = 2 * r + 12;
+  // La leyenda va a la derecha: en un móvil estrecho, el anillo encoge para que quepa (WCAG 1.4.10),
+  // sin bajar de lo que ocupa la leyenda a lo alto. 6,8 px por letra: lo que mide la letra a 14 px.
+  const leyendaW = 22 + Math.max(...cats.map((c) => `${c.etiqueta} ${fmtPct(c.n, T)} (${c.n})`.length)) * 6.8;
+  const r = Math.max(40, (cats.length * 30 - 12) / 2, Math.min(comp ? 66 : 110, w / 4.2, (w - 36 - leyendaW) / 2)), cx = r + 6, H = 2 * r + 12;
   const arcos = pie<Cat>().value((c) => c.n).sort(null).padAngle(0.012)(cats);
   const a = arc<(typeof arcos)[number]>().innerRadius(r * 0.64).outerRadius(r).cornerRadius(3);
   const lx = 2 * r + 36;

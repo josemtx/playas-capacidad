@@ -149,8 +149,8 @@ function formulario() {
       h("p", { class: "enc-entradilla" }, `Cuéntanos qué pasa en ${datos.playa.nombre}. Lo revisa una persona antes de publicar nada, y solo se publica el problema, nunca quién avisó.`),
       datos.avisos &&
         h("p", { class: "enc-zona-cartel" }, "¿Es urgente o es una avería de un servicio municipal? Avísalo también en ", h("a", { href: datos.avisos.url, rel: "noopener", class: "enc-enlace" }, datos.avisos.nombre), "."),
-      h("fieldset", { class: "enc-pregunta", id: "rep-categoria" }, h("legend", {}, "¿Qué pasa?"), categorias, avisoSensible, h("p", { class: "enc-error" }, t.falta)),
-      h("fieldset", { class: "enc-pregunta", id: "rep-zona" }, h("legend", {}, "¿Dónde?"), ayudaPlano, plano, quitarPunto, zonas, h("p", { class: "enc-error" }, t.falta)),
+      h("fieldset", { class: "enc-pregunta", id: "rep-categoria" }, h("legend", {}, "¿Qué pasa?"), categorias, avisoSensible, h("p", { class: "enc-error", id: "rep-categoria-error" }, t.falta)),
+      h("fieldset", { class: "enc-pregunta", id: "rep-zona" }, h("legend", {}, "¿Dónde?"), ayudaPlano, plano, quitarPunto, zonas, h("p", { class: "enc-error", id: "rep-zona-error" }, t.falta)),
       h("div", { class: "enc-pregunta" }, h("label", { for: "rep-texto" }, "Cuéntanos más (opcional)"), texto, cuenta, h("p", { class: "enc-ayuda" }, "No pongas nombres, matrículas ni nada que identifique a nadie.")),
       cajaFoto,
       h("div", { class: "enc-miel", "aria-hidden": "true" }, h("label", {}, t.miel, trampa)),
@@ -162,10 +162,14 @@ function formulario() {
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     const c = categoria(), z = zona();
-    form.querySelectorAll(".enc-pregunta--falta").forEach((x) => x.classList.remove("enc-pregunta--falta"));
     const faltan = [!c && "rep-categoria", !z && "rep-zona"].filter((x): x is string => !!x);
+    // El aviso de lo que falta, unido a la pregunta solo cuando falta (como en la encuesta).
+    for (const id of ["rep-categoria", "rep-zona"]) {
+      const caja = document.getElementById(id)!, falta = faltan.includes(id);
+      caja.classList.toggle("enc-pregunta--falta", falta);
+      falta ? caja.setAttribute("aria-describedby", `${id}-error`) : caja.removeAttribute("aria-describedby");
+    }
     if (faltan.length) {
-      for (const id of faltan) document.getElementById(id)!.classList.add("enc-pregunta--falta");
       aviso.textContent = t.faltan(faltan.length);
       aviso.hidden = false;
       return void document.getElementById(faltan[0])!.querySelector("input")?.focus();
