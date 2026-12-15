@@ -5,6 +5,7 @@ import { definir } from "./definicion.ts";
 import { dibujarBloque, dibujarKpis, h } from "./dibujo.ts";
 
 const mesAnio = (fecha: string) => new Date(`${fecha}T12:00:00`).toLocaleDateString("es-ES", { month: "long", year: "numeric" });
+const diaMesAnio = (fecha: string) => new Date(`${fecha}T12:00:00`).toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric" });
 
 function iniciar() {
   const id = document.body.dataset.playa!;
@@ -18,6 +19,8 @@ function iniciar() {
   const panel = definir(ag, config, cuestionario(ag.campana.cuestionario));
   dibujarKpis(document.querySelector("[data-kpis]")!, panel.kpis);
   document.querySelector("[data-fuente]")!.append(h("p", "fuente-vivo", `${ag.campana.nombre} · ${mesAnio(ag.campana.inicio)} – ${ag.campana.fin ? mesAnio(ag.campana.fin) : "en curso"}`));
+  // Con la campaña en curso, las cifras cambian por tandas de 10 respuestas (ADR-018).
+  if (ag.campana.actualizado) document.querySelector("[data-fuente]")!.append(h("p", "fuente-vivo", `Actualizado el ${diaMesAnio(ag.campana.actualizado)}. Cada cifra se pone al día cuando suma 10 respuestas nuevas.`));
 
   const botones = [...pestanas.querySelectorAll<HTMLButtonElement>("[data-pestana]")];
   const mostrar = (bid: string) => {

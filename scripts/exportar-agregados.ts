@@ -9,7 +9,7 @@
 //   npm run datos:nube       base en la nube: SUPABASE_URL y SUPABASE_CLAVE_PUBLICA en .env (docs/nube.md).
 //                            Solo escribe lo que hay en la nube: no toca los archivos de las campañas que no están allí.
 import type { PGlite } from "@electric-sql/pglite";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { claveCruce, CRUCES, CRUCES_POR_ZONA, type Agregados, type ConflictoPublico, type Conteo, type DatosPlaya, type Recuento } from "../src/datos/agregados.ts";
 import { como, crearBase } from "./base.ts";
 import { sqlEstudio } from "./migracion/estudio-tfm.ts";
@@ -128,6 +128,17 @@ export async function exportarPlaya(base: Lector, playa: string): Promise<DatosP
   };
 }
 
+// El día en que cambió por última vez alguna cifra publicada de una campaña en curso: si las cifras son
+// las mismas que las de la exportación anterior, se queda la fecha de entonces. Las campañas cerradas no
+// la llevan: basta su periodo.
+export function fechar(ag: Agregados, antes: Agregados | undefined, hoy: string): Agregados {
+  const { actualizado: _, ...campana } = ag.campana;
+  if (campana.fin && campana.fin < hoy) return { ...ag, campana };
+  const cifras = (a: Agregados) => JSON.stringify([a.total, a.meses, a.zonas, a.cruces]);
+  return { ...ag, campana: { ...campana, actualizado: antes && cifras(antes) === cifras(ag) ? (antes.campana.actualizado ?? hoy) : hoy } };
+}
+export const hoy = () => new Date().toLocaleDateString("sv-SE"); // AAAA-MM-DD, en la hora de este ordenador
+
 if (import.meta.main) {
   let base: Lector, db: PGlite | undefined;
   if (process.argv.includes("--nube")) {
@@ -158,7 +169,9 @@ if (import.meta.main) {
   }
   const campanas = await base.filas<{ id: string }>("campana", "id", {}, "id");
   for (const { id } of campanas) {
-    writeFileSync(new URL(`${id}.json`, SALIDA), JSON.stringify(await exportar(base, id), null, 2) + "\n");
+    const archivo = new URL(`${id}.json`, SALIDA);
+    const antes = existsSync(archivo) ? (JSON.parse(readFileSync(archivo, "utf-8")) as Agregados) : undefined;
+    writeFileSync(archivo, JSON.stringify(fechar(await exportar(base, id), antes, hoy()), null, 2) + "\n");
     console.log(`datos/agregados/${id}.json`);
   }
   if (!campanas.length) console.log("Todavía no hay campañas.");

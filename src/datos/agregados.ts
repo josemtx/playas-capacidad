@@ -4,7 +4,9 @@ export type Recuento = { n: number; op: Record<string, number> };
 
 export type Agregados = {
   playa: string;
-  campana: { id: string; nombre: string; inicio: string; fin: string | null; cuestionario: string };
+  // actualizado (AAAA-MM-DD): el día en que cambió por última vez alguna cifra publicada; solo en las
+  // campañas en curso (scripts/exportar-agregados.ts, fechar).
+  campana: { id: string; nombre: string; inicio: string; fin: string | null; cuestionario: string; actualizado?: string };
   total: Record<string, Recuento>; // pregunta → recuento en toda la playa
   meses: Record<string, Record<string, Recuento>>; // «2026-01» → pregunta → recuento (toda la playa)
   zonas: Record<string, Record<string, Recuento>>; // zona → pregunta → recuento

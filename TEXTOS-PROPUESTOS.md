@@ -137,3 +137,13 @@ Ningún texto visible cambia; solo se añade, donde ahora sale la foto aérea, s
 | # | Dónde | Texto actual | Propuesto | Motivo |
 |---|---|---|---|---|
 | 43 | Panel de gestión, conflictos, cuando no hay ninguno | (nada: la vista sale vacía) | «No hay conflictos.» | Reportes y lugares ya lo dicen cuando están vacíos |
+
+## «Actualizado el…» en el panel de datos (15 dic 2026)
+
+### Propuesto (ya puesto, sin publicar; a la espera del OK de Jose)
+
+Solo sale con una campaña en curso: hoy no se ve en ninguna página publicada (el estudio del Confital y la demostración de las Alcaravaneras están cerradas). Se ve en `npm run demo`.
+
+| # | Dónde | Texto actual | Propuesto | Motivo |
+|---|---|---|---|---|
+| 47 | Panel de datos, debajo del periodo de la encuesta | (nada) | «Actualizado el 15 de diciembre de 2026. Cada cifra se pone al día cuando suma 10 respuestas nuevas.» | Aprobado el 2/12 (decir de cuándo es cada cifra). Una sola línea en vez de una por tarjeta: la misma fecha en cada una sería ruido. La segunda frase explica por qué una cifra puede no moverse aunque lleguen respuestas |

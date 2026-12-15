@@ -21,7 +21,7 @@ import { pantallasDe, pasosDe, modoDe, situacionDe, type Envio } from "../src/nu
 import { como, crearBase } from "./base.ts";
 import { campanaLista } from "./playas.ts";
 import { generarCarteles } from "./carteles.ts";
-import { exportar, lectorLocal } from "./exportar-agregados.ts";
+import { exportar, fechar, hoy, lectorLocal } from "./exportar-agregados.ts";
 import { generar } from "./informe.ts";
 import { sqlCampana, sqlEncuestadores, sqlPlaya } from "./sql.ts";
 import { codigoEncuestadores, type Canal } from "../src/nucleo/campana.ts";
@@ -106,7 +106,7 @@ try {
 
   paso("Exportación como el público → panel, ficha, informe y carteles");
   await lectorLocal(db).publicar(); // como la publicación diaria: por tandas de 10 (ADR-018)
-  const ag = await exportar(lectorLocal(db), campana);
+  const ag = fechar(await exportar(lectorLocal(db), campana), undefined, hoy());
   writeFileSync(TEMPORAL, JSON.stringify(ag, null, 2) + "\n");
   // Última barrera antes de publicar (ADR-015): lo exportado cumple las reglas, o no se sigue.
   execFileSync(process.execPath, ["node_modules/vitest/vitest.mjs", "run", "tests/publicado.test.ts"], { stdio: ["ignore", "ignore", "inherit"] });
@@ -124,6 +124,7 @@ try {
   await vista.route((u) => u.hostname !== "localhost", (r) => r.abort());
   await vista.goto(`http://localhost:4178/playas/${playa}/datos/`, { waitUntil: "networkidle" });
   const cifras = (await vista.locator("[data-kpis]").textContent()) ?? "";
+  const fuente = (await vista.locator("[data-fuente]").textContent()) ?? ""; // campaña en curso: «Actualizado el…»
   const tarjetas: string[] = [];
   for (const pestana of await vista.locator("[data-pestana]").all()) {
     await pestana.click();
@@ -133,7 +134,7 @@ try {
   const enFicha = await vista.locator("#percepcion").count();
   await conDatos.close();
   console.log(`  Panel: ${cifras.match(/^\d+/)?.[0]} respuestas; tarjetas por apartado → ${tarjetas.join(" · ")}`);
-  if (errores.length || !cifras.startsWith(`${cuantas}voces`) || !enFicha) throw new Error(`El panel o la ficha no se ven bien con los datos de la demostración: ${errores.join("; ") || "faltan las cifras"}`);
+  if (errores.length || !cifras.startsWith(`${cuantas}respuestas`) || !fuente.includes("Actualizado el") || !enFicha) throw new Error(`El panel o la ficha no se ven bien con los datos de la demostración: ${errores.join("; ") || "faltan las cifras"}`);
   rmSync("dist-demo", { recursive: true, force: true });
   mkdirSync("dist-demo");
   cpSync("dist", "dist-demo", { recursive: true });

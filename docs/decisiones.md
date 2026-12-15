@@ -173,7 +173,7 @@ Aprobado por Jose («otras zonas», 30/11/2026). *Descartado:* tapar también el
 - Con una campaña tranquila (unas 4 respuestas al día), los totales se mueven cada 2 o 3 días y el detalle por zona unas 3 veces en dos meses; con más respuestas, antes. Una zona con muy pocas respuestas nuevas retiene el detalle de esa pregunta hasta que llega a 10.
 - El corte es el id de la última respuesta incluida (`publicado_corte`). Las reglas de publicación (n ≥ 10, «Otro», «(otras zonas)») siguen en un solo sitio: `app.indicador` y `app.cruce`, ahora con el corte.
 - `publicar()` la puede llamar cualquiera: llamarla más a menudo no cambia nada. La exportación la llama antes de leer.
-- Pendiente: decir en cada tarjeta del panel hasta cuándo está al día su cifra.
+- **«Actualizado el…»** (15/12/2026): con la campaña en curso, el panel dice el día en que cambió por última vez alguna cifra publicada y que cada una se pone al día con 10 respuestas nuevas. Lo calcula la exportación (`fechar`): si las cifras no cambian, se queda la fecha anterior; las campañas cerradas no la llevan. Una sola línea junto al periodo, no una por tarjeta: la misma fecha repetida en cada una sería ruido (como el «Dato simulado» repetido, M8 de la auditoría). *Descartado:* una fecha por pregunta guardada en la base (migración nueva para algo que hoy no se ve: no hay ninguna campaña en curso).
 
 ## ADR-019 · Panel de gestión: cuentas por invitación y todo por funciones de la base (B-21, fase 1, 1/12/2026)
 
