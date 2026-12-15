@@ -182,7 +182,7 @@ Aprobado por Jose («otras zonas», 30/11/2026). *Descartado:* tapar también el
 - **Cada reporte se modera de uno en uno.** Nada se junta automáticamente: el panel sugiere conflictos parecidos (misma categoría, y misma zona o a menos de 25 m) y quien modera elige. Jose: «ahí la atomicidad apremia».
 - **Todo cambio pasa por funciones de la base** (`moderar_reporte`, `cambiar_estado`, `moderar_lugar`; migración 0012). Comprueban que la playa es del municipio de quien llama, que un reporte no se modera dos veces y que el estado sigue el ciclo de la auditoría (05b §5). El personal técnico ya no puede escribir directamente en las tablas.
 - **Registro** (`registro_gestion`): quién hizo qué y cuándo. Cada municipio ve el suyo.
-- **Librería oficial de Supabase** (`@supabase/supabase-js` 2.119.0, versión fija), solo en la página del panel. *Descartado:* programar a mano el inicio de sesión y la renovación de la sesión, que es la parte delicada.
+- **Librería oficial de Supabase** (`@supabase/supabase-js` 2.120.0, versión fija), solo en la página del panel. *Descartado:* programar a mano el inicio de sesión y la renovación de la sesión, que es la parte delicada.
 
 **Consecuencias.**
 - Una cuenta sin fila en `usuario_rol` entra pero no ve nada.
