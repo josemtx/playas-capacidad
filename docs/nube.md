@@ -1,6 +1,6 @@
 # La base de datos en la nube (Supabase)
 
-La base guarda la configuración de las playas y, cuando esté el formulario propio, las respuestas, en un servidor de la UE (ADR-002). La web no se conecta a ella: al publicar, `npm run datos:nube` lee de allí los recuentos públicos como lo haría cualquier visitante y los deja en `datos/` (ADR-008 y ADR-011).
+La base guarda la configuración de las playas, los avisos y los conflictos y, cuando se abra la encuesta, las respuestas, en un servidor de la UE (ADR-002). La web pública no se conecta a ella (solo el panel de gestión, §10): al publicar, `npm run datos:nube` lee de allí los recuentos públicos como lo haría cualquier visitante y los deja en `datos/` (ADR-008 y ADR-011).
 
 ## Qué dato va en cada sitio
 
@@ -92,7 +92,7 @@ Enseña solo las que faltan (por ejemplo, `20261116000008_responder.sql`) y preg
 
 ## 8. Desactivar el registro de cuentas
 
-Nadie necesita cuenta todavía (el panel de administración, B-21, no existe). En el panel de Supabase: *Authentication → Sign In / Providers* → desactivar *Allow new users to sign up* → *Save*. Aunque estuviera activo, una cuenta nueva no es de ningún municipio y no ve nada (hay un test), pero así no se acumulan cuentas.
+Las cuentas del panel de gestión las crea el equipo (§10): nadie se registra solo. En el panel de Supabase: *Authentication → Sign In / Providers* → desactivar *Allow new users to sign up* → *Save*. Aunque estuviera activo, una cuenta nueva no es de ningún municipio y no ve nada (hay un test), pero así no se acumulan cuentas.
 
 ## 9. Crear o cambiar una campaña de encuesta
 

@@ -25,9 +25,8 @@ carteles/
 
 # Lo que guarda la herramienta de Supabase al vincular el proyecto (docs/nube.md)
 supabase/.temp/
-/alta-*.sql
-/campana-*.sql
-/encuestadores*.sql
+# SQL de un solo uso para pegar en el editor de Supabase (altas, campañas, accesos, pruebas)
+/*.sql
 
 # Páginas de cada playa: se generan al arrancar Vite desde config/playas/ (scripts/paginas.ts)
 /playas/
@@ -36,3 +35,12 @@ supabase/.temp/
 # Portada y «El proyecto»: también se generan (config/web/)
 /index.html
 /proyecto/
+
+# Herramientas de diseño y sus capturas (auditoría y rediseño de dic 2026): se quedan en este ordenador
+/.claude/
+/.hallmark/
+/.impeccable/
+/PRODUCT.md
+/skills-lock.json
+/auditoria-capturas/
+/rediseno-capturas/
