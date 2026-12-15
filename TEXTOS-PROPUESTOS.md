@@ -147,3 +147,40 @@ Solo sale con una campaña en curso: hoy no se ve en ninguna página publicada (
 | # | Dónde | Texto actual | Propuesto | Motivo |
 |---|---|---|---|---|
 | 47 | Panel de datos, debajo del periodo de la encuesta | (nada) | «Actualizado el 15 de diciembre de 2026. Cada cifra se pone al día cuando suma 10 respuestas nuevas.» | Aprobado el 2/12 (decir de cuándo es cada cifra). Una sola línea en vez de una por tarjeta: la misma fecha en cada una sería ruido. La segunda frase explica por qué una cifra puede no moverse aunque lleguen respuestas |
+
+## Frases calculadas del panel de datos (#22 del handoff, 15 dic 2026)
+
+El panel escribe solas unas 40 frases con las cifras de cada playa (`src/paginas/panel/definicion.ts`). He sacado todas con los datos del Confital (C) y de las Alcaravaneras (A). La mayoría dicen solo cifras y valen para cualquier playa. Estas suponen algo que no siempre es verdad. **Nada está cambiado:** dime cuáles apruebas.
+
+### Ya fallan en la web publicada (panel de las Alcaravaneras)
+
+| # | Dónde | Texto actual | Propuesto | Motivo |
+|---|---|---|---|---|
+| 48 | Cómo usa el espacio › Qué hacen | C: «67 % viene, sobre todo, a pasear.» · A: «44 % viene, sobre todo, a solárium.» | ««Pasear» es la actividad principal más común (67 %).» | La frase solo funciona si la actividad es un verbo |
+| 49 | Cruces › Cómo llegan, según la frecuencia | A: «…quien viene una vez al año o menos, en –.» | Si ese grupo no llega a 10 respuestas, la frase acaba en la primera parte: «Quien viene a diario llega a pie en 57 % de los casos.» | El grupo no tiene datos y sale un guion |
+| 50 | Cruces › Espacio, según la zona | A: «…frente al 62 % en la canchas deportivas.» | «…en las canchas deportivas.» | Falta el artículo de esa zona en la configuración de la playa de demostración (`capacidad.json`, `articulo`) |
+| 51 | Por qué viene › Qué valoran | C: «La tranquilidad lo es todo: 65 % la elige como lo más valioso.» · A: «…lo es todo: 34 %…» | ««Tranquilidad» es lo que más valoran (65 %).» (como la de «Cómo conocieron») | «Lo es todo» exagera, y con 34 % es falso. Además el «La» solo vale con palabras femeninas |
+| 52 | Quién viene › Barrios | A: «Alcaravaneras es, con diferencia, el barrio que más visitantes aporta (28 personas).» | «Alcaravaneras es el barrio que más visitantes aporta (28 personas).» | «Con diferencia» no se comprueba: en A el segundo tiene 23. En C sí se cumple (29 frente a 12) |
+| 53 | Cómo se siente › Cuánta gente sentían | A: «Solo 31 % percibía mucha o demasiada gente.» | «31 % percibía mucha o demasiada gente.» | «Solo» es un juicio: un 31 % ya no es poco |
+
+### Hoy cuadran en el Confital, pero pueden fallar con otros datos
+
+| # | Dónde | Texto actual (C) | Propuesto | Motivo |
+|---|---|---|---|---|
+| 54 | Quién viene › Sexo | «Responden algo más hombres (57 %) que mujeres (43 %).» | «57 % son hombres y 43 %, mujeres.» (primero el grupo mayor) | «Algo más» supone que la diferencia es pequeña |
+| 55 | Cómo se siente › Qué haría | «43 % se quedaría igualmente; solo 3 % no volvería.» | «43 % se quedaría igualmente y 3 % no volvería.» | Igual que el #53 |
+| 56 | Cómo se siente › Cómo veían la playa | «73 % la veía en un nivel ideal; solo 9 %, con más gente de la que desearía.» | «73 % la veía en un nivel ideal y 9 %, con más gente de la que desearía.» | Igual que el #53 |
+| 57 | Cruces › Servicios, según la edad | «Entre 31 y 45 años, 91 % cree que no son suficientes; entre los mayores de 65, 59 %.» | «Donde más echan en falta servicios es entre 31 y 45 años (91 %); donde menos, entre los mayores de 65 (59 %).» (los dos grupos, calculados) | Los dos grupos están elegidos a mano mirando el Confital. En A, los mayores de 65 son los que más los echan en falta (84 %) y la frase no lo dice |
+| 58 | Cruces › Estancia, según de dónde vienen | «Entre quienes viven en la ciudad, … entre los turistas internacionales, 74 %…» | «Entre quienes viven en el municipio, …», y la parte de los turistas internacionales solo si hay 10 respuestas | No todas las playas están en una ciudad, y sin ese grupo saldría «–» (como el #49) |
+| 59 | Cruces › Saturación, según la hora | «Al mediodía es cuando más gente percibe mucha o demasiada gente: 18 %.» | «Al mediodía es cuando más personas percibían mucha o demasiada gente: 18 %.» | «Gente… gente» |
+| 60 | Quién viene › Otros municipios | «Telde, Arucas y Santa Brígida son los municipios que más visitantes aportan.» | Igual. Con uno solo: «Telde es el municipio que más visitantes aporta.» | Con uno solo saldría « y Telde son…» |
+
+### Para decidir con Adrián
+
+| # | Dónde | Texto actual (C) | Duda |
+|---|---|---|---|
+| 61 | Cómo usa el espacio › A qué hora vinieron | «La mañana es la franja más visitada: 51 % de las respuestas.» | Cuenta respuestas, no visitas: depende de cuándo se encuestó. Propuesta: «51 % de las respuestas se recogieron por la mañana.» (además, «La» no vale con «mediodía») |
+| 62 | Cómo usa el espacio › Qué zonas usan más (título) | «Qué zonas usan más» | Lo mismo: es dónde respondió la gente, que depende de dónde se encuestó y de dónde están los carteles. ¿«Dónde respondieron»? |
+
+Fuera de esta lista: las frases fijas del equipo (`config/playas/confital/panel.json`, solo del Confital) y la ayuda neutra que sale en los cruces sin frase («Cada barra es un grupo…»).
+
