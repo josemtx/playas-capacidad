@@ -116,6 +116,7 @@
     {
       "codigo": "D",
       "nombre": "Canchas deportivas",
+      "articulo": "las",
       "color": "#c8553d",
       "usos": [
         {

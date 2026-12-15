@@ -150,7 +150,9 @@ Solo sale con una campaña en curso: hoy no se ve en ninguna página publicada (
 
 ## Frases calculadas del panel de datos (#22 del handoff, 15 dic 2026)
 
-El panel escribe solas unas 40 frases con las cifras de cada playa (`src/paginas/panel/definicion.ts`). He sacado todas con los datos del Confital (C) y de las Alcaravaneras (A). La mayoría dicen solo cifras y valen para cualquier playa. Estas suponen algo que no siempre es verdad. **Nada está cambiado:** dime cuáles apruebas.
+El panel escribe solas unas 40 frases con las cifras de cada playa (`src/paginas/panel/definicion.ts`). He sacado todas con los datos del Confital (C) y de las Alcaravaneras (A). La mayoría dicen solo cifras y valen para cualquier playa. Estas suponen algo que no siempre es verdad.
+
+**#48 a #60: aprobados por Jose y aplicados (15 dic 2026).** #61 y #62, pendientes de Adrián.
 
 ### Ya fallan en la web publicada (panel de las Alcaravaneras)
 
