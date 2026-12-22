@@ -131,7 +131,7 @@ export function conflictos({ config, datos }: Contexto) {
     const b = (e.target as Element).closest<HTMLElement>("[data-id], [data-volver]");
     if (!b) return;
     elegir(b.dataset.id ?? null);
-    if (esMovil() && b.dataset.id) cont.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (esMovil() && b.dataset.id) cont.scrollIntoView({ block: "start" }); // suave o no, según la hoja de estilos (respeta «reducir movimiento»)
   });
   addEventListener("keydown", (e) => e.key === "Escape" && elegido && elegir(null));
   pintarPanel();

@@ -55,7 +55,7 @@ export type Uso = {
   capacidadManejo: number;
   calculo?: { superficie: number; unidadSuperficie: string; espacioPorPersona: number; factores: Factor[] };
 };
-export type Unidad = { codigo: string; nombre: string; color: string; usos: Uso[]; nota?: string; articulo?: "el" | "la" }; // artículo: «el área de reposo» (si no, «la»)
+export type Unidad = { codigo: string; nombre: string; color: string; usos: Uso[]; nota?: string; articulo?: "el" | "la" | "los" | "las" }; // artículo: «el área de reposo», «las canchas» (si no, «la»)
 export type Capacidad = { metodo: string; unidades: Unidad[] };
 
 export type Categoria = { codigo: string; nombre: string; responsable: string; sensible?: boolean; color?: string }; // color: el de sus conflictos en el mapa público

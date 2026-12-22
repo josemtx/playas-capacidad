@@ -27,6 +27,7 @@ npm run e2e                # Playwright + axe sobre el build (escritorio y móvi
 npm run lighthouse         # Lighthouse en móvil con umbrales: rendimiento ≥ 90, accesibilidad ≥ 95
 npm run informe confital 2026-03   # informe mensual en PDF (tras npm run build) → informes/ (fuera de git)
 npm run demo               # demostración de principio a fin con la playa de ejemplo y respuestas ficticias → dist-demo/
+npm run demo:simular -- alcaravaneras   # datos simulados de una playa de demostración, en una base local (ADR-024)
 ```
 
 ## Base de datos
@@ -48,7 +49,7 @@ npm run datos:nube                                             # lo mismo desde 
 - Los conflictos sensibles solo salen como recuento por zona.
 - Un reporte validado no se publica por estarlo: solo las frases que el personal técnico marca como cita (`cita_publica`) salen en `v_citas_publicas`, y nunca las de conflictos sensibles.
 - El personal técnico (rol `authenticated`) ve lo de su municipio (`usuario_rol`).
-- La web no consulta la base: incluye al compilar los agregados de `datos/agregados/`, exportados como el público (ADR-008). Si cambian las vistas o los datos, hay que volver a exportar (un test lo comprueba cuando están los datos del piloto).
+- La web pública no consulta la base: incluye al compilar los agregados de `datos/agregados/`, exportados como el público (ADR-008). Solo el panel de gestión (`/gestion/`) se conecta a ella, con la cuenta de cada persona (ADR-019). La encuesta y el aviso de problemas publicados no envían nada hasta validar el texto legal (B-04; `docs/publicar.md`). Si cambian las vistas o los datos, hay que volver a exportar (un test lo comprueba cuando están los datos del piloto).
 
 ## Encuesta
 
@@ -68,7 +69,7 @@ npm run campana:carteles confital confital-2026 https://<web>/   # carteles con 
 
 ## Publicación
 
-`docs/publicar.md`: el flujo `desplegar.yml` exporta cada día de la nube, revisa lo exportado, lo guarda en git y despliega (ADR-015). Preparado, sin ejecutar: falta el repositorio en GitHub.
+`docs/publicar.md`: cada cambio en `main` se publica en https://josemtx.github.io/playas-capacidad/ (`desplegar.yml`, ADR-015). La exportación diaria desde la base está apagada hasta que se decida encenderla.
 
 ## Informe mensual
 
@@ -81,7 +82,7 @@ npm run campana:carteles confital confital-2026 https://<web>/   # carteles con 
 | `src/nucleo/` | Cálculos sin DOM: capacidad de carga, estadística y validación de la configuración y de los cuestionarios |
 | `src/graficos/` | Gráficos SVG (D3) que crean los nodos con la API del DOM |
 | `src/paginas/` | Páginas de la web (código y plantillas comunes): la historia o la ficha de cada playa, su panel de datos, su encuesta y el informe mensual |
-| `playas/`, `index.html`, `proyecto/` | **Generadas, fuera de git** (ADR-023): la portada, «El proyecto» y, de cada playa, su página (`playas/<id>/`), su estudio completo (`estudio/`) y su panel (`datos/`), que `scripts/paginas.ts` crea al arrancar `npm run dev` o `npm run build` desde `config/web/` y `config/playas/` |
+| `playas/`, `index.html`, `proyecto/`, `gestion/` | **Generadas, fuera de git** (ADR-023): la portada, «El proyecto», el panel de gestión y, de cada playa, su página (`playas/<id>/`), su estudio completo (`estudio/`) y su panel (`datos/`), que `scripts/paginas.ts` crea al arrancar `npm run dev` o `npm run build` desde `config/web/` y `config/playas/` |
 | `src/web/` | Utilidades de las páginas: plantillas `html` que escapan los datos, scroll y mapas (MapLibre se carga bajo demanda) |
 | `src/datos/` | Forma de los agregados y carga de la configuración y los agregados en la web |
 | `datos/agregados/` | Agregados públicos por campaña (solo recuentos con n ≥ 10; se versionan) |

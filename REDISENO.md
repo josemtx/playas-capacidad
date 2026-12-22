@@ -1,6 +1,6 @@
 # Rediseño de la web, diciembre de 2026
 
-Qué se ha cambiado a partir de [AUDITORIA.md](AUDITORIA.md), cómo se ha comprobado y qué queda pendiente. Todo está en la rama `rediseno`, con uno o dos commits por fase, sin publicar.
+Qué se ha cambiado a partir de [AUDITORIA.md](AUDITORIA.md), cómo se ha comprobado y qué queda pendiente. Se hizo en la rama `rediseno`, con uno o dos commits por fase, y se publicó el 3/12/2026 (`418fef3`).
 
 ## En una frase por fase
 

@@ -308,7 +308,7 @@ p {
 }
 @media (max-width: 370px) {
   .cab__menu a {
-    padding: 0 5px;
+    padding: 0 4px; /* con 5 px se salía un píxel a 320 px de ancho (WCAG 1.4.10) */
     font-size: var(--t-mini);
   }
 }
@@ -925,6 +925,10 @@ p {
 .pin--mapa:hover,
 .pin--mapa:focus-visible {
   transform: scale(1.15);
+}
+/* El punto con el foco, por encima de los vecinos que lo tapan (WCAG 2.4.7) */
+.maplibregl-marker:has(:focus-visible) {
+  z-index: 3 !important;
 }
 .pin--activo {
   transform: scale(1.35);
@@ -1962,6 +1966,7 @@ p {
 .vista-datos {
   min-height: 70vh;
   padding-bottom: 96px;
+  scroll-margin-top: 67px; /* lo que miden las pestañas fijas: al recibir el foco no queda debajo */
 }
 .vista-datos .panel-bloque {
   padding-top: 56px;
@@ -2231,8 +2236,10 @@ p {
     scale: 1.04;
   }
 }
-/* Las etiquetas solo caben con la foto apaisada: en pantallas más cuadradas pisarían el texto */
-@media (max-aspect-ratio: 3/2) {
+/* Las etiquetas solo caben con la foto apaisada: con la portada más cuadrada (pantalla alta, o letra más
+   grande o más espaciada, que la alargan) la foto se recorta y quedarían cortadas o pisarían el texto.
+   Se mide la portada, no la ventana (WCAG 1.4.12): por debajo de 5/3, la etiqueta de la derecha no cabe. */
+@container (max-aspect-ratio: 5/3) {
   .escena__guia,
   .escena__punto,
   .escena__etiqueta {

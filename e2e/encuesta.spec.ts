@@ -56,6 +56,10 @@ async function responder(page: Page, alLlegar?: (i: number) => Promise<void>) {
     await expect(page.locator("#enc-progreso")).toHaveText(progreso(i, total));
     await alLlegar?.(i);
     const grupos = page.locator("fieldset.enc-pregunta");
+    // Con una sola pregunta en la pantalla (contando las que aparecen al contestar otra), tocar la
+    // respuesta pasa sola a la siguiente; si no, con el botón. Se mira antes de tocar: después, con el
+    // ordenador cargado, puede verse ya la pantalla siguiente.
+    const una = (await page.locator(".enc-paso .enc-pregunta").count()) === 1 && !(await page.locator(".enc-paso select, .enc-paso input[type=number]").count());
     let tocada = false;
     for (let g = 0; g < (await grupos.count()); g++) {
       if (await grupos.nth(g).locator("input:checked").count()) continue;
@@ -65,8 +69,6 @@ async function responder(page: Page, alLlegar?: (i: number) => Promise<void>) {
     for (const lista of await page.locator(".enc-paso select:visible").all()) await lista.selectOption({ index: 1 });
     for (const numero of await page.locator(".enc-paso input[type=number]:visible").all()) await numero.fill("12");
     if (i === total) break;
-    // Con una sola pregunta, tocar la respuesta pasa sola a la siguiente; si no, con el botón.
-    const una = (await grupos.count()) === 1 && !(await page.locator(".enc-paso select, .enc-paso input[type=number]").count());
     if (!(una && tocada)) await page.locator("button[type=submit]").click();
   }
   await page.clock.fastForward(15_000);
@@ -201,9 +203,13 @@ test("un cartel que la base no conoce no pierde la respuesta; un código ajeno e
 test("no deja avanzar sin responder y lo dice; un programa que rellena el campo trampa no envía nada", async ({ page }) => {
   const r = await abrir(page, "/playas/ejemplo/encuesta/");
   await page.getByRole("button", { name: "Empezar" }).click();
+  // El lector de pantalla no dice «Falta esta respuesta» antes de contestar; después, sí.
+  const zona = page.getByRole("group", { name: /zona/ });
+  await expect(zona).toHaveAccessibleDescription("");
   await page.locator("button[type=submit]").click();
   await expect(page.getByRole("alert")).toHaveText("Falta una respuesta.");
   await expect(page.locator(".enc-pregunta--falta .enc-error")).toHaveText("Falta esta respuesta.");
+  await expect(zona).toHaveAccessibleDescription("Falta esta respuesta.");
   await expect(page.locator('input[name="contexto.zona"]').first()).toBeFocused();
   expect(await axe(page)).toEqual([]);
   // El plano elige la zona en la lista.

@@ -145,6 +145,13 @@
 .informe-tabla td {
   font-variant-numeric: tabular-nums;
 }
+/* En un móvil de 320 px, la tabla se salía 4 px (WCAG 1.4.10); en papel no cambia nada. */
+@media screen and (max-width: 400px) {
+  .informe-tabla th,
+  .informe-tabla td {
+    padding-inline: 1mm;
+  }
+}
 .informe-grafico {
   break-inside: avoid;
   margin: 0 0 8mm;

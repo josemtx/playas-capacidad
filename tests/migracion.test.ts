@@ -5,7 +5,8 @@ import type { PGlite } from "@electric-sql/pglite";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, test, vi } from "vitest";
-import { comprobarCierre, exportar, exportarPlaya, lectorLocal, lectorNube, type Lector } from "../scripts/exportar-agregados.ts";
+import { comprobarCierre, exportar, exportarPlaya, fechar, lectorLocal, lectorNube, type Lector } from "../scripts/exportar-agregados.ts";
+import type { Agregados } from "../src/datos/agregados.ts";
 import { CAMPANA, DATOS_PILOTO, sqlEstudio } from "../scripts/migracion/estudio-tfm.ts";
 import { leerPlaya } from "../scripts/playas.ts";
 import { sqlPlaya } from "../scripts/sql.ts";
@@ -39,6 +40,17 @@ const publicado = async (pregunta: string) => {
   );
   return { total: r.rows[0]?.n_total ?? 0, de: (...ops: string[]) => r.rows.filter((x) => ops.includes(x.opcion)).reduce((s, x) => s + x.n_opcion, 0) };
 };
+
+// «Actualizado el…» del panel (ADR-018): la fecha solo se mueve cuando cambia alguna cifra publicada.
+test("la fecha de actualización solo cambia con las cifras, y las campañas cerradas no la llevan", () => {
+  const ag = (fin: string | null, n: number): Agregados => ({ playa: "p", campana: { id: "c", nombre: "C", inicio: "2026-12-01", fin, cuestionario: "q" }, total: { espacio: { n, op: { amplio: n } } }, meses: {}, zonas: {}, cruces: {} });
+  const primera = fechar(ag(null, 10), undefined, "2026-12-01");
+  expect(primera.campana.actualizado).toBe("2026-12-01");
+  expect(fechar(ag(null, 10), primera, "2026-12-05").campana.actualizado).toBe("2026-12-01"); // nada nuevo publicado
+  expect(fechar(ag(null, 20), primera, "2026-12-05").campana.actualizado).toBe("2026-12-05"); // una tanda nueva
+  expect(fechar(ag("2026-12-31", 20), primera, "2026-12-05").campana.actualizado).toBe("2026-12-05"); // aún abierta
+  expect("actualizado" in fechar(ag("2026-12-31", 20), primera, "2027-01-02").campana).toBe(false); // cerrada
+});
 
 describe.skipIf(!hayDatos)("migración del estudio del Confital", () => {
   beforeAll(async () => {
