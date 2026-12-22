@@ -35,6 +35,10 @@ describe("páginas de la web", () => {
       expect(soloPanel[ruta], ruta).not.toContain("pruebas.supabase.co");
       expect(todo[ruta], ruta).toContain("pruebas.supabase.co");
     }
+    // La figura del artículo (ADR-025), igual, y solo en su playa
+    expect(soloPanel["playas/confital/datos/index.html"]).not.toContain("pruebas.supabase.co");
+    expect(todo["playas/confital/datos/index.html"]).toContain("connect-src 'self' https://pruebas.supabase.co;");
+    expect(todo["playas/ejemplo/datos/index.html"]).not.toContain("pruebas.supabase.co");
   });
 
   test("ninguna página deja huecos de la plantilla sin rellenar", () => {

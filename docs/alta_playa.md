@@ -20,6 +20,7 @@
    - **`public/img/<id>/portada.webp`:** la imagen fija de la portada en el móvil;
    - **`geo/`:** capas de procedencia (barrios, municipios, zona destacada y líneas de flujo), cada rasgo **solo con `nombre`** y su geometría: nunca recuentos;
    - **`propuesta.json`** e **`img/`:** si hay una propuesta de actuación con su ruta y sus carteles.
+   - **`articulo.json`:** solo si un artículo científico enlaza a la web: nombres y colores de las unidades en su figura y el mapa de situación; con sus respuestas en `datos/articulo/<id>.json` (ADR-025; ejemplo, el del Confital).
 9. **Encuesta** (ver también `docs/nube.md`):
    - en `playa.json`, un `prefijo` de 2 a 4 letras para los códigos de sus carteles (p. ej. `"CF"`) y los `modulos` que añaden preguntas (`bano_no_recomendado`, `acceso_rodado_cerrado`);
    - si su isla aún no tiene lista de lugares, crear `config/lugares/<isla>.json` con sus municipios y los barrios del municipio de la playa (lo que no esté en la lista se elige como «Otro»);

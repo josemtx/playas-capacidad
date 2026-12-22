@@ -259,3 +259,19 @@ Aprobado por Jose («otras zonas», 30/11/2026). *Descartado:* tapar también el
 - Todo lo de una playa de demostración lo dice: su ficha de la portada y su página llevan «Demostración · datos simulados»; cada cifra, «Dato simulado»; sus páginas de detalle y de datos, la etiqueta junto a la miga; su campaña se llama «Demostración…» y su pie lo explica. Un test comprueba que solo las playas de demostración tienen campañas «Demostración…».
 - Los datos simulados **nunca** se cargan en la nube: el generador se niega con una playa que no sea de demostración y no tiene forma de conectarse a Supabase. La exportación desde la nube no toca los archivos de las campañas que no están allí, así que no los borra.
 - En la portada, primero la playa destacada, después las de estudio y al final las de demostración.
+
+## ADR-025 · La figura del artículo se descarga de la web, con todas las respuestas (22/12/2026)
+
+**Decisión.** La tarjeta «Saturación y comodidad, zona por zona» del panel de datos ofrece, en las playas que tienen `articulo.json`, «Descargar la versión del artículo (PDF)»: una lámina A4 apaisada y vectorial con la situación, el mapa de unidades ambientales y la saturación percibida por unidad (filas) y franja del día (columnas). Salen **todas las unidades y todas las respuestas, sin el mínimo de 10** del resto de la web (Jose, 22/12/2026: «para este gráfico de carácter técnico-investigador vamos a obviar lo de las 10 respuestas como mínimo»). Al pulsar, el navegador pide a la base las últimas respuestas y pone la fecha de hoy; si la página no está conectada o la base no responde en 10 segundos, usa las que trae la web, pone la fecha de esas y lo dice en pantalla.
+
+**Por qué.** Lo pidió Jose: el artículo enlaza a una figura que sigue creciendo. Es un botón aparte porque a quien visita la web no le aporta nada. El conteo de personas de la figura original se quita: exigiría contar cada día. *Descartado:* publicar un PDF ya hecho (no se actualiza) y mantener el mínimo de 10 (tres de las cinco filas salían vacías).
+
+**Consecuencias.**
+- **Es la única excepción a ADR-004, 016 y 018**, y se queda en lo mínimo: cuántas personas eligieron cada nivel de saturación en cada unidad y franja. Ni días, ni otras preguntas, ni nada de quien responde. La figura original del artículo ya bajaba a una persona por día, unidad y franja.
+- Las respuestas del estudio van en `datos/articulo/confital.json`, que escribe `scripts/figura-estudio.ts` con los datos del piloto (fuera del repositorio). Un test comprueba que no lleva nada más.
+- Las de las campañas en curso las da `figura_articulo()` (migración 0017), solo para las playas cuyo estudio tiene un artículo (`estudio.articulo`). Sin tandas de 10, quien descargue la figura justo antes y después de que alguien responda puede saber qué nivel de saturación eligió esa persona.
+- **Falta para que se actualice sola en la web publicada:** aplicar la migración 0017 en la nube y que Jose apruebe que la página de datos del Confital consulte la base al pulsar (el 3/12 decidió que solo el panel de gestión). Hasta entonces se genera sin la dirección de la base y la figura lleva las respuestas del estudio, con su fecha.
+- **Se suman las campañas de la playa** (el estudio y las que vengan), que comparten franjas y niveles (hay un test), aunque no el enunciado exacto. El pie las nombra con sus fechas. Por validar con Adrián.
+- Los «Depósitos sedimentarios costeros» de la encuesta van a la unidad E, que en el artículo se llama igual; en el resto de la web siguen sin zona. La «Zona de surf» va a A1, y el pie lo dice.
+- `articulo.json` lleva los nombres y colores de las unidades en el artículo, que no siempre son los de la web, y el mapa de situación, calcado de la figura original.
+- pdf-lib pasa a ser dependencia de la web, en un archivo aparte (426 kB, 179 comprimido) que solo se descarga al pulsar. El texto usa Helvetica, que los lectores de PDF ya traen: no va incrustada.

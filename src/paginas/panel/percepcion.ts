@@ -7,6 +7,7 @@ import { s, tablaAccesible } from "../../graficos/graficos.ts";
 import type { ConfigPlaya } from "../../nucleo/config.ts";
 import { pregunta, rellenar, type Cuestionario } from "../../nucleo/cuestionario.ts";
 import { PALETA, SEMAFORO } from "../../web/paleta.ts";
+import { descargaArticulo } from "./articulo.ts";
 
 const TEXTO = ["#fff", PALETA.tinta, PALETA.tinta, PALETA.tinta, "#fff"]; // el de más contraste con cada color del SEMAFORO (≥ 4,5:1)
 // Color de la respuesta i de una escala de n (de lo mejor a lo peor), como en el resto del panel.
@@ -39,17 +40,19 @@ const barra = (r: Recuento, escala: Escala) => {
 
 // Proyección plana (equirrectangular con el coseno de la latitud): a la escala de una playa no se
 // distingue de Mercator y evita una dependencia.
-type Geometria = { type: string; coordinates: number[][][] | number[][][][] };
+export type Geometria = { type: string; coordinates: number[][][] | number[][][][] };
 const anillos = (g: Geometria) => (g.type === "Polygon" ? (g.coordinates as number[][][]) : g.type === "MultiPolygon" ? (g.coordinates as number[][][][]).flat() : []);
-function proyeccion(encuadre: Geometria[], ancho: number, alto: number, margen = 10) {
+export function proyeccion(encuadre: Geometria[], ancho: number, alto: number, margen = 10) {
   const puntos = encuadre.flatMap((g) => anillos(g).flat());
-  const k = Math.cos((puntos.reduce((a, p) => a + p[1], 0) / puntos.length) * (Math.PI / 180));
+  const lat = (puntos.reduce((a, p) => a + p[1], 0) / puntos.length) * (Math.PI / 180), k = Math.cos(lat);
   let [x0, x1, y0, y1] = [Infinity, -Infinity, Infinity, -Infinity];
   for (const [lon, lat] of puntos) [x0, x1, y0, y1] = [Math.min(x0, lon * k), Math.max(x1, lon * k), Math.min(y0, -lat), Math.max(y1, -lat)];
   const e = Math.min((ancho - 2 * margen) / (x1 - x0), (alto - 2 * margen) / (y1 - y0));
   const [ox, oy] = [(ancho - e * (x1 - x0)) / 2, (alto - e * (y1 - y0)) / 2];
-  return (g: Geometria) =>
+  const camino = (g: Geometria) =>
     anillos(g).map((a) => `M${a.map(([lon, lat]) => `${(ox + (lon * k - x0) * e).toFixed(1)},${(oy + (-lat - y0) * e).toFixed(1)}`).join("L")}Z`).join("");
+  // Un grado de latitud, en metros (elipsoide), para la barra de escala.
+  return Object.assign(camino, { porMetro: e / (111133 - 560 * Math.cos(2 * lat)) });
 }
 
 export function percepcionPorZona(rejilla: Element, ag: Agregados, config: ConfigPlaya, cuestionario: Cuestionario) {
@@ -85,6 +88,7 @@ export function percepcionPorZona(rejilla: Element, ag: Agregados, config: Confi
     h("p", "tarjeta__destacado", "Elige una zona. Verás cuánta gente sentían a su alrededor y cómo de cómodos estaban quienes respondieron allí, en todo el día y en cada franja."),
     cuerpo,
     leyenda,
+    ...descargaArticulo(config, cuestionario),
   );
   rejilla.append(art);
   requestAnimationFrame(() => art.classList.add("visible"));

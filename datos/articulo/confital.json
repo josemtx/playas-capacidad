@@ -1,0 +1,88 @@
+[
+  {
+    "id": "confital-estudio-tfm",
+    "nombre": "Encuesta del estudio",
+    "inicio": "2025-12-30",
+    "fin": "2026-04-21",
+    "recuentos": {
+      "A1": {
+        "mediodia": {
+          "muy_bajo": 2,
+          "adecuado": 1
+        }
+      },
+      "C": {
+        "manana": {
+          "muy_bajo": 5,
+          "bajo": 5,
+          "adecuado": 9,
+          "alto": 6
+        },
+        "mediodia": {
+          "muy_bajo": 1,
+          "bajo": 5,
+          "adecuado": 7,
+          "alto": 5,
+          "muy_alto": 1
+        },
+        "tarde": {
+          "muy_bajo": 8,
+          "bajo": 9,
+          "adecuado": 8,
+          "alto": 1
+        }
+      },
+      "D": {
+        "manana": {
+          "muy_bajo": 14,
+          "bajo": 18,
+          "adecuado": 20,
+          "alto": 1
+        },
+        "mediodia": {
+          "muy_bajo": 6,
+          "bajo": 2,
+          "adecuado": 1
+        },
+        "tarde": {
+          "muy_bajo": 1,
+          "bajo": 4,
+          "adecuado": 8,
+          "alto": 4
+        }
+      },
+      "E": {
+        "manana": {
+          "bajo": 1,
+          "alto": 1
+        },
+        "mediodia": {
+          "bajo": 1
+        }
+      },
+      "F": {
+        "manana": {
+          "muy_bajo": 2,
+          "bajo": 3,
+          "adecuado": 3
+        },
+        "mediodia": {
+          "bajo": 1,
+          "adecuado": 1
+        },
+        "tarde": {
+          "muy_bajo": 3,
+          "bajo": 2,
+          "adecuado": 1,
+          "alto": 1,
+          "muy_alto": 1
+        }
+      },
+      "G": {
+        "manana": {
+          "bajo": 1
+        }
+      }
+    }
+  }
+]

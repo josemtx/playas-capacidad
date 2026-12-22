@@ -22,7 +22,7 @@ type Fila = Record<string, string | number | null>;
 // Zona que eligió quien respondía → unidad de la zonificación nueva.
 // [Pendiente de Adrián] «Zona de surf» no distingue A1 y A2 (se asigna A1); «Depósitos sedimentarios
 // costeros» no tiene unidad en la zonificación nueva (queda sin zona).
-const UNIDAD: Record<string, string | null> = {
+export const UNIDAD: Record<string, string | null> = {
   "Pasarela de madera": "D",
   "Área de reposo": "C",
   "Pista de tierra": "F",

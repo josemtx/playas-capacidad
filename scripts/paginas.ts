@@ -498,6 +498,8 @@ export function paginas(api?: Api, formularios = true): Record<string, string> {
   const web = leerWeb();
   const infos = idsPlayas().map(infoPlaya);
   const salida: Record<string, string> = paginasWeb(web, infos);
+  const conApi = api?.url && api.clave ? { url: api.url.replace(/\/$/, ""), clave: api.clave } : null;
+  const huecosApi = (a: Api | null) => ({ api: a ? new URL(a.url).origin : "", api_json: JSON.stringify(a).replace(/</g, "\\u003c") });
   for (const info of infos) {
     const { id, playa, historia, si } = info;
     const corto = playa.nombre.replace(/^(El|La|Los|Las) /, "");
@@ -541,16 +543,20 @@ export function paginas(api?: Api, formularios = true): Record<string, string> {
         plano: svgZonas(info.config),
       });
 
-    // Su panel de datos (playas/<id>/datos/): el apartado «Qué opina quien la visita».
-    salida[`${SALIDA}/${id}/datos/index.html`] = rellenar(plantilla("panel/pagina.html"), { ...datos, raiz }, {
+    // Su panel de datos (playas/<id>/datos/): el apartado «Qué opina quien la visita». Si la playa tiene la
+    // figura del artículo, lleva la dirección de la base, para pedirle las últimas respuestas al descargarla
+    // (ADR-025). En la web publicada, tampoco, hasta que Jose lo apruebe.
+    const deArticulo = huecosApi(formularios && existsSync(join(RAIZ_PLAYAS, id, "articulo.json")) ? conApi : null);
+    salida[`${SALIDA}/${id}/datos/index.html`] = rellenar(plantilla("panel/pagina.html"), { ...datos, raiz, api: deArticulo.api }, {
+      api_json: deArticulo.api_json,
       cabecera: cabecera(raiz, "playas", "../#participa", [{ texto: "Playas", href: `${raiz}#playas` }, { texto: playa.nombre, href: "../" }, { texto: "Qué opina quien la visita" }], aviso),
       pie: pie(web, raiz, info),
     });
   }
   // El panel de gestión (uno para todas las playas): sin datos de ninguna, solo dónde está la base.
-  const conApi = api?.url && api.clave ? { url: api.url.replace(/\/$/, ""), clave: api.clave } : null;
-  salida["gestion/index.html"] = rellenar(plantilla("gestion/pagina.html"), { raiz: "../", api: conApi ? new URL(conApi.url).origin : "" }, {
-    api_json: JSON.stringify(conApi).replace(/</g, "\\u003c"),
+  const deGestion = huecosApi(conApi);
+  salida["gestion/index.html"] = rellenar(plantilla("gestion/pagina.html"), { raiz: "../", api: deGestion.api }, {
+    api_json: deGestion.api_json,
     planos: idsPlayas().map((id) => `<template data-plano="${id}">${planoGestion(id, "../")}</template>`).join("\n    "),
   });
   return salida;

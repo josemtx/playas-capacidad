@@ -4,7 +4,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; object-src 'none'; base-uri 'self'" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' {{api}}; object-src 'none'; base-uri 'self'" />
     <title>Panel de datos · {{nombre}}</title>
     <meta name="description" content="Resultados de la encuesta de percepción {{del}}: quién viene, por qué, cómo usa el espacio, cómo se siente y qué mejoraría." />
     <meta name="theme-color" content="#0038FF" />
@@ -42,6 +42,7 @@
 
 {{{pie}}}
 
+    <script type="application/json" data-api>{{{api_json}}}</script>
     <script type="module" src="/src/paginas/panel/main.ts"></script>
   </body>
 </html>

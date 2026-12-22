@@ -190,6 +190,22 @@ describe("el público responde solo por responder()", () => {
     await responder(primera); // un reintento de algo ya guardado no es un rechazo
   });
 
+  // La excepción al mínimo de 10 (ADR-025): solo la saturación por unidad y franja, y solo donde hay artículo.
+  test("la figura del artículo da todas las respuestas del Confital, y ninguna de una playa sin artículo", async () => {
+    await db.exec("begin");
+    try {
+      await db.exec("delete from respuesta"); // las de otras pruebas; se deshace al final
+      await db.exec(respuesta("cf-2026", null, hace(0), { saturacion: "alto" }, "D") + respuesta("cf-2026", null, hace(0), { saturacion: "bajo", espacio: "amplio" }, null) + respuesta("cf-2026", null, hace(0), { espacio: "amplio" }, "D") + respuesta("ejemplo-prueba", null, hace(0), { saturacion: "alto" }));
+      const figura = (playa: string) => como(db, "anon", async () => (await db.query<{ id: string; unidad: string; opcion: string; n: number }>("select * from figura_articulo($1)", [playa])).rows);
+      const filas = await figura("confital");
+      expect(filas.map((f) => [f.id, f.unidad, f.opcion, f.n])).toEqual([["cf-2026", "", "bajo", 1], ["cf-2026", "D", "alto", 1]]);
+      expect(Object.keys(filas[0])).toEqual(["id", "nombre", "inicio", "fin", "unidad", "franja", "opcion", "n"]);
+      expect(await figura("ejemplo")).toEqual([]);
+    } finally {
+      await db.exec("rollback");
+    }
+  });
+
   test("no puede escribir en las tablas, ni una fila ni muchas, ni leer lo que no es público", async () => {
     const fila = respuesta("ejemplo-prueba", null, hace(0), { espacio: "muy_amplio" });
     await expect(como(db, "anon", () => db.exec(fila))).rejects.toThrow(/permission denied/);

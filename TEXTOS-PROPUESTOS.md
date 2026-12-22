@@ -137,3 +137,15 @@ Ningún texto visible cambia; solo se añade, donde ahora sale la foto aérea, s
 | # | Dónde | Texto actual | Propuesto | Motivo |
 |---|---|---|---|---|
 | 43 | Panel de gestión, conflictos, cuando no hay ninguno | (nada: la vista sale vacía) | «No hay conflictos.» | Reportes y lugares ya lo dicen cuando están vacíos |
+
+## Figura del artículo (22 dic 2026)
+
+**#65 y #66: aprobados por Jose (22 dic 2026). #67: cambiado según sus indicaciones** (todas las unidades, todas las respuestas, sin mínimo de 10). Publicados el mismo día. **#68 y #69, pendientes de su OK.**
+
+| # | Dónde | Texto actual | Propuesto | Motivo |
+|---|---|---|---|---|
+| 65 | Panel de datos del Confital › Cómo se siente › al pie de «Saturación y comodidad, zona por zona» | — | «¿Vienes del artículo científico? Aquí tienes su figura, con las últimas respuestas publicadas. Es una lámina técnica: para ver los resultados, basta con lo de arriba.» y el botón «Descargar la versión del artículo (PDF)» | Que solo la descargue quien la busca |
+| 66 | Debajo del botón, al pulsarlo | — | «Comprobando si hay respuestas nuevas…» → «Descargado, con las respuestas a 22 de diciembre de 2026.» Sin conexión con la base: «Descargado, pero no se ha podido comprobar si hay respuestas nuevas: lleva las publicadas hasta el 21 de abril de 2026.» Si falla: «No se ha podido crear el PDF. Prueba otra vez dentro de un rato.» | Decir siempre de cuándo son las cifras |
+| 67 | En la lámina | Las jornadas («Viernes 7 y sábado 13 de marzo de 2026 · Alta afluencia»…) y «210 personas» | «Percepción de saturación · A día 21 de abril de 2026»; columnas «Mañana», «Mediodía», «Tarde» y «Todo el día»; las 8 unidades, con sus nombres en la figura de Adrián; «Sin unidad», solo si alguien no dijo su zona; las leyendas de la figura original («Sin encuestas», «16 o más personas»…); y el pie: «174 respuestas: todas las recibidas, también donde son muy pocas. Dentro de cada círculo, cuántas personas eligieron cada opción. La encuesta del estudio no distinguía las dos zonas de surf: sus 3 respuestas están en A1. Fuente: Encuesta del estudio (30/12/2025–21/4/2026).» | Ya no va por jornadas y salen todas las respuestas |
+| 68 | Panel de datos › entradilla de arriba | «Los grupos de menos de 10 respuestas no se publican, para que nadie pueda ser reconocido.» | En el Confital: «Los grupos de menos de 10 respuestas no se publican, para que nadie pueda ser reconocido, salvo en la figura del artículo, que solo cuenta cómo de llena veían cada zona.» | Con la figura, la frase ya no es cierta del todo |
+| 69 | El proyecto › privacidad | «Solo publicamos resultados de conjunto: los grupos de menos de 10 respuestas no se muestran, para que nadie pueda ser reconocido.» | «Solo publicamos resultados de conjunto: los grupos de menos de 10 respuestas no se muestran, para que nadie pueda ser reconocido, salvo en la figura del artículo científico del Confital, que solo cuenta cómo de llena veían cada zona.» | Lo mismo. También afecta al borrador de la política de privacidad (`docs/legal/politica_privacidad.md`, §6), que aún no está publicada |

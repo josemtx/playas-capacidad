@@ -1704,13 +1704,30 @@ p {
   color: var(--azul);
   background: var(--azul-suave);
   padding: 8px 14px;
+  border: 0;
   border-radius: var(--r-pequeno);
+  font-family: inherit;
+  cursor: pointer;
 }
 .boton-descarga:hover {
   background: color-mix(in oklch, var(--azul-suave), var(--azul) 12%);
 }
 
 /* Percepción por unidades */
+.percepcion__articulo {
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid var(--linea);
+  font-size: var(--t-pequeno);
+  color: var(--gris);
+}
+.percepcion__articulo p {
+  max-width: 70ch;
+  margin: 0 0 10px;
+}
+.percepcion__articulo [role="status"]:not(:empty) {
+  margin: 10px 0 0;
+}
 .percepcion__cuerpo {
   display: grid;
   grid-template-columns: minmax(220px, 300px) minmax(0, 1fr);
