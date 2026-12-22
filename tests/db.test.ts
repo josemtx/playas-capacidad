@@ -190,16 +190,16 @@ describe("el público responde solo por responder()", () => {
     await responder(primera); // un reintento de algo ya guardado no es un rechazo
   });
 
-  // La excepción al mínimo de 10 (ADR-025): solo la saturación por unidad y franja, y solo donde hay artículo.
-  test("la figura del artículo da todas las respuestas del Confital, y ninguna de una playa sin artículo", async () => {
+  // La excepción al mínimo de 10 (ADR-025): solo saturación y comodidad por unidad y franja, y solo donde hay artículo.
+  test("las figuras del artículo dan todas las respuestas del Confital, y ninguna de una playa sin artículo", async () => {
     await db.exec("begin");
     try {
       await db.exec("delete from respuesta"); // las de otras pruebas; se deshace al final
-      await db.exec(respuesta("cf-2026", null, hace(0), { saturacion: "alto" }, "D") + respuesta("cf-2026", null, hace(0), { saturacion: "bajo", espacio: "amplio" }, null) + respuesta("cf-2026", null, hace(0), { espacio: "amplio" }, "D") + respuesta("ejemplo-prueba", null, hace(0), { saturacion: "alto" }));
-      const figura = (playa: string) => como(db, "anon", async () => (await db.query<{ id: string; unidad: string; opcion: string; n: number }>("select * from figura_articulo($1)", [playa])).rows);
+      await db.exec(respuesta("cf-2026", null, hace(0), { saturacion: "alto" }, "D") + respuesta("cf-2026", null, hace(0), { saturacion: "bajo", comodidad: "comodo", espacio: "amplio" }, null) + respuesta("cf-2026", null, hace(0), { espacio: "amplio" }, "D") + respuesta("ejemplo-prueba", null, hace(0), { saturacion: "alto" }));
+      const figura = (playa: string) => como(db, "anon", async () => (await db.query<{ id: string; pregunta: string; unidad: string; opcion: string; n: number }>("select * from figura_articulo($1)", [playa])).rows);
       const filas = await figura("confital");
-      expect(filas.map((f) => [f.id, f.unidad, f.opcion, f.n])).toEqual([["cf-2026", "", "bajo", 1], ["cf-2026", "D", "alto", 1]]);
-      expect(Object.keys(filas[0])).toEqual(["id", "nombre", "inicio", "fin", "unidad", "franja", "opcion", "n"]);
+      expect(filas.map((f) => [f.id, f.pregunta, f.unidad, f.opcion, f.n])).toEqual([["cf-2026", "comodidad", "", "comodo", 1], ["cf-2026", "saturacion", "", "bajo", 1], ["cf-2026", "saturacion", "D", "alto", 1]]);
+      expect(Object.keys(filas[0])).toEqual(["id", "nombre", "inicio", "fin", "pregunta", "unidad", "franja", "opcion", "n"]);
       expect(await figura("ejemplo")).toEqual([]);
     } finally {
       await db.exec("rollback");

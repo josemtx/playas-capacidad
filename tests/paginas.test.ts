@@ -27,7 +27,7 @@ describe("páginas de la web", () => {
     );
   });
 
-  test("en la web publicada (solo el panel), la encuesta y el aviso de problemas no llevan la dirección de la base", () => {
+  test("en la web publicada, la encuesta y el aviso de problemas no llevan la dirección de la base", () => {
     const api = { url: "https://pruebas.supabase.co", clave: "sb_publishable_pruebas" };
     const soloPanel = paginas(api, false), todo = paginas(api);
     expect(soloPanel["gestion/index.html"]).toContain('"url":"https://pruebas.supabase.co"');
@@ -35,10 +35,13 @@ describe("páginas de la web", () => {
       expect(soloPanel[ruta], ruta).not.toContain("pruebas.supabase.co");
       expect(todo[ruta], ruta).toContain("pruebas.supabase.co");
     }
-    // La figura del artículo (ADR-025), igual, y solo en su playa
-    expect(soloPanel["playas/confital/datos/index.html"]).not.toContain("pruebas.supabase.co");
-    expect(todo["playas/confital/datos/index.html"]).toContain("connect-src 'self' https://pruebas.supabase.co;");
-    expect(todo["playas/ejemplo/datos/index.html"]).not.toContain("pruebas.supabase.co");
+    // Las figuras del artículo (ADR-025) sí consultan la base, solo en su playa, y la página dice que son la excepción
+    for (const p of [soloPanel, todo]) {
+      expect(p["playas/confital/datos/index.html"]).toContain("connect-src 'self' https://pruebas.supabase.co;");
+      expect(p["playas/confital/datos/index.html"]).toContain("salvo en las figuras del artículo");
+      expect(p["playas/ejemplo/datos/index.html"]).not.toContain("pruebas.supabase.co");
+      expect(p["playas/ejemplo/datos/index.html"]).toContain("para que nadie pueda ser reconocido.</p>");
+    }
   });
 
   test("ninguna página deja huecos de la plantilla sin rellenar", () => {

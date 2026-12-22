@@ -49,7 +49,7 @@ npm run datos:nube                                             # lo mismo desde 
 - Los conflictos sensibles solo salen como recuento por zona.
 - Un reporte validado no se publica por estarlo: solo las frases que el personal técnico marca como cita (`cita_publica`) salen en `v_citas_publicas`, y nunca las de conflictos sensibles.
 - El personal técnico (rol `authenticated`) ve lo de su municipio (`usuario_rol`).
-- La web pública no consulta la base: incluye al compilar los agregados de `datos/agregados/`, exportados como el público (ADR-008). Solo el panel de gestión (`/gestion/`) se conecta a ella, con la cuenta de cada persona (ADR-019). La encuesta y el aviso de problemas publicados no envían nada hasta validar el texto legal (B-04; `docs/publicar.md`). Si cambian las vistas o los datos, hay que volver a exportar (un test lo comprueba cuando están los datos del piloto).
+- La web pública no consulta la base: incluye al compilar los agregados de `datos/agregados/`, exportados como el público (ADR-008). Solo se conectan a ella el panel de gestión (`/gestion/`), con la cuenta de cada persona (ADR-019), y las figuras del artículo del Confital, al descargarlas (ADR-025). La encuesta y el aviso de problemas publicados no envían nada hasta validar el texto legal (B-04; `docs/publicar.md`). Si cambian las vistas o los datos, hay que volver a exportar (un test lo comprueba cuando están los datos del piloto).
 
 ## Encuesta
 

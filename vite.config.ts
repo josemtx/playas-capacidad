@@ -8,7 +8,7 @@ import { escribirPaginas } from "./scripts/paginas.ts";
 // El formulario de cada playa envía a la API de la base: su dirección y su clave pública llegan del
 // entorno (plataforma/.env en local; secretos en la CI) y van dentro de la página, como en cualquier
 // web que use Supabase. Con SUPABASE_SOLO_PANEL=1 (la web publicada, hasta validar el texto legal:
-// B-04) solo las usa el panel de gestión. No se lee ninguna otra variable.
+// B-04) solo las usan el panel de gestión y las figuras del artículo (ADR-025). No se lee ninguna otra variable.
 const { SUPABASE_URL: url = "", SUPABASE_CLAVE_PUBLICA: clave = "", SUPABASE_SOLO_PANEL: soloPanel = "" } = loadEnv("", process.cwd(), "SUPABASE_");
 const paginas = escribirPaginas({ url, clave }, soloPanel !== "1");
 

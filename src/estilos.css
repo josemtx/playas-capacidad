@@ -1729,6 +1729,14 @@ p {
   max-width: 70ch;
   margin: 0 0 10px;
 }
+.percepcion__descargas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.percepcion__descargas button {
+  text-align: left;
+}
 .percepcion__articulo [role="status"]:not(:empty) {
   margin: 10px 0 0;
 }

@@ -491,8 +491,8 @@ function paginaPlaya(web: Web, info: Info, encuesta: boolean) {
 }
 
 // Ruta de cada página generada → su HTML. Con «formularios» a false (la web publicada, hasta validar
-// el texto legal: B-04), solo el panel de gestión lleva la dirección de la base: la encuesta y el
-// aviso de problemas se generan, pero no envían nada.
+// el texto legal: B-04), la encuesta y el aviso de problemas se generan sin la dirección de la base y no
+// envían nada: solo la llevan el panel de gestión y la página con las figuras del artículo (ADR-025).
 export function paginas(api?: Api, formularios = true): Record<string, string> {
   const plantilla = (ruta: string) => leer(join("src/paginas", ruta));
   const web = leerWeb();
@@ -543,11 +543,12 @@ export function paginas(api?: Api, formularios = true): Record<string, string> {
         plano: svgZonas(info.config),
       });
 
-    // Su panel de datos (playas/<id>/datos/): el apartado «Qué opina quien la visita». Si la playa tiene la
-    // figura del artículo, lleva la dirección de la base, para pedirle las últimas respuestas al descargarla
-    // (ADR-025). En la web publicada, tampoco, hasta que Jose lo apruebe.
-    const deArticulo = huecosApi(formularios && existsSync(join(RAIZ_PLAYAS, id, "articulo.json")) ? conApi : null);
-    salida[`${SALIDA}/${id}/datos/index.html`] = rellenar(plantilla("panel/pagina.html"), { ...datos, raiz, api: deArticulo.api }, {
+    // Su panel de datos (playas/<id>/datos/): el apartado «Qué opina quien la visita». Si la playa tiene las
+    // figuras del artículo, lleva la dirección de la base, para pedirle las últimas respuestas al descargarlas
+    // (también en la web publicada: solo lee), y dice que no siguen el mínimo de 10 (ADR-025).
+    const conArticulo = existsSync(join(RAIZ_PLAYAS, id, "articulo.json")), deArticulo = huecosApi(conArticulo ? conApi : null);
+    const salvedad = conArticulo ? ", salvo en las figuras del artículo, que solo cuentan cómo de llena y de cómoda veían cada zona" : "";
+    salida[`${SALIDA}/${id}/datos/index.html`] = rellenar(plantilla("panel/pagina.html"), { ...datos, raiz, salvedad, api: deArticulo.api }, {
       api_json: deArticulo.api_json,
       cabecera: cabecera(raiz, "playas", "../#participa", [{ texto: "Playas", href: `${raiz}#playas` }, { texto: playa.nombre, href: "../" }, { texto: "Qué opina quien la visita" }], aviso),
       pie: pie(web, raiz, info),

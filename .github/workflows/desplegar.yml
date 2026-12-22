@@ -29,8 +29,8 @@ jobs:
       - run: npm test
       - run: npm run playa:validar
       # La dirección de la base y su clave pública (las ve cualquiera que abra el panel), solo para el
-      # panel de gestión: la encuesta y el aviso de problemas no envían nada hasta validar el texto
-      # legal (B-04; decisión de Jose, 3/12/2026).
+      # panel de gestión y las figuras del artículo (ADR-025): la encuesta y el aviso de problemas no
+      # envían nada hasta validar el texto legal (B-04; decisiones de Jose, 3/12 y 22/12/2026).
       - run: npm run build
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}

@@ -1,17 +1,22 @@
-// Dibuja en PDF (A4 apaisado, todo vectorial) la lámina del artículo: situación, mapa de unidades
-// ambientales y saturación percibida por unidad y franja. Va aparte porque pdf-lib pesa medio mega: solo
-// se descarga al pedir el PDF.
+// Dibuja en PDF (A4 apaisado, todo vectorial) las láminas del artículo: situación, mapa de unidades
+// ambientales y saturación percibida por unidad y franja, sola o con la comodidad (medio círculo cada una).
+// Va aparte porque pdf-lib pesa medio mega: solo se descarga al pedir el PDF.
 import { arc, pie } from "d3-shape";
 import { clip, closePath, endPath, lineTo, moveTo, PDFDocument, popGraphicsState, pushGraphicsState, rgb, StandardFonts, type PDFFont } from "pdf-lib";
 import type { ConfigPlaya } from "../../nucleo/config.ts";
 import { pregunta, type Cuestionario } from "../../nucleo/cuestionario.ts";
-import { fechaLarga, filas, FRANJA, PREGUNTA, type Articulo, type CampanaFigura, type Celda } from "./articulo.ts";
+import { fechaLarga, filas, FRANJA, type Articulo, type CampanaFigura, type Celda } from "./articulo.ts";
 import { proyeccion, type Geometria } from "./percepcion.ts";
 
 const ANCHO = 841.89, ALTO = 595.28; // A4 en puntos; se dibuja con la y hacia abajo, como en SVG
 const NEGRO = "#1a1a1a", GRIS = "#7f7f7f", BORDE = "#9c9c9c", ISLA = "#cccccc", CABECERA = "#373737", FONDO = "#f4f3ef";
-// De «muy bajo» a «muy alto», con el color de los números que van encima.
-const COLORES = [{ color: "#0b4f96", letra: "#ffffff" }, { color: "#5b9ce0", letra: NEGRO }, { color: "#d4d4d4", letra: NEGRO }, { color: "#ef8a54", letra: NEGRO }, { color: "#a4121f", letra: "#ffffff" }];
+// Los niveles de cada pregunta en el orden del cuestionario, con el color de los números que van encima:
+// de «muy bajo» a «muy alto» y de «muy cómodo» a «muy incómodo».
+const COLORES: Record<string, { color: string; letra: string }[]> = {
+  saturacion: [{ color: "#0b4f96", letra: "#ffffff" }, { color: "#5b9ce0", letra: NEGRO }, { color: "#d4d4d4", letra: NEGRO }, { color: "#ef8a54", letra: NEGRO }, { color: "#a4121f", letra: "#ffffff" }],
+  comodidad: [{ color: "#3c0a6b", letra: "#ffffff" }, { color: "#794fb3", letra: "#ffffff" }, { color: "#a686cf", letra: NEGRO }, { color: "#cdb6e4", letra: NEGRO }, { color: "#eee6f5", letra: NEGRO }],
+};
+type Escala = { codigo: string; texto: string; color: string; letra: string }[];
 const TAMANOS = [{ desde: 16, radio: 16.5, texto: "16 o más personas" }, { desde: 8, radio: 13, texto: "Entre 8 y 15 personas" }, { desde: 4, radio: 10, texto: "Entre 4 y 7 personas" }, { desde: 1, radio: 7, texto: "3 o menos personas" }];
 
 const tinta = (hex: string) => rgb(...([1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255) as [number, number, number]));
@@ -19,12 +24,12 @@ const tinta = (hex: string) => rgb(...([1, 3, 5].map((i) => parseInt(hex.slice(i
 const legible = (t: string) => t.replace(/[^\x20-\x7e\xa0-\xff–—‘’“”…€]/g, "");
 const corta = (d: string) => d.split("-").reverse().map(Number).join("/");
 
-export async function dibujar(articulo: Articulo, config: ConfigPlaya, cuestionario: Cuestionario, campanas: CampanaFigura[], fecha: string): Promise<Uint8Array> {
+export async function dibujar(articulo: Articulo, config: ConfigPlaya, cuestionario: Cuestionario, campanas: CampanaFigura[], fecha: string, preguntas: string[]): Promise<Uint8Array> {
   const opciones = (id: string) => pregunta(cuestionario, id)!.opciones!.map((o) => ({ codigo: o.codigo, texto: o.es }));
-  const ESCALA = opciones(PREGUNTA).map((o, i) => ({ ...o, ...COLORES[i] })), franjas = opciones(FRANJA);
+  const escalas: Escala[] = preguntas.map((p) => opciones(p).map((o, i) => ({ ...o, ...COLORES[p][i] }))), doble = preguntas.length > 1, franjas = opciones(FRANJA);
   const COLUMNAS = [...franjas.map((f) => f.texto), "Todo el día"];
   const pdf = await PDFDocument.create();
-  pdf.setTitle(legible(`Saturación percibida por unidad ambiental y franja del día. ${config.playa.nombre}, a ${fechaLarga(fecha)}`), { showInWindowTitleBar: true });
+  pdf.setTitle(legible(`${doble ? "Saturación y comodidad percibidas" : "Saturación percibida"} por unidad ambiental y franja del día. ${config.playa.nombre}, a ${fechaLarga(fecha)}`), { showInWindowTitleBar: true });
   pdf.setLanguage("es");
   const normal = await pdf.embedFont(StandardFonts.Helvetica), negrita = await pdf.embedFont(StandardFonts.HelveticaBold);
   const hoja = pdf.addPage([ANCHO, ALTO]);
@@ -103,29 +108,38 @@ export async function dibujar(articulo: Articulo, config: ConfigPlaya, cuestiona
   });
 
   // --- Saturación por unidad (filas) y franja (columnas) ---
-  const datos = filas(campanas, articulo.unidades, franjas.map((f) => f.codigo));
+  const datos = filas(campanas, articulo.unidades, franjas.map((f) => f.codigo), preguntas);
   // Las filas se encogen (y los círculos con ellas) si son más de ocho.
   const X = 492, W = 320, COL = 55, X1 = X + W - 4 * COL, Y1 = 60, FILA = Math.min(44, 352 / datos.length), talla = FILA / 44;
   const radio = (n: number) => TAMANOS.find((t) => n >= t.desde)!.radio * talla;
   const centro = (col: number) => X1 + (col + 0.5) * COL;
   caja(X, 14, W, 22, { relleno: CABECERA }, 4);
-  texto("Percepción de saturación", X + 9, 28.5, { tam: 10, color: "#ffffff" });
+  texto(doble ? "Saturación y comodidad" : "Percepción de saturación", X + 9, 28.5, { tam: 10, color: "#ffffff" });
   const sello = `A día ${fechaLarga(fecha)}`, ancho = normal.widthOfTextAtSize(sello, 9) + 12;
   caja(X + W - ancho - 4, 18, ancho, 14, { relleno: "#ffffff" }, 5);
   texto(sello, X + W - ancho + 2, 28.3, { tam: 9 });
 
-  const tarta = (r: Celda, cx: number, cy: number) => {
-    const R = radio(r.n), valores = ESCALA.map((e) => r.op[e.codigo] ?? 0);
-    const trozo = arc<{ startAngle: number; endAngle: number }>().innerRadius(0).outerRadius(R), rotulo = arc<{ startAngle: number; endAngle: number }>().innerRadius(R * 0.66).outerRadius(R * 0.66);
-    pie<number>().sort(null)(valores).forEach((p, i) => {
-      if (!p.data) return;
-      camino(trozo(p)!, { relleno: ESCALA[i].color, borde: "#ffffff", grosor: 0.6, x: cx, y: cy });
+  // Las respuestas de una pregunta, en un círculo entero o en medio (hasta: el ángulo donde acaba, desde arriba).
+  const tarta = (r: Celda, escala: Escala, R: number, cx: number, cy: number, hasta = 2 * Math.PI) => {
+    const medio = R * (R < 8 ? 0.55 : 0.66); // a qué distancia del centro va el número: en los pequeños, más adentro
+    const trozo = arc<{ startAngle: number; endAngle: number }>().innerRadius(0).outerRadius(R), rotulo = arc<{ startAngle: number; endAngle: number }>().innerRadius(medio).outerRadius(medio);
+    const trozos = pie<Escala[number]>().sort(null).endAngle(hasta).value((e) => r.op[e.codigo] ?? 0)(escala).filter((p) => p.value);
+    for (const p of trozos) camino(trozo(p)!, { relleno: p.data.color, borde: "#ffffff", grosor: 0.6, x: cx, y: cy });
+    for (const p of trozos) {
+      const t = String(p.value);
+      if ((p.value / r.n) * Math.abs(hasta) * medio < normal.widthOfTextAtSize(t, 6.5) + 1.6) continue; // no cabe el número
+      const [dx, dy] = p.value === r.n && !doble ? [0, 0] : rotulo.centroid(p);
+      texto(t, cx + dx, cy + dy + 2.3, { tam: 6.5, color: p.data.letra, alin: 0.5 });
+    }
+  };
+  // Saturación a la izquierda y comodidad a la derecha, con lo más lleno y lo más incómodo arriba. Una
+  // mitad sin respuestas queda vacía.
+  const mitades = (celdas: (Celda | undefined)[], R: number, cx: number, cy: number) => {
+    celdas.forEach((r, i) => {
+      if (r) tarta(r, [...escalas[i]].reverse(), R, cx, cy, i ? Math.PI : -Math.PI);
+      else camino(`M0,${-R}A${R},${R},0,0,${i},0,${R}Z`, { borde: BORDE, grosor: 0.6, x: cx, y: cy });
     });
-    pie<number>().sort(null)(valores).forEach((p, i) => {
-      if ((p.data / r.n) * 2 * Math.PI * R * 0.66 < normal.widthOfTextAtSize(String(p.data), 6.5) + 1.6) return; // no cabe el número
-      const [dx, dy] = p.data === r.n ? [0, 0] : rotulo.centroid(p);
-      texto(String(p.data), cx + dx, cy + dy + 2.3, { tam: 6.5, color: ESCALA[i].letra, alin: 0.5 });
-    });
+    linea(cx, cy - R - 0.9, cx, cy + R + 0.9, NEGRO, 0.7);
   };
   const pieY = Y1 + datos.length * FILA;
   caja(X, 40, W, pieY - 40, { relleno: FONDO }, 4);
@@ -141,35 +155,59 @@ export async function dibujar(articulo: Articulo, config: ConfigPlaya, cuestiona
       texto(f.unidad.codigo, X + 30, y + 13.5, { tam: 9, fuente: negrita });
       texto(f.unidad.nombre, X + 8, y + 25, { tam: 7.5, ancho: X1 - X - 10 });
     } else texto("Sin unidad", X + 8, y + 21, { tam: 7.5 });
-    [...f.franjas, f.todo].forEach((r, j) => {
-      const x = centro(j);
-      if (!r) return linea(x - 4, cy, x + 4, cy, BORDE, 0.9);
-      tarta(r, x, cy);
-      texto(`n = ${r.n}`, x, y + 41.6 * talla, { tam: 6.2, alin: 0.5 });
+    f.celdas.forEach((celdas, j) => {
+      const x = centro(j), ns = celdas.map((r) => r?.n ?? 0), personas = Math.max(...ns);
+      if (!personas) return linea(x - 4, cy, x + 4, cy, BORDE, 0.9);
+      if (doble) mitades(celdas, radio(personas), x, cy);
+      else tarta(celdas[0]!, escalas[0], radio(personas), x, cy);
+      texto(`n = ${ns.join(" · ")}`, x, y + 41.6 * talla, { tam: 6.2, alin: 0.5 });
     });
   });
 
   // --- Leyendas ---
-  let y = pieY + 17;
-  texto("Saturación: ¿cómo de lleno estaba el espacio?", X, y, { tam: 9.5, fuente: negrita });
-  [...ESCALA, null].forEach((e, i) => {
-    const x = X + 6 + Math.floor(i / 2) * 82, yy = y + 14 + (i % 2) * 14;
-    if (e) camino("M-4.5,0A4.5,4.5,0,1,1,4.5,0A4.5,4.5,0,1,1,-4.5,0Z", { relleno: e.color, x, y: yy });
-    else linea(x - 4, yy, x + 4, yy, BORDE, 0.9);
-    texto(e?.texto ?? "Sin encuestas", x + 9, yy + 2.9, { tam: 8.5 });
-  });
-  y += 47;
-  texto("N.º de personas encuestadas", X, y, { tam: 9.5, fuente: negrita });
-  const base = y + 9 + 2 * TAMANOS[0].radio * talla;
-  TAMANOS.forEach((t, i) => {
-    const R = t.radio * talla, cx = X + 24, arriba = base - 2 * R, ty = y + 10 + i * 11.5;
-    camino(`M${cx - R},${base - R}A${R},${R},0,1,1,${cx + R},${base - R}A${R},${R},0,1,1,${cx - R},${base - R}Z`, { borde: "#4a4a4a", grosor: 0.7 });
-    camino(`M${cx},${arriba}L${cx + 30},${arriba}L${cx + 38},${ty}`, { borde: GRIS, grosor: 0.5 });
-    texto(t.texto, cx + 41, ty + 2.9, { tam: 8.5 });
-  });
+  const punto = (e: Escala[number] | null, x: number, y: number) => {
+    if (e) camino("M-4.5,0A4.5,4.5,0,1,1,4.5,0A4.5,4.5,0,1,1,-4.5,0Z", { relleno: e.color, x, y });
+    else linea(x - 4, y, x + 4, y, BORDE, 0.9);
+    texto(e?.texto ?? "Sin encuestas", x + 9, y + 2.9, { tam: 8.5 });
+  };
+  const tamanos = (x: number, y: number) => {
+    const cx = x + 18, base = y + 9 + 2 * TAMANOS[0].radio * talla;
+    TAMANOS.forEach((t, i) => {
+      const R = t.radio * talla, arriba = base - 2 * R, ty = y + 10 + i * 11.5;
+      camino(`M${cx - R},${base - R}A${R},${R},0,1,1,${cx + R},${base - R}A${R},${R},0,1,1,${cx - R},${base - R}Z`, { borde: "#4a4a4a", grosor: 0.7 });
+      camino(`M${cx},${arriba}L${cx + 22},${arriba}L${cx + 29},${ty}`, { borde: GRIS, grosor: 0.5 });
+      texto(t.texto, cx + 32, ty + 2.9, { tam: 8.5 });
+    });
+  };
+  const y = pieY + 17;
+  if (doble) {
+    texto("Cómo leer cada círculo", X, y, { tam: 9.5, fuente: negrita });
+    const cx = X + W / 2 + 60, cy = y - 2; // el ejemplo, sin números (n infinito)
+    mitades(escalas.map((e) => ({ n: Infinity, op: { [e[1].codigo]: 1 } })), 10, cx, cy);
+    texto("Mitad izquierda:", cx - 15, cy - 1, { tam: 8, alin: 1 });
+    texto("saturación", cx - 15, cy + 8.5, { tam: 8, alin: 1 });
+    texto("Mitad derecha:", cx + 15, cy - 1, { tam: 8 });
+    texto("comodidad", cx + 15, cy + 8.5, { tam: 8 });
+    const y2 = y + 28;
+    texto("Saturación", X, y2, { tam: 9.5, fuente: negrita });
+    escalas[0].forEach((e, i) => punto(e, X + 5, y2 + 12 + i * 12.5));
+    texto("Comodidad", X + 84, y2, { tam: 9.5, fuente: negrita });
+    [...escalas[1]].reverse().forEach((e, i) => punto(e, X + 89, y2 + 12 + i * 12.5));
+    texto("N.º de personas encuestadas", X + 180, y2, { tam: 9.5, fuente: negrita });
+    tamanos(X + 180, y2);
+    punto(null, X + 185, y2 + 12 + 4 * 12.5);
+  } else {
+    texto("Saturación: ¿cómo de lleno estaba el espacio?", X, y, { tam: 9.5, fuente: negrita });
+    [...escalas[0], null].forEach((e, i) => punto(e, X + 6 + Math.floor(i / 2) * 82, y + 14 + (i % 2) * 14));
+    texto("N.º de personas encuestadas", X, y + 47, { tam: 9.5, fuente: negrita });
+    tamanos(X + 6, y + 47);
+  }
   // --- De dónde sale ---
-  const total = datos.reduce((a, f) => a + (f.todo?.n ?? 0), 0);
+  const [total, comodidad] = preguntas.map((_, i) => datos.reduce((a, f) => a + (f.celdas.at(-1)![i]?.n ?? 0), 0));
   const fuentes = campanas.map((c) => `${c.nombre} (${corta(c.inicio)}–${c.fin ? corta(c.fin) : "en curso"})`).join(" y ");
-  texto(`${total} respuestas: todas las recibidas, también donde son muy pocas. Dentro de cada círculo, cuántas personas eligieron cada opción.${articulo.nota ? ` ${articulo.nota}` : ""} Fuente: ${fuentes}.`, X, y + 65, { tam: 7, color: "#4a4a4a", ancho: W });
+  const cuantas = doble
+    ? `${total} respuestas sobre saturación y ${comodidad} sobre comodidad: todas las recibidas, también donde son muy pocas. Dentro de cada círculo, cuántas personas eligieron cada opción; debajo (n), cuántas contestaron a cada pregunta. Una mitad vacía: nadie contestó a esa pregunta.`
+    : `${total} respuestas: todas las recibidas, también donde son muy pocas. Dentro de cada círculo, cuántas personas eligieron cada opción.`;
+  texto(`${cuantas}${articulo.nota ? ` ${articulo.nota}` : ""} Fuente: ${fuentes}.`, X, y + (doble ? 107 : 112), { tam: 7, color: "#4a4a4a", ancho: W });
   return pdf.save();
 }

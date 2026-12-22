@@ -1,6 +1,6 @@
 # La base de datos en la nube (Supabase)
 
-La base guarda la configuración de las playas, los avisos y los conflictos y, cuando se abra la encuesta, las respuestas, en un servidor de la UE (ADR-002). La web pública no se conecta a ella (solo el panel de gestión, §10): al publicar, `npm run datos:nube` lee de allí los recuentos públicos como lo haría cualquier visitante y los deja en `datos/` (ADR-008 y ADR-011).
+La base guarda la configuración de las playas, los avisos y los conflictos y, cuando se abra la encuesta, las respuestas, en un servidor de la UE (ADR-002). La web pública no se conecta a ella (solo el panel de gestión, §10, y las figuras del artículo del Confital al descargarlas, ADR-025): al publicar, `npm run datos:nube` lee de allí los recuentos públicos como lo haría cualquier visitante y los deja en `datos/` (ADR-008 y ADR-011).
 
 ## Qué dato va en cada sitio
 

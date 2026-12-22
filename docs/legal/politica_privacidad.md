@@ -45,7 +45,7 @@ Para medir cómo se usa y se percibe la playa y localizar sus problemas, publica
 
 - **No se ceden datos a terceros.**
 - Los datos se alojan en **servidores de la Unión Europea**, de [PROVEEDOR], como subencargado. [VALIDAR: si el contrato del proveedor incluye transferencias fuera de la UE, indicar las garantías (cláusulas contractuales tipo)]
-- Los **resultados publicados son agregados** (con un mínimo de 10 respuestas por grupo), con licencia CC BY 4.0.
+- Los **resultados publicados son agregados** (con un mínimo de 10 respuestas por grupo, salvo en las figuras del artículo científico del Confital, que solo cuentan cómo de llena y de cómoda veían cada zona) [VALIDAR: esta excepción], con licencia CC BY 4.0.
 
 ## 7. Sus derechos
 
